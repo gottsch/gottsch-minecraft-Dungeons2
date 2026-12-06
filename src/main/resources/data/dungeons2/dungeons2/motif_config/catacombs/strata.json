@@ -1,0 +1,152 @@
+{
+  // Two bands: the BRICK level (floor 0), then the ossuary level the motif's own catacombs.json
+  // describes (floor 1 down). Hewn tufa is the rock both are cut from, so the brick level reads as a
+  // rock tunnel faced in masonry at the foot, and the bone level as the same rock walled in bones.
+  "strata_by_floor_index": [
+    {
+      "min_floor_index": 0,
+      // Naming the band switches on dungeons2:catacombs_brick_weathering (PieceProcessors).
+      "name": "brick",
+      "wall": {
+        "wall": "dungeonblocks:hewn_tufa",
+        "pattern": {
+          "patterns": [
+            // The wall's material, bottom up: large bricks, a row of plain bricks, then the tufa the
+            // rest of the way. Each layer has a little of its neighbour's block mixed through it and
+            // the boundary rows wander (blend), so there is no level line.
+            {
+              "type": "dungeons2:layers",
+              "config": {
+                "layers": [
+                  { "block": "dungeonblocks:large_bricks", "rows": 3,
+                    "mix": [
+                      { "block": "minecraft:bricks", "probability": 0.08 },
+                      { "block": "dungeonblocks:hewn_tufa", "probability": 0.05 }
+                    ] },
+                  { "block": "minecraft:bricks", "rows": 1,
+                    "mix": [
+                      { "block": "dungeonblocks:large_bricks", "probability": 0.1 },
+                      { "block": "dungeonblocks:hewn_tufa", "probability": 0.1 }
+                    ] },
+                  { "block": "dungeonblocks:hewn_tufa",
+                    "mix": [ { "block": "minecraft:bricks", "probability": 0.04 } ] }
+                ],
+                "blend": 0.3
+              }
+            },
+            // Only the foot row alternates left / right. The top row is a cornice of upside-down
+            // tufa stairs stepping out toward the room, as the mud band's wall has in mud brick.
+            {
+              "type": "dungeons2:courses",
+              "config": {
+                "courses": [
+                  {
+                    "block": "dungeonblocks:left_large_brick",
+                    "alternate_block": "dungeonblocks:right_large_brick", "alternate": "strict"
+                  },
+                  {
+                    "block": "dungeonblocks:hewn_tufa_stairs", "anchor": "top", "offset": 0,
+                    "projection": 1, "orient": "toward_wall",
+                    "properties": { "half": "top" }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "ceiling": { "ceiling": "dungeonblocks:hewn_tufa" },
+      "floor": {
+        "base": "dungeonblocks:herringbone_bricks", "alternate_base": "dungeonblocks:herringbone_bricks",
+        "pattern": {
+          "type": "dungeons2:speckle",
+          "config": {
+            "primary_block": "dungeonblocks:herringbone_bricks",
+            "secondary_block": "dungeonblocks:cobblestone_brick", "probability": 0.12
+          }
+        }
+      },
+      "door": {
+        "door": "dungeonblocks:dark_iron_bars_door", "lintel": "dungeonblocks:large_bricks",
+        "floor": "dungeonblocks:herringbone_bricks", "probability": 0.5
+      },
+      // The brick level's architecture roles, read by the shared schemes in schemes.json.
+      "palette": {
+        "shaft": "dungeonblocks:bricks_pillar_block",
+        "footing": "dungeonblocks:bricks_pillar_base_block",
+        "wall_block": "minecraft:bricks",
+        "rock": "dungeonblocks:hewn_tufa",
+        "stair": "minecraft:brick_stairs",
+        "inlay": "dungeonblocks:large_bricks"
+      },
+      // The style names are the motif's (bone_gallery, plain_tunnel): the planner rolls one of
+      // those, and styleFor looks it up in THIS list. Here they are the two brick corridors.
+      "corridor": {
+        "floor": "dungeonblocks:herringbone_bricks", "alternate_floor": "dungeonblocks:herringbone_bricks",
+        "ceiling": "dungeonblocks:hewn_tufa", "wall": "dungeonblocks:hewn_tufa", "height": 7,
+        "profile": "arched", "arch_block": "dungeonblocks:hewn_tufa_stairs",
+        "step_block": "dungeonblocks:hewn_tufa_stairs",
+        "pattern": {
+          "type": "dungeons2:speckle",
+          "config": {
+            "secondary_block": "dungeonblocks:cobblestone_brick", "probability": 0.12
+          }
+        },
+        "styles": [
+          {
+            "name": "bone_gallery", "weight": 3, "height": 7,
+            "profile": "arched", "arch_block": "dungeonblocks:hewn_tufa_stairs",
+            "descent": { "chance": 0.5, "min_depth": 2, "max_depth": 4, "run": 2, "landing": 1 },
+            // 5 visible rows at height 7: row 1 is the left/right course below, rows 2-3 large
+            // bricks, row 4 bricks, row 5 tufa.
+            "wall_layers": {
+              "layers": [
+                { "block": "dungeonblocks:large_bricks", "rows": 3,
+                  "mix": [
+                    { "block": "minecraft:bricks", "probability": 0.08 },
+                    { "block": "dungeonblocks:hewn_tufa", "probability": 0.05 }
+                  ] },
+                { "block": "minecraft:bricks", "rows": 1,
+                  "mix": [
+                    { "block": "dungeonblocks:large_bricks", "probability": 0.1 },
+                    { "block": "dungeonblocks:hewn_tufa", "probability": 0.1 }
+                  ] },
+                { "block": "dungeonblocks:hewn_tufa",
+                  "mix": [ { "block": "minecraft:bricks", "probability": 0.04 } ] }
+              ],
+              "blend": 0.3
+            },
+            "courses": [
+              {
+                "block": "dungeonblocks:left_large_brick",
+                "alternate_block": "dungeonblocks:right_large_brick", "alternate": "strict"
+              }
+            ]
+          },
+          {
+            "name": "plain_tunnel", "weight": 2, "height": 7,
+            "profile": "arched", "arch_block": "dungeonblocks:hewn_tufa_stairs",
+            "step_block": "dungeonblocks:hewn_tufa_stairs",
+            "descent": { "chance": 0.5, "min_depth": 2, "max_depth": 4, "run": 2, "landing": 1 },
+            "wall_layers": {
+              "layers": [
+                { "block": "dungeonblocks:large_bricks", "rows": 3,
+                  "mix": [ { "block": "minecraft:bricks", "probability": 0.08 } ] },
+                { "block": "minecraft:bricks", "rows": 1 },
+                { "block": "dungeonblocks:hewn_tufa" }
+              ],
+              "blend": 0.3
+            },
+            "courses": [
+              {
+                "block": "dungeonblocks:left_large_brick",
+                "alternate_block": "dungeonblocks:right_large_brick", "alternate": "strict"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    { "min_floor_index": 1 }
+  ]
+}

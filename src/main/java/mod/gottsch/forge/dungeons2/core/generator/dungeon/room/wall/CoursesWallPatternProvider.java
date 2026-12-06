@@ -76,7 +76,7 @@ public class CoursesWallPatternProvider implements ISurfacePatternProvider, IPro
      */
     public record Course(BlockState block, BlockState alternate, BlockState corner,
                          CourseAnchor anchor, int offset, int projection, CourseOrient orient,
-                         CourseAlternate alternateMode) {
+                         CourseAlternate alternateMode, List<Mix> mix) {
         public Course {
             Objects.requireNonNull(block, "block");
             Objects.requireNonNull(alternate, "alternate");
@@ -84,6 +84,14 @@ public class CoursesWallPatternProvider implements ISurfacePatternProvider, IPro
             Objects.requireNonNull(anchor, "anchor");
             Objects.requireNonNull(orient, "orient");
             Objects.requireNonNull(alternateMode, "alternateMode");
+            mix = List.copyOf(Objects.requireNonNull(mix, "mix"));
+        }
+
+        /** No mix -- the shape before {@code mix} existed. */
+        public Course(BlockState block, BlockState alternate, BlockState corner,
+                      CourseAnchor anchor, int offset, int projection, CourseOrient orient,
+                      CourseAlternate alternateMode) {
+            this(block, alternate, corner, anchor, offset, projection, orient, alternateMode, List.of());
         }
 
         /** Randomly mixed, the default. */
@@ -166,10 +174,45 @@ public class CoursesWallPatternProvider implements ISurfacePatternProvider, IPro
      * For a two-cell repeat it is only visible where a run length is odd.</p>
      */
     private static BlockState mixed(Course course, int u, RandomSource random) {
+        BlockState state;
         if (course.alternateMode() == CourseAlternate.STRICT) {
-            return u % 2 == 0 ? course.block() : course.alternate();
+            state = u % 2 == 0 ? course.block() : course.alternate();
+        } else {
+            state = RandomHelper.checkProbability(random, 45) ? course.block() : course.alternate();
         }
-        return RandomHelper.checkProbability(random, 45) ? course.block() : course.alternate();
+        return broken(state, course.mix(), random);
+    }
+
+    /**
+     * One {@code WallPatternEntry.CourseMix}, resolved: a block broken into a band at an absolute
+     * per-cell chance.
+     */
+    public record Mix(BlockState state, double probability) {
+        public Mix {
+            Objects.requireNonNull(state, "state");
+        }
+    }
+
+    /**
+     * {@code state}, or one of {@code mix} in its place.
+     *
+     * <p>One roll walked through the list in order, so each entry gets exactly its own share and the
+     * course keeps what is left. An empty mix draws <strong>nothing</strong>, which is what keeps
+     * every course authored before {@code mix} existed generating byte-identically. Shared with the
+     * corridor's courses so the two read one authored course the same way.</p>
+     */
+    public static BlockState broken(BlockState state, List<Mix> mix, RandomSource random) {
+        if (mix.isEmpty()) {
+            return state;
+        }
+        double roll = random.nextDouble();
+        for (Mix m : mix) {
+            if (roll < m.probability()) {
+                return m.state();
+            }
+            roll -= m.probability();
+        }
+        return state;
     }
 
     /**

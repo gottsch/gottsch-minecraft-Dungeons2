@@ -88,6 +88,7 @@ class DecorationSweepParityTest {
             "/data/dungeons2/worldgen/processor_list/classic_boss_weathering_medium.json",
             "/data/dungeons2/worldgen/processor_list/classic_boss_weathering_large.json",
             "/data/dungeons2/worldgen/processor_list/catacombs_weathering.json",
+            "/data/dungeons2/worldgen/processor_list/catacombs_brick_weathering.json",
     };
 
     /**
@@ -170,6 +171,7 @@ class DecorationSweepParityTest {
             "/data/dungeons2/worldgen/processor_list/classic_boss_weathering_medium.json",
             "/data/dungeons2/worldgen/processor_list/classic_boss_weathering_large.json",
             "/data/dungeons2/worldgen/processor_list/catacombs_weathering.json",
+            "/data/dungeons2/worldgen/processor_list/catacombs_brick_weathering.json",
     })
     void theSweepNamesWhatTheDecorationPassPlaces(String resource) {
         JsonObject decoration = entry(resource, DECORATION_TYPE);
@@ -200,6 +202,7 @@ class DecorationSweepParityTest {
             "/data/dungeons2/worldgen/processor_list/classic_boss_weathering_medium.json",
             "/data/dungeons2/worldgen/processor_list/classic_boss_weathering_large.json",
             "/data/dungeons2/worldgen/processor_list/catacombs_weathering.json",
+            "/data/dungeons2/worldgen/processor_list/catacombs_brick_weathering.json",
     })
     void theTwoBlockMatchesAreCopiedVerbatim(String resource) {
         JsonObject decoration = entry(resource, DECORATION_TYPE);
@@ -229,6 +232,7 @@ class DecorationSweepParityTest {
             "/data/dungeons2/worldgen/processor_list/classic_boss_weathering_medium.json",
             "/data/dungeons2/worldgen/processor_list/classic_boss_weathering_large.json",
             "/data/dungeons2/worldgen/processor_list/catacombs_weathering.json",
+            "/data/dungeons2/worldgen/processor_list/catacombs_brick_weathering.json",
     })
     void theSweepClaimsNoEntities(String resource) {
         // floor_growth's palette holds two `entity` entries -- GMM's Shrieker and Violet Fungus,

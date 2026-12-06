@@ -116,7 +116,8 @@ class ShippedMotifConfigTest {
     @Test
     void twoShippedStrataResolveToTwoDifferentPatternProviders() {
         Path strata = fragments().stream()
-                .filter(path -> path.getFileName().toString().equals("strata.json"))
+                .filter(path -> path.getFileName().toString().equals("strata.json")
+                        && path.toString().replace('\\', '/').contains("/classic/"))
                 .findFirst()
                 .orElseGet(() -> fail("classic/strata.json is not shipped any more"));
 

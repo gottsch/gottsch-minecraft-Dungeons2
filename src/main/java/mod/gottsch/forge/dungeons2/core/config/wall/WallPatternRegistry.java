@@ -68,6 +68,7 @@ public final class WallPatternRegistry {
         register(DiamondWallPattern.NAME, DiamondWallPattern.CODEC);
         register(DoorJambsWallPattern.NAME, DoorJambsWallPattern.CODEC);
         register(ArcadeWallPattern.NAME, ArcadeWallPattern.CODEC);
+        register(LayersWallPattern.NAME, LayersWallPattern.CODEC);
     }
 
     static {

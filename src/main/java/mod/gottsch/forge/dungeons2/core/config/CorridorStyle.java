@@ -61,7 +61,18 @@ public record CorridorStyle(String name, int weight, int height, Profile profile
                             Optional<String> archBlock, Optional<Integer> narrowHeight,
                             List<WallPatternEntry.CourseEntry> courses,
                             Optional<CorridorDescent> descent, Optional<String> stepBlock,
-                            Optional<CorridorTrap.Options> traps) {
+                            Optional<CorridorTrap.Options> traps,
+                            Optional<CorridorWallLayers> wallLayers) {
+
+    /** The pre-wall-layers form: the wall is the corridor's one wall block, plus courses. */
+    public CorridorStyle(String name, int weight, int height, Profile profile,
+                         Optional<String> archBlock, Optional<Integer> narrowHeight,
+                         List<WallPatternEntry.CourseEntry> courses,
+                         Optional<CorridorDescent> descent, Optional<String> stepBlock,
+                         Optional<CorridorTrap.Options> traps) {
+        this(name, weight, height, profile, archBlock, narrowHeight, courses, descent, stepBlock,
+                traps, Optional.empty());
+    }
 
     /** The pre-traps form (the corridor descent). */
     public CorridorStyle(String name, int weight, int height, Profile profile,
@@ -123,11 +134,12 @@ public record CorridorStyle(String name, int weight, int height, Profile profile
         Optional<String> resolvedArch = Codecs.resolveRole(archBlock, resolver);
         Optional<String> resolvedStep = Codecs.resolveRole(stepBlock, resolver);
         Optional<CorridorTrap.Options> resolvedTraps = CorridorTrapCodec.withRoles(traps, resolver);
+        Optional<CorridorWallLayers> resolvedLayers = wallLayers.map(layers -> layers.withRoles(resolver));
         return resolved == courses && resolvedArch.equals(archBlock) && resolvedStep.equals(stepBlock)
-                && resolvedTraps == traps
+                && resolvedTraps == traps && resolvedLayers.equals(wallLayers)
                 ? this
                 : new CorridorStyle(name, weight, height, profile, resolvedArch, narrowHeight,
-                        resolved, descent, resolvedStep, resolvedTraps);
+                        resolved, descent, resolvedStep, resolvedTraps, resolvedLayers);
     }
 
     public static final Codec<CorridorStyle> CODEC = RecordCodecBuilder.<CorridorStyle>create(instance ->
@@ -155,7 +167,9 @@ public record CorridorStyle(String name, int weight, int height, Profile profile
                     Codecs.strictOptionalFieldOf(Codecs.BLOCK_ID_OR_ROLE, "step_block")
                             .forGetter(CorridorStyle::stepBlock),
                     Codecs.strictOptionalFieldOf(CorridorTrapCodec.CODEC, "traps")
-                            .forGetter(CorridorStyle::traps)
+                            .forGetter(CorridorStyle::traps),
+                    Codecs.strictOptionalFieldOf(CorridorWallLayers.CODEC, "wall_layers")
+                            .forGetter(CorridorStyle::wallLayers)
             ).apply(instance, CorridorStyle::new)).flatXmap(CorridorStyle::validate, CorridorStyle::validate);
 
     private static DataResult<CorridorStyle> validate(CorridorStyle style) {

@@ -4,23 +4,39 @@
 //
 // FOR NOW this is classic's list from the sarcophagus entry down, under a FIRST-GUESS aging pass:
 // only the cracked and mossy twins DungeonBlocks 3.2.0 has, at low rates and nothing broken.
+// (Ossuary cobblestone is in the jar now and could answer a `rubble` stage; not used yet.)
 // Real Catacombs weathering (bone rubble, the bands, the pavings) is still to be authored.
 // The loot tables, tomb guardians and spawner set below are classic's placeholders until
 // Catacombs has its own. Only templates reach the marker processors, and Catacombs has none yet.
 {
   "processors": [
     {
-      // Full cubes only, with no properties to carry, but dungeons2:aging keeps the chain shape
-      // the rest of the mod uses. Two chains on ossuary bricks are alternatives: cracked 15%,
-      // then mossy 15% of what is left. Stairs have no twins yet, so they do not age.
-      // Hewn tufa waits for mossy_hewn_tufa to be in a published DungeonBlocks jar: an unknown id ages to AIR.
-      "processor_type": "dungeons2:aging",
+      // dungeons2:surface_aging, not dungeons2:aging, now that stairs age too: it carries the
+      // source's facing/half/shape onto the replacement. Every rule is surface "any", as in classic.
+      // Two rules on one block are alternatives: the second sees only what the first left.
+      // Every output here is in the DungeonBlocks 3.2.0 jar republished 2026-11-04 -- an id the
+      // jar lacks ages to AIR, so check the jar before adding one.
+      "processor_type": "dungeons2:surface_aging",
       "agings": 1,
       "rules": [
-        { "block": "dungeonblocks:ossuary_bricks",
+        // Rooms: cracked 15%, then mossy 15% of the rest.
+        { "surface": "any", "block": "dungeonblocks:ossuary_bricks",
           "output_blocks": [ { "block": "dungeonblocks:cracked_ossuary_bricks", "probability": 0.15 } ] },
-        { "block": "dungeonblocks:ossuary_bricks",
-          "output_blocks": [ { "block": "dungeonblocks:mossy_ossuary_bricks", "probability": 0.15 } ] }
+        { "surface": "any", "block": "dungeonblocks:ossuary_bricks",
+          "output_blocks": [ { "block": "dungeonblocks:mossy_ossuary_bricks", "probability": 0.15 } ] },
+        { "surface": "any", "block": "dungeonblocks:ossuary_brick_stairs",
+          "output_blocks": [ { "block": "dungeonblocks:mossy_ossuary_brick_stairs", "probability": 0.2 } ] },
+        // Corridors: damp dug rock. The tufa walls, ceiling and the wall_layers' tufa go mossy in
+        // patches. The tufa stairs (arch haunches, risers) have no mossy twin yet, so they stay.
+        { "surface": "any", "block": "dungeonblocks:hewn_tufa",
+          "output_blocks": [ { "block": "dungeonblocks:mossy_hewn_tufa", "probability": 0.2 } ] },
+        { "surface": "any", "block": "dungeonblocks:left_large_tufa_brick",
+          "output_blocks": [ { "block": "dungeonblocks:mossy_left_large_tufa_brick", "probability": 0.2 } ] },
+        { "surface": "any", "block": "dungeonblocks:right_large_tufa_brick",
+          "output_blocks": [ { "block": "dungeonblocks:mossy_right_large_tufa_brick", "probability": 0.2 } ] },
+        // Room floors.
+        { "surface": "any", "block": "dungeonblocks:grave_slab_pavement",
+          "output_blocks": [ { "block": "dungeonblocks:cracked_grave_slab_pavement", "probability": 0.12 } ] }
       ]
     },
     // =========================================================================================

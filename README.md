@@ -27,7 +27,7 @@ Dungeons2 3.0.0 runs on **Forge 1.20.1**, on both the client and the server.
 | Mod | Version | |
 |---|---|---|
 | [GottschCore](https://www.curseforge.com/minecraft/mc-mods/gottschcore) | 2.9.0+ | Required |
-| [DungeonBlocks](https://www.curseforge.com/minecraft/mc-mods/dungeonblocks) | 3.1.0+ | Required |
+| [DungeonBlocks](https://www.curseforge.com/minecraft/mc-mods/dungeonblocks) | 3.2.0+ | Required |
 | [Gottsch's Monster Manual](https://www.curseforge.com/minecraft/mc-mods/gottschs-monster-manual) | 1.1.0+ | Required |
 | [Treasure2](https://www.curseforge.com/minecraft/mc-mods/treasure2) | 4.1.0+ | Optional: the boss chest becomes a Treasure2 chest |
 | Enemy Echelons API | 1.1.0+ | Optional: the dungeon's monsters get tougher the deeper you go |

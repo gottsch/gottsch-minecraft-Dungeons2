@@ -100,7 +100,7 @@ class MarkerProcessorWiringTest {
             "classic_boss_weathering_small.json",
             "classic_boss_weathering_medium.json",
             "classic_boss_weathering_large.json",
-            "catacombs_weathering.json");
+            "catacombs_weathering.json", "catacombs_brick_weathering.json");
 
     @Test
     void everyShippedListCarriesEveryMarkerProcessor() {

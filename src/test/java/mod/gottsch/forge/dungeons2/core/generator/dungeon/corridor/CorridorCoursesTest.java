@@ -214,6 +214,25 @@ class CorridorCoursesTest {
     }
 
     /**
+     * A course's {@code mix} reaches the corridor, not just a room: with one entry at certainty,
+     * every cell of the band is that block, and the rows either side are untouched.
+     */
+    @Test
+    void aCoursesMixIsBrokenIntoTheCorridorBand() {
+        List<BlockPlacement> out = build(motif(new CourseEntry(
+                "minecraft:polished_andesite", Optional.empty(), Optional.empty(),
+                CourseAnchor.BOTTOM, 0, 0, WallPatternEntry.CourseOrient.NONE,
+                java.util.Map.of(), CourseAlternate.RANDOM,
+                mod.gottsch.forge.dungeons2.core.config.SizeGate.UNBOUNDED,
+                List.of(new WallPatternEntry.CourseMix("minecraft:andesite", 1.0)))));
+
+        for (int x = 2; x <= 4; x++) {
+            assertEquals(Blocks.ANDESITE.defaultBlockState(), wallAt(out, x, 2, 1), "x=" + x);
+            assertEquals(wall(), wallAt(out, x, 2, 2), "the row above, x=" + x);
+        }
+    }
+
+    /**
      * A corridor winds, so there is no run coordinate to alternate along; parity is on
      * {@code (x + z)}, which alternates on both axes and survives a 90° turn.
      */
@@ -276,6 +295,50 @@ class CorridorCoursesTest {
                 .build(corridor, grid(), FLOOR_Y, DungeonMotif.CLASSIC, RandomSource.create(7L), out);
 
         assertEquals(plinth(), wallAt(out, 3, 2, 1));
+    }
+
+    /**
+     * A style's {@code wall_layers} stack bottom up from the first visible row; the last layer fills
+     * the rest; the two unseen rows keep the plain wall; and a course still draws over a layer.
+     * Blend 0, so every row is exact.
+     */
+    @Test
+    void wallLayersStackFromTheFirstVisibleRow() {
+        mod.gottsch.forge.dungeons2.core.config.CorridorWallLayers layers =
+                new mod.gottsch.forge.dungeons2.core.config.CorridorWallLayers(List.of(
+                        new mod.gottsch.forge.dungeons2.core.config.CorridorWallLayers.Layer(
+                                "minecraft:bone_block", Optional.of(1), List.of()),
+                        new mod.gottsch.forge.dungeons2.core.config.CorridorWallLayers.Layer(
+                                "minecraft:andesite", Optional.of(2), List.of()),
+                        new mod.gottsch.forge.dungeons2.core.config.CorridorWallLayers.Layer(
+                                "minecraft:tuff", Optional.empty(), List.of())),
+                        0.0);
+        CorridorConfig config = new CorridorConfig(
+                "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks",
+                HEIGHT, CorridorConfig.Profile.FLAT, Optional.empty(), Optional.empty(),
+                List.of(new CorridorStyle("layered", 1, HEIGHT, CorridorConfig.Profile.FLAT,
+                        Optional.empty(), Optional.empty(),
+                        List.of(new CourseEntry("minecraft:polished_andesite", CourseAnchor.TOP, 0)),
+                        Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(layers))),
+                List.of());
+        MotifConfig motifConfig = new MotifConfig(MotifConfig.DEFAULT.wall(), MotifConfig.DEFAULT.ceiling(),
+                MotifConfig.DEFAULT.door(), config, MotifConfig.DEFAULT.floor(),
+                MotifConfig.DEFAULT.schemes());
+
+        CorridorData corridor = corridor();
+        corridor.setStyleName("layered");
+        List<BlockPlacement> out = new ArrayList<>();
+        new BasicCorridorGenerator().withMotifConfig(motifConfig)
+                .build(corridor, grid(), FLOOR_Y, DungeonMotif.CLASSIC, RandomSource.create(7L), out);
+
+        // HEIGHT 7: rows 0 and 6 unseen; 1 bone; 2-3 andesite; 4 tufa; 5 tufa under the top course.
+        assertEquals(wall(), wallAt(out, 3, 2, 0), "floor-level row");
+        assertEquals(Blocks.BONE_BLOCK.defaultBlockState(), wallAt(out, 3, 2, 1));
+        assertEquals(Blocks.ANDESITE.defaultBlockState(), wallAt(out, 3, 2, 2));
+        assertEquals(Blocks.ANDESITE.defaultBlockState(), wallAt(out, 3, 2, 3));
+        assertEquals(Blocks.TUFF.defaultBlockState(), wallAt(out, 3, 2, 4));
+        assertEquals(plinth(), wallAt(out, 3, 2, 5), "a course draws over the layers");
+        assertEquals(wall(), wallAt(out, 3, 2, HEIGHT - 1), "ceiling-level row");
     }
 
     /** Courses are a wall treatment; the passage's own cells are not theirs to touch. */

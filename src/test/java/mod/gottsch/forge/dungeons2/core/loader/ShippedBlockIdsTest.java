@@ -130,7 +130,7 @@ class ShippedBlockIdsTest {
             "floor_block", "rim_block", "spike_block",
             // motif material sections
             "wall", "ceiling", "floor", "door", "lintel", "base", "alternate_base",
-            "alternate_floor", "arch_block",
+            "alternate_floor", "arch_block", "step_block",
             // processor palettes, and vanilla's own block-state object
             "blocks", "Name",
             // The chest processor's target block, and a chests slot variant's block. Both are

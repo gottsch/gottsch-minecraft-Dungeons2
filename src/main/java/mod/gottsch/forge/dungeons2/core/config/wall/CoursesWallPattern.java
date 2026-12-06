@@ -86,9 +86,18 @@ public record CoursesWallPattern(List<CourseEntry> courses) implements WallPatte
             if (block == null || alternate == null || corner == null) {
                 return null;
             }
+            // Same rule for the mix: one unresolvable id degrades the entry rather than its share.
+            List<CoursesWallPatternProvider.Mix> mix = new ArrayList<>(course.mix().size());
+            for (var m : course.mix()) {
+                BlockState state = WallPattern.state(m.block(), course.properties());
+                if (state == null) {
+                    return null;
+                }
+                mix.add(new CoursesWallPatternProvider.Mix(state, m.probability()));
+            }
             built.add(new CoursesWallPatternProvider.Course(block, alternate, corner,
                     course.anchor(), course.offset(), course.projection(), course.orient(),
-                    course.alternate()));
+                    course.alternate(), mix));
         }
         return new CoursesWallPatternProvider(built);
     }

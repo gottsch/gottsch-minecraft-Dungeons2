@@ -20,6 +20,7 @@ package mod.gottsch.forge.dungeons2.core.generator.dungeon.corridor;
 import mod.gottsch.forge.dungeons2.core.config.CorridorConfig;
 import mod.gottsch.forge.dungeons2.core.config.floor.CellLocalFloorPattern;
 import mod.gottsch.forge.dungeons2.core.config.CorridorStyle;
+import mod.gottsch.forge.dungeons2.core.config.CorridorWallLayers;
 import mod.gottsch.forge.dungeons2.core.config.MotifConfig;
 import mod.gottsch.forge.dungeons2.core.config.WallPatternEntry;
 import mod.gottsch.forge.dungeons2.core.data.BlockPlacement;
@@ -31,6 +32,7 @@ import mod.gottsch.forge.dungeons2.core.generator.dungeon.BlockStateCodec;
 import mod.gottsch.forge.dungeons2.core.generator.dungeon.CellType;
 import mod.gottsch.forge.dungeons2.core.generator.dungeon.Coords2D;
 import mod.gottsch.forge.dungeons2.core.generator.dungeon.Grid2D;
+import mod.gottsch.forge.dungeons2.core.generator.dungeon.room.wall.CoursesWallPatternProvider;
 import mod.gottsch.forge.gottschcore.random.RandomHelper;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -107,6 +109,7 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
         int height = corridor.getWallHeight();
         int narrowCeiling = Math.min(height, style.narrowCellHeight());
         List<Course> courses = courses(style, height);
+        Layers layers = layers(style, height);
 
         // The arch reads the same two questions off the grid that the grid-free overload reads off
         // CorridorData, so both paths run one shared rule (see haunchFacing).
@@ -131,10 +134,10 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
                     Coords2D neighbor = new Coords2D(nx, nz);
                     if (wallsEmitted.contains(neighbor)) continue;
                     if (isDoorElement(grid, nx, nz)) {
-                        emitDoorwayColumn(nx, nz, floorY, height, palette, courses, isOpen, random, out);
+                        emitDoorwayColumn(nx, nz, floorY, height, palette, courses, layers, isOpen, random, out);
                         wallsEmitted.add(neighbor);
                     } else if (isWallElement(grid, nx, nz)) {
-                        emitWallColumn(nx, nz, floorY, height, palette, courses, isOpen, depthOf, reachOf,
+                        emitWallColumn(nx, nz, floorY, height, palette, courses, layers, isOpen, depthOf, reachOf,
                                 random, out);
                         wallsEmitted.add(neighbor);
                     }
@@ -152,6 +155,7 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
         int height = corridor.getWallHeight();
         int narrowCeiling = Math.min(height, style.narrowCellHeight());
         List<Course> courses = courses(style, height);
+        Layers layers = layers(style, height);
 
         // The grid is gone here, so wall adjacency comes from the cells the planner folded in.
         // wallCells and doorCells together are exactly what isWallElement would have answered
@@ -176,11 +180,11 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
             emitCellColumn(x, z, floorY, height, narrowCeiling, palette, isWall, isOpen, depthOf, random, out);
         }
         for (Coords2D wall : corridor.getWallCells()) {
-            emitWallColumn(wall.getX(), wall.getY(), floorY, height, palette, courses, isOpen, depthOf,
+            emitWallColumn(wall.getX(), wall.getY(), floorY, height, palette, courses, layers, isOpen, depthOf,
                     reachOf, random, out);
         }
         for (Coords2D door : corridor.getDoorCells()) {
-            emitDoorwayColumn(door.getX(), door.getY(), floorY, height, palette, courses, isOpen, random, out);
+            emitDoorwayColumn(door.getX(), door.getY(), floorY, height, palette, courses, layers, isOpen, random, out);
         }
         emitTrap(corridor, floorY, style, palette, depthOf, isOpen, random, out);
     }
@@ -492,7 +496,7 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
      * with the passage it runs along rather than disappearing into the floor.</p>
      */
     private static void emitWallColumn(int x, int z, int floorY, int height, Palette palette,
-                                       List<Course> courses, CellTest isOpen, CellDepth depthOf,
+                                       List<Course> courses, Layers layers, CellTest isOpen, CellDepth depthOf,
                                        CellDepth reachOf, RandomSource random, List<BlockPlacement> out) {
         Direction face = courseFacing(x, z, isOpen);
         // reachOf, not depthOf: beside a trap's trench the wall is the trench's side too.
@@ -507,7 +511,8 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
         int faceDepth = face == null ? deepest : depthOf.at(x + face.getStepX(), z + face.getStepZ());
         for (int yOffset = -deepest; yOffset < height; yOffset++) {
             out.add(BlockStateCodec.placement(x, floorY + yOffset, z,
-                    courseState(courses, yOffset + faceDepth, x, z, face, random, palette.wall)));
+                    courseState(courses, yOffset + faceDepth, x, z, face, random,
+                            layerState(layers, yOffset + faceDepth, random, palette.wall))));
         }
     }
 
@@ -663,7 +668,8 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
      * in a corridor is the same height.</p>
      */
     private record Course(BlockState block, BlockState alternate, int row,
-                          WallPatternEntry.CourseOrient orient, WallPatternEntry.CourseAlternate mode) {}
+                          WallPatternEntry.CourseOrient orient, WallPatternEntry.CourseAlternate mode,
+                          List<CoursesWallPatternProvider.Mix> mix) {}
 
     /**
      * The style's authored courses with their blocks resolved and their rows anchored against this
@@ -701,12 +707,58 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
             if (row < 1 || row > height - 2) {
                 continue;
             }
+            List<CoursesWallPatternProvider.Mix> mix = entry.mix().stream()
+                    .map(m -> new CoursesWallPatternProvider.Mix(
+                            withProperties(m.block(), entry.properties()), m.probability()))
+                    .toList();
             resolved.add(new Course(
                     withProperties(entry.block(), entry.properties()),
                     withProperties(entry.alternateBlockOrBase(), entry.properties()),
-                    row, entry.orient(), entry.alternate()));
+                    row, entry.orient(), entry.alternate(), mix));
         }
         return resolved;
+    }
+
+    /**
+     * A style's {@link CorridorWallLayers}, resolved once per build call. {@code visible} is the
+     * wall's visible row count, {@code height - 2}: the same rows a course may claim.
+     */
+    private record Layers(CorridorWallLayers spec, List<BlockState> blocks,
+                          List<List<CoursesWallPatternProvider.Mix>> mixes, int visible) {}
+
+    /** {@code null} when the style authors no {@code wall_layers}, which draws no randomness. */
+    private static Layers layers(CorridorStyle style, int height) {
+        if (style.wallLayers().isEmpty()) {
+            return null;
+        }
+        CorridorWallLayers spec = style.wallLayers().get();
+        List<BlockState> blocks = new ArrayList<>(spec.layers().size());
+        List<List<CoursesWallPatternProvider.Mix>> mixes = new ArrayList<>(spec.layers().size());
+        for (CorridorWallLayers.Layer layer : spec.layers()) {
+            blocks.add(withProperties(layer.block(), Map.of()));
+            mixes.add(layer.mix().stream()
+                    .map(m -> new CoursesWallPatternProvider.Mix(withProperties(m.block(), Map.of()),
+                            m.probability()))
+                    .toList());
+        }
+        return new Layers(spec, blocks, mixes, height - 2);
+    }
+
+    /**
+     * The layered wall's block at a visible row, or {@code fallback} where no layer reaches (and on
+     * the two rows nothing can see).
+     *
+     * <p>On a layer's first row the block below it may come up, and on its last row the block above
+     * may come down, each at {@code blend}: one roll, split between the two, so a one-row layer keeps
+     * at least half its cells. Then the layer's own {@code mix}, by the courses' rule. A row with no
+     * neighbour to blend with and no mix draws nothing.</p>
+     */
+    private static BlockState layerState(Layers layers, int row, RandomSource random, BlockState fallback) {
+        if (layers == null) {
+            return fallback;
+        }
+        return mod.gottsch.forge.dungeons2.core.generator.dungeon.room.wall.LayersWallPatternProvider.state(
+                layers.spec(), layers.blocks(), layers.mixes(), row, layers.visible(), random, fallback);
     }
 
     private static BlockState withProperties(String block, Map<String, String> properties) {
@@ -743,12 +795,19 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
      * at the cost of a possible repeat at the turn cell itself. That is the same class of caveat
      * {@code WallSurface} already documents for a room's asymmetric patterns, and it is what a
      * mirrored block pair needs &mdash; mixed randomly the two halves stop reading as whole bricks.</p>
+     *
+     * <p>Then the course's {@code mix}, if any, by the room's own rule
+     * ({@link CoursesWallPatternProvider#broken}), so one authored course breaks up the same way on
+     * both sides of a shared wall.</p>
      */
     private static BlockState mixed(Course course, int x, int z, RandomSource random) {
+        BlockState state;
         if (course.mode() == WallPatternEntry.CourseAlternate.STRICT) {
-            return Math.floorMod(x + z, 2) == 0 ? course.block() : course.alternate();
+            state = Math.floorMod(x + z, 2) == 0 ? course.block() : course.alternate();
+        } else {
+            state = RandomHelper.checkProbability(random, 45) ? course.block() : course.alternate();
         }
-        return RandomHelper.checkProbability(random, 45) ? course.block() : course.alternate();
+        return CoursesWallPatternProvider.broken(state, course.mix(), random);
     }
 
     /**
@@ -800,7 +859,7 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
      * doorway is the door piece's fixed 4-row column, not a fraction of the corridor.</p>
      */
     private static void emitDoorwayColumn(int x, int z, int floorY, int height, Palette palette,
-                                          List<Course> courses, CellTest isOpen, RandomSource random,
+                                          List<Course> courses, Layers layers, CellTest isOpen, RandomSource random,
                                           List<BlockPlacement> out) {
         Direction face = courseFacing(x, z, isOpen);
         for (int yOffset = 0; yOffset < height; yOffset++) {
@@ -810,7 +869,8 @@ public class BasicCorridorGenerator implements ICorridorGenerator {
             // and lintel rather than stopping dead at every opening.
             BlockState state = (yOffset == DOOR_HALF_LOW || yOffset == DOOR_HALF_HIGH)
                     ? palette.air
-                    : courseState(courses, yOffset, x, z, face, random, palette.wall);
+                    : courseState(courses, yOffset, x, z, face, random,
+                            layerState(layers, yOffset, random, palette.wall));
             out.add(BlockStateCodec.placement(x, floorY + yOffset, z, state));
         }
     }

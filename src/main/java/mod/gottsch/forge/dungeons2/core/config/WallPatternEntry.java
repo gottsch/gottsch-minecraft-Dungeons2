@@ -386,12 +386,28 @@ public record WallPatternEntry(List<PatternEntry> patterns, SizeGate gate) {
      * <p>{@code properties} applies to all three: they are meant to be the same block family (a
      * course of stairs and its corner stair both want {@code half=top}), and a per-slot property map
      * would be a schema nobody needs yet.</p>
+     *
+     * <h2>mix</h2>
+     * <p>Optional blocks broken into the band, each at its own per-cell chance &mdash; see
+     * {@link CourseMix}. A band of one patterned block (Catacombs' packed skulls) reads as a printed
+     * frieze; a few femurs and bare rock through it make it read as bones walled in by hand.
+     * Empty by default, and an empty mix draws no randomness, so every course authored before it
+     * existed generates byte-identically. {@code properties} applies to these blocks too.</p>
      */
 
     public record CourseEntry(String block, Optional<String> alternateBlock, Optional<String> cornerBlock,
                               CourseAnchor anchor, int offset,
                               int projection, CourseOrient orient, Map<String, String> properties,
-                              CourseAlternate alternate, SizeGate gate) {
+                              CourseAlternate alternate, SizeGate gate, List<CourseMix> mix) {
+
+        /** A course with no {@link CourseMix} -- the shape before {@code mix} existed. */
+        public CourseEntry(String block, Optional<String> alternateBlock, Optional<String> cornerBlock,
+                           CourseAnchor anchor, int offset,
+                           int projection, CourseOrient orient, Map<String, String> properties,
+                           CourseAlternate alternate, SizeGate gate) {
+            this(block, alternateBlock, cornerBlock, anchor, offset, projection, orient, properties,
+                    alternate, gate, List.of());
+        }
 
         /**
          * This course with its three block fields resolved.
@@ -406,12 +422,15 @@ public record WallPatternEntry(List<PatternEntry> patterns, SizeGate gate) {
             String resolvedBlock = Codecs.resolveRole(block, resolver);
             Optional<String> resolvedAlternate = Codecs.resolveRole(alternateBlock, resolver);
             Optional<String> resolvedCorner = Codecs.resolveRole(cornerBlock, resolver);
+            List<CourseMix> resolvedMix = mix.stream()
+                    .map(m -> new CourseMix(Codecs.resolveRole(m.block(), resolver), m.probability()))
+                    .toList();
             if (resolvedBlock.equals(block) && resolvedAlternate.equals(alternateBlock)
-                    && resolvedCorner.equals(cornerBlock)) {
+                    && resolvedCorner.equals(cornerBlock) && resolvedMix.equals(mix)) {
                 return this;
             }
             return new CourseEntry(resolvedBlock, resolvedAlternate, resolvedCorner, anchor, offset,
-                    projection, orient, properties, alternate, gate);
+                    projection, orient, properties, alternate, gate, resolvedMix);
         }
 
         /** Every course in a list resolved, returning the SAME list when none named a role. */
@@ -481,8 +500,50 @@ public record WallPatternEntry(List<PatternEntry> patterns, SizeGate gate) {
                         "properties", Map.of()).forGetter(CourseEntry::properties),
                 Codecs.strictOptionalFieldOf(CourseAlternate.CODEC, "alternate",
                         CourseAlternate.RANDOM).forGetter(CourseEntry::alternate),
-                SizeGate.MAP_CODEC.forGetter(CourseEntry::gate)
+                SizeGate.MAP_CODEC.forGetter(CourseEntry::gate),
+                Codecs.strictOptionalFieldOf(CourseMix.LIST_CODEC, "mix", List.of())
+                        .forGetter(CourseEntry::mix)
         ).apply(instance, CourseEntry::new)));
+    }
+
+    /**
+     * One block broken into a course: on each cell the course claims, {@code probability} is the
+     * chance this block goes there instead of the course's own {@code block}/{@code alternate_block}.
+     *
+     * <p>Probabilities are <strong>absolute</strong>, not conditional: a mix of femurs at 0.15 and
+     * tufa at 0.15 leaves the course's own block on 70% of cells. One roll per cell, walked in list
+     * order, so the entries never compete for the same share. A list whose chances add up past 1 is
+     * rejected at load, since some of it could never be reached.</p>
+     *
+     * <p>The draw comes AFTER the course's own block is chosen, so a mix leaves the
+     * {@code random}/{@code strict} pairing underneath it exactly as it was. A corner cell
+     * ({@code corner_block}) is never mixed: a quoin is the one cell meant to read as deliberate.</p>
+     *
+     * @author Mark Gottschling on 11/04/2026
+     */
+    public record CourseMix(String block, double probability) {
+
+        public static final Codec<CourseMix> CODEC = Codecs.closed(RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codecs.BLOCK_ID_OR_ROLE.fieldOf("block").forGetter(CourseMix::block),
+                Codec.doubleRange(0.0, 1.0).fieldOf("probability").forGetter(CourseMix::probability)
+        ).apply(instance, CourseMix::new)));
+
+        /** The list, refusing one whose chances add up past 1. */
+        public static final Codec<List<CourseMix>> LIST_CODEC =
+                CODEC.listOf().flatXmap(CourseMix::checkTotal, CourseMix::checkTotal);
+
+        private static DataResult<List<CourseMix>> checkTotal(List<CourseMix> mix) {
+            double sum = 0.0;
+            for (CourseMix m : mix) {
+                sum += m.probability();
+            }
+            final double total = sum;
+            // A hair of tolerance, so 0.1 + 0.2 + 0.7 is not refused for floating-point dust.
+            return total <= 1.0 + 1e-9
+                    ? DataResult.success(mix)
+                    : DataResult.error(() -> "a course's mix adds up to " + total
+                            + "; the chances are absolute and must total at most 1");
+        }
     }
 
     /**

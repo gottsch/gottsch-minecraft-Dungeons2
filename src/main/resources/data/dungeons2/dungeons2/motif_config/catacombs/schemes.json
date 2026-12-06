@@ -1,0 +1,158 @@
+{
+  // The Catacombs' room dressing, motif-wide, so both levels (brick above, ossuary below) get it.
+  // Walls, ceiling and floor come from the band; these schemes name only the contents.
+  //
+  // First pass, on classic's loot tables (pots/classic, barrels/classic): Catacombs has no loot of
+  // its own yet, and no spawners or chests here either, because there is no mob set or chest loot
+  // band for the motif to draw from. Corridors take no props -- they have no scheme slots.
+  // What a sealed tomb holds, on classic's tables and the same guardians catacombs_weathering.json
+  // names for authored tombs. One band for both levels, the deeper tomb table weighted up below.
+  "tomb_contents_by_floor_index": [
+    {
+      "min_floor_index": 0,
+      "loot_tables": [ { "loot_table": "dungeons2:chests/classic_tomb_shallow" } ],
+      "guardians": [
+        { "entity": "dungeons2:grave_zombie", "weight": 4 },
+        { "entity": "dungeons2:skeleton_warrior", "weight": 4 },
+        { "entity": "dungeons2:ghoul", "weight": 2 },
+        { "entity": "minecraft:zombie", "weight": 2 },
+        { "entity": "minecraft:skeleton", "weight": 2 },
+        { "entity": "dungeons2:bloody_bones", "weight": 1 }
+      ],
+      "loot_weight": 3, "guardian_weight": 3, "empty_weight": 4
+    },
+    {
+      "min_floor_index": 1,
+      "loot_tables": [
+        { "loot_table": "dungeons2:chests/classic_tomb_deep", "weight": 2 },
+        { "loot_table": "dungeons2:chests/classic_tomb_shallow", "weight": 1 }
+      ],
+      "guardians": [
+        { "entity": "dungeons2:grave_zombie", "weight": 4 },
+        { "entity": "dungeons2:skeleton_warrior", "weight": 4 },
+        { "entity": "dungeons2:ghoul", "weight": 2 },
+        { "entity": "dungeons2:bloody_bones", "weight": 1 }
+      ],
+      "loot_weight": 3, "guardian_weight": 3, "empty_weight": 4
+    }
+  ],
+  "schemes": [
+    {
+      "name": "catacomb_chamber", "weight": 12,
+      // Architecture from the palette roles: the brick level paints them in brick, the ossuary
+      // level in grey cobblestone and ossuary brick. Cut rock has no timber, so coffers and vaults.
+      "wall": [
+        { "weight": 3, "min_size": 7, "patterns": [ { "type": "dungeons2:courses", "config": { "courses": [ { "block": "$stair", "anchor": "top", "offset": 0, "projection": 1, "orient": "toward_wall", "properties": { "half": "top" } } ] } }, { "type": "dungeons2:pilasters", "config": { "block": "$shaft", "base_block": "$footing", "cap_block": "$footing", "spacing": 4, "projection": 1 } } ] },
+        { "weight": 2, "patterns": [ { "type": "dungeons2:courses", "config": { "courses": [ { "block": "$stair", "anchor": "top", "offset": 0, "projection": 1, "orient": "toward_wall", "properties": { "half": "top" } } ] } }, { "type": "dungeons2:end_pilasters", "config": { "block": "$wall_block", "base_block": "$footing", "cap_block": "$footing", "projection": 1 } } ] },
+        { "weight": 3, "none": true }
+      ],
+      "ceiling": [
+        { "weight": 3, "min_height": 7, "patterns": [ { "type": "dungeons2:coffers", "projection": 1, "config": { "block": "$inlay", "spacing": 3 } } ] },
+        { "weight": 2, "patterns": [ { "type": "dungeons2:vaulted", "config": { "block": "$rock", "springing_block": "$inlay", "steps": 3 } } ] },
+        { "weight": 3, "none": true }
+      ],
+      "pots": [
+        {
+          "weight": 3, "max_size": 7, "min_count": 0, "max_count": 2,
+          "loot_table": "dungeons2:pots/classic",
+          "variants": [
+            { "entity": "dungeonblocks:pot", "weight": 2 },
+            { "entity": "dungeonblocks:squat_clay_pot", "weight": 1 },
+            { "entity": "dungeonblocks:stone_pot", "weight": 2 },
+            { "entity": "dungeonblocks:squat_stone_pot", "weight": 1 }
+          ]
+        },
+        {
+          "weight": 2, "min_size": 9, "min_count": 1, "max_count": 3,
+          "loot_table": "dungeons2:pots/classic",
+          "variants": [
+            { "entity": "dungeonblocks:stone_pot", "weight": 2 },
+            { "entity": "dungeonblocks:squat_stone_pot", "weight": 1 }
+          ]
+        },
+        { "weight": 2, "none": true }
+      ],
+      "props": [
+        {
+          "weight": 4, "min_count": 1, "max_count": 3, "placement": "against_wall",
+          "variants": [
+            { "block": "dungeonblocks:bone_pile", "weight": 3,
+              "properties": { "bones": ["1", "2", "3", "4"] } },
+            { "block": "dungeonblocks:skull_pile", "weight": 2,
+              "properties": { "bones": ["1", "2", "3", "4"] } },
+            { "block": "dungeonblocks:skull_candle", "weight": 1, "properties": { "wall": "false" } },
+            { "block": "dungeonblocks:candle_cluster", "weight": 1 }
+          ]
+        },
+        {
+          "weight": 3, "min_count": 0, "max_count": 2, "placement": "corner",
+          "variants": [
+            { "block": "dungeonblocks:skull_pile", "weight": 2,
+              "properties": { "bones": ["2", "3", "4"] } },
+            { "block": "dungeonblocks:bone_pile", "weight": 2,
+              "properties": { "bones": ["2", "3", "4"] } },
+            { "block": "minecraft:barrel", "weight": 1, "oriented": false,
+              "loot_table": "dungeons2:barrels/classic" }
+          ]
+        },
+        { "weight": 2, "none": true }
+      ]
+    },
+    {
+      "name": "catacomb_hall", "weight": 8, "min_size": 9,
+      "pillars": [
+        { "weight": 3, "none": true },
+        { "weight": 3, "patterns": [ { "type": "dungeons2:grid", "block": "$shaft", "base_block": "$footing", "cap_block": "$footing", "config": { "spacing": 4, "inset": 2 } } ] },
+        { "weight": 2, "min_size": 11, "patterns": [ { "type": "dungeons2:quartet", "block": "$shaft", "base_block": "$footing", "cap_block": "$footing", "config": { "spacing": 4, "inset": 2 } } ] }
+      ],
+      "wall": [
+        { "weight": 3, "patterns": [ { "type": "dungeons2:courses", "config": { "courses": [ { "block": "$stair", "anchor": "top", "offset": 0, "projection": 1, "orient": "toward_wall", "properties": { "half": "top" } } ] } }, { "type": "dungeons2:pilasters", "config": { "block": "$shaft", "base_block": "$footing", "cap_block": "$footing", "spacing": 4, "projection": 1 } } ] },
+        { "weight": 2, "none": true }
+      ],
+      "ceiling": [
+        { "weight": 3, "patterns": [ { "type": "dungeons2:vaulted", "config": { "block": "$rock", "springing_block": "$inlay", "steps": 3, "barrel": "long" } } ] },
+        { "weight": 3, "min_height": 7, "patterns": [ { "type": "dungeons2:coffers", "projection": 1, "config": { "block": "$inlay", "spacing": 3 } } ] },
+        { "weight": 1, "none": true }
+      ],
+      // A sealed tomb now and then, one of the hall's dead head to the wall.
+      "tombs": {
+        "min_count": 0, "max_count": 1,
+        "variants": [ { "block": "dungeonblocks:stone_sarcophagus" } ]
+      },
+      "pots": [
+        {
+          "weight": 3, "min_count": 1, "max_count": 3,
+          "loot_table": "dungeons2:pots/classic",
+          "variants": [
+            { "entity": "dungeonblocks:stone_pot", "weight": 2 },
+            { "entity": "dungeonblocks:squat_stone_pot", "weight": 1 }
+          ]
+        },
+        { "weight": 2, "none": true }
+      ],
+      "props": [
+        {
+          "weight": 4, "min_count": 2, "max_count": 4, "placement": "against_wall",
+          "variants": [
+            { "block": "dungeonblocks:bone_pile", "weight": 3,
+              "properties": { "bones": ["1", "2", "3", "4"] } },
+            { "block": "dungeonblocks:skull_pile", "weight": 3,
+              "properties": { "bones": ["1", "2", "3", "4"] } },
+            { "block": "dungeonblocks:skull_pike", "weight": 1, "tall": true },
+            { "block": "dungeonblocks:candle_cluster", "weight": 1 }
+          ]
+        },
+        {
+          "weight": 2, "min_size": 11, "min_count": 1, "max_count": 3, "placement": "free",
+          "variants": [
+            { "block": "dungeonblocks:bone_pile", "weight": 3,
+              "properties": { "bones": ["1", "2", "3"] } },
+            { "block": "dungeonblocks:skull_pile", "weight": 2,
+              "properties": { "bones": ["1", "2", "3"] } }
+          ]
+        },
+        { "weight": 2, "none": true }
+      ]
+    }
+  ]
+}

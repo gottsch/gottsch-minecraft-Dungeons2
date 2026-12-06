@@ -1,5 +1,15 @@
 {
   "biome": "dungeons2:stone_halls",
+  // Roles the shared schemes (catacombs/schemes.json) draw their architecture from; the brick band
+  // in strata.json overrides them. Grey cobblestone pillars stand against the ossuary bricks.
+  "palette": {
+    "shaft": "dungeonblocks:cobblestone_pillar_block",
+    "footing": "dungeonblocks:cobblestone_pillar_base_block",
+    "wall_block": "dungeonblocks:ossuary_bricks",
+    "rock": "dungeonblocks:hewn_tufa",
+    "stair": "minecraft:cobblestone_stairs",
+    "inlay": "dungeonblocks:square_ossuary_brick"
+  },
   "wall": {
     "wall": "dungeonblocks:ossuary_bricks"
   },
@@ -16,32 +26,73 @@
     "floor": "dungeonblocks:grave_slab_pavement",
     "probability": 0.5
   },
-  // Dug rather than built: hewn tufa, with the bones walled into it as courses. Both styles are flat
-  // until the corridor blocks have stairs to arch and descend with.
+  // Dug rather than built: hewn tufa, with the bones walled into it. Both styles step down in
+  // places on hewn tufa stairs (DungeonBlocks 3.2.0); both are arched, and the bone
+  // gallery is the one with bones in the wall; the plain tunnel is bare tufa.
   "corridor": {
     "floor": "dungeonblocks:knucklebone_paving",
     "alternate_floor": "dungeonblocks:knucklebone_paving",
     "ceiling": "dungeonblocks:hewn_tufa",
     "wall": "dungeonblocks:hewn_tufa",
-    "height": 6,
-    "profile": "flat",
+    "height": 7,
+    "profile": "arched",
+    "arch_block": "dungeonblocks:hewn_tufa_stairs",
+    "step_block": "dungeonblocks:hewn_tufa_stairs",
     "styles": [
       {
         "name": "bone_gallery",
         "weight": 3,
-        "height": 6,
-        "profile": "flat",
+        "height": 7,
+        // The haunch sits on the wall's top visible row (the tufa layer), so the arch springs
+        // straight off the skulls.
+        "profile": "arched",
+        "arch_block": "dungeonblocks:hewn_tufa_stairs",
+        "descent": { "chance": 0.5, "min_depth": 2, "max_depth": 4, "run": 2, "landing": 1 },
+        // The wall as a gradient of bone, not bands on rock: femurs at the foot, skulls through the
+        // middle, bare tufa above. Rows count up from the lowest visible one, so at height 7 (5
+        // visible rows) the foot row is the large tufa brick course below, then femurs 1, skulls 2,
+        // tufa 1. The femur layer is authored 2 rows deep because the course draws over its first
+        // row. `blend` lets each boundary row take its neighbour's block 30% of the time, so the
+        // line wanders column to column; the small mixes jumble a few odd bones and bare rock
+        // through each layer.
+        "wall_layers": {
+          "layers": [
+            { "block": "dungeonblocks:jumbled_femurs", "rows": 2,
+              "mix": [ { "block": "dungeonblocks:hewn_tufa", "probability": 0.1 } ] },
+            { "block": "dungeonblocks:packed_skulls", "rows": 2,
+              "mix": [
+                { "block": "dungeonblocks:jumbled_femurs", "probability": 0.08 },
+                { "block": "dungeonblocks:hewn_tufa", "probability": 0.08 }
+              ] },
+            { "block": "dungeonblocks:hewn_tufa" }
+          ],
+          "blend": 0.3
+        },
         "courses": [
-          { "block": "dungeonblocks:jumbled_femurs", "anchor": "bottom", "offset": 0 },
-          { "block": "dungeonblocks:packed_skulls", "anchor": "bottom", "offset": 1 }
+          {
+            "block": "dungeonblocks:left_large_tufa_brick",
+            "alternate_block": "dungeonblocks:right_large_tufa_brick", "alternate": "strict"
+          }
         ]
       },
       {
         "name": "plain_tunnel",
         "weight": 2,
-        "height": 6,
-        "profile": "flat",
-        "courses": []
+        "height": 7,
+        // Arched like the gallery: the stair cornice at the top of the wall is what keeps a bare
+        // tufa tunnel from reading as a box.
+        "profile": "arched",
+        "arch_block": "dungeonblocks:hewn_tufa_stairs",
+        "step_block": "dungeonblocks:hewn_tufa_stairs",
+        "descent": { "chance": 0.5, "min_depth": 2, "max_depth": 4, "run": 2, "landing": 1 },
+        // A foot row of large tufa bricks, left and right alternating, so the bare tunnel still
+        // has a masonry line at the bottom.
+        "courses": [
+          {
+            "block": "dungeonblocks:left_large_tufa_brick",
+            "alternate_block": "dungeonblocks:right_large_tufa_brick", "alternate": "strict"
+          }
+        ]
       }
     ]
   }
