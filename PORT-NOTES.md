@@ -73,20 +73,21 @@ its network policy blocked `maven.neoforged.net` (403 at the egress proxy) and M
 - `SpawnPlacementRegisterEvent` → `RegisterSpawnPlacementsEvent`, `SpawnPlacements.Type.X` → `SpawnPlacementTypes.X` (CommonSetup, 41 calls). **Check the `Operation` enum and the argument order.**
 
 ## Excluded / stubbed files
-| File | Why | Replacement |
-|---|---|---|
-| `src/main/java/.../core/integration/TreasureIntegration.java` | Treasure2 has no NeoForge API to compile against (`compileOnly` dropped) | `src/main/stubs/java/.../integration/TreasureIntegration.java`: same public API, `isLoaded()==false`, no-ops |
-| `src/test/java/.../core/integration/TreasureIntegrationTest.java` | Tests the excluded facade | none |
+None now. Treasure2 was the last one, restored on 2026-12-15 (below).
 
-How the exclusion works in `build.gradle`:
-- The Treasure2 facade is excluded **by absolute file** (`portExcluded`). A pattern exclude would also drop the same-named stub.
-- The stub comes in through `sourceSets.main.java.srcDir 'src/main/stubs/java'`.
+### Treasure2 restored (2026-12-15)
+The `TreasureIntegration` stub, its `portExcluded` entry and the `src/main/stubs` source dir are gone, and the real facade compiles against Treasure2 **5.2.2** for NeoForge (`gottsch:neoforge-Treasure-1.21.1:5.2.2`, published to mavenLocal from `1.21.1-main`).
+- `gradle.properties`: `treasure2_version=5.2.2` and `treasure2_version_range=[5.2.2,6.0.0)`.
+- `build.gradle`: `compileOnly`, plus a dev-only `localRuntime` line so `runClient` and the game test server have Treasure2. The unit tests still run with Treasure2 absent. Comment the `localRuntime` line out to check the Treasure2-absent case in game.
+- `neoforge.mods.toml`: a `treasure2` block, `type="optional"`, `ordering="AFTER"` (the API is called during worldgen).
+- `Delegate`: `mod.gottsch.forge.treasure2.*` became `mod.gottsch.neoforge.treasure2.*`, and the feature type is now a registry entry, `TreasureFeatureTypes.TERRANEAN.get()` (the old `FeatureType.TERRANEAN` constant is gone).
+- `TreasureIntegrationTest` is back, and looks for the `mod/gottsch/neoforge/treasure2` package.
+- **Game test** (`src/gametest`, run with `./gradlew runGameTestServer`; never in the jar): `TreasureBossRoomGameTests` places each classic boss room's pool element with its processors, and checks that a Treasure2 chest stands in it, that Treasure2 cached it with a dimension (so `finalizeChest` ran), and that its rarity is one the tier allows. All 3 passed on 2026-12-15:
+  - small: `treasure2:safe`, rare
+  - medium: `treasure2:dread_pirate_chest`, legendary
+  - large: `treasure2:compressor_chest`, mythical
 
-`TreasureIntegration` is unchanged apart from the package sed. Only its private `Delegate` class names `mod.gottsch.forge.treasure2.*`, and those FQNs still need updating to whatever package the neo API ships.
-
-Callers that now get the stubs:
-- `ChestMarkerProcessor`
-- `BossTierWiringTest` and `ChestMarkerProcessorTest`, which mention treasure2. `DependencyFloorsAgreeTest` checks the `gradle.properties` pairs (see "Tests"); its id map already lists treasure2, so restoring that integration only needs its `_version`/`_version_range` properties.
+  The `[gametest]` lines go to `run-gametest/logs/dungeons2.log`, not `debug.log`.
 
 ### Enemy Echelons restored (2026-11-03)
 The `EchelonsIntegration` stub and its `portExcluded` entry are gone, and the real facade compiles against the Enemy Echelons API **1.1.0** for NeoForge (`gottsch:eechelonsapi-neoforge-1.21.1:1.1.0`, branch `1.21.1-api-feature/1.1.0` of `gottsch-minecraft-neoforge-EnemyEchelons`).
@@ -277,9 +278,5 @@ The other in-game checks listed above (boots, Echelon scaling from an entity-own
 1. ~~Publish the libraries; compile main~~ (done locally).
 2. ~~Fix the test compile errors and run `./gradlew test`~~ (done: 1,890 pass).
 3. Run `./gradlew probes` and `./gradlew releaseCheck`, which `test` excludes. They have not been run on NeoForge yet.
-4. Port the Treasure2 integration once its neo API exists (Enemy Echelons is done, see "Enemy Echelons restored"):
-   - delete the stubs and the `portExcluded` entries
-   - update the `Delegate` FQNs
-   - restore the `compileOnly` lines and the mods.toml optional dependency blocks
-   - re-include `TreasureIntegrationTest`
+4. ~~Port the Treasure2 integration~~ (done 2026-12-15, see "Treasure2 restored"). Still to check in game: a Treasure2 boss chest opens and is topped up from the D2 table.
 5. ~~In-game: load once, confirm the `.nbt` templates DataFix, and generate a dungeon with Treasure2/EE absent~~ (done 2026-11-03). Still to check: the list under "Check in game", and books in chests.

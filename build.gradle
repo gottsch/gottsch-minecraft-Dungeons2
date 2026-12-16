@@ -27,19 +27,12 @@ repositories {
     }
 }
 
-// TODO port: the Treasure2 integration is not ported yet; its class is excluded from compilation
-// until a neo build of that API exists. See PORT-NOTES.md. (Enemy Echelons was restored with API 1.1.0.)
-// Excluded by absolute file, not by pattern: a pattern would also drop the same-named stub.
-def portExcluded = [
-        'src/main/java/mod/gottsch/neo/dungeons2/core/integration/TreasureIntegration.java',
-].collect { file(it) }
-sourceSets.main.java {
-    exclude { element -> portExcluded.contains(element.file) }
-}
-// compile stubs (isLoaded() == false) standing in for the excluded integration facades
-sourceSets.main.java.srcDir 'src/main/stubs/java'
-sourceSets.test.java {
-    exclude 'mod/gottsch/neo/dungeons2/core/integration/TreasureIntegrationTest.java'
+// In-game tests, run by ./gradlew runGameTestServer. Dev runs only, never in the jar.
+sourceSets {
+    gametest {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
 }
 
 neoForge {
@@ -62,6 +55,7 @@ neoForge {
         }
         gameTestServer {
             type = "gameTestServer"
+            gameDirectory = project.file('run-gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
         data {
@@ -79,6 +73,7 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
         }
     }
 
@@ -89,6 +84,7 @@ neoForge {
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
@@ -123,8 +119,16 @@ dependencies {
     localRuntime "gottsch:eechelonsapi-neoforge-${minecraft_version}:${eechelonsapi_version}"
     localRuntime "curse.maven:jade-324717:7545219"
 
-    // TODO port: Treasure2 (compileOnly) - not ported for this pass. Dev-only runtime mods
-    // (Terralith, Stronger Mobs Below) dropped.
+    // Treasure2 - OPTIONAL soft dependency. compileOnly: every Treasure2 reference lives in
+    // TreasureIntegration's nested Delegate, reached only once ModList says `treasure2` is loaded.
+    compileOnly "gottsch:neoforge-Treasure-${minecraft_version}:${treasure2_version}"
+    // DEV ONLY: Treasure2 in runClient, so a chest marker's `treasure: true` branch really runs.
+    // localRuntime feeds runtimeClasspath only, so the unit tests still see Treasure2 absent.
+    // Comment it out to check the Treasure2-absent case in game.
+    localRuntime "gottsch:neoforge-Treasure-${minecraft_version}:${treasure2_version}"
+    gametestCompileOnly "gottsch:gottschcore-neoforge-${minecraft_version}:${gottschcore_version}"
+    gametestCompileOnly "gottsch:neoforge-Treasure-${minecraft_version}:${treasure2_version}"
+    // Dev-only Terralith and Stronger Mobs Below were dropped in the port.
 
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -260,7 +264,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             dungeonblocks_version_range: dungeonblocks_version_range,
             gmm_version_range          : gmm_version_range,
             gottschbooks_version_range : gottschbooks_version_range,
-            eechelonsapi_version_range : eechelonsapi_version_range
+            eechelonsapi_version_range : eechelonsapi_version_range,
+            treasure2_version_range    : treasure2_version_range
     ]
     inputs.properties replaceProperties
     expand replaceProperties

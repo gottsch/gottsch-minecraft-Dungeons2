@@ -108,7 +108,12 @@ side="BOTH"
 # so the dungeon still generates without it, and AFTER for the same reason as the three above: the
 # API is called during worldgen, so Treasure2 must have registered by then. Compiled against
 # compileOnly, so every call site is guarded by ModList.get().isLoaded("treasure2").
-# TODO port: treasure2 (optional) dependency restored when the integration is ported
+[[dependencies.dungeons2]]
+modId="treasure2"
+type="optional"
+versionRange="${treasure2_version_range}"
+ordering="AFTER"
+side="BOTH"
 
 # Enemy Echelons API (eechelonsapi) - OPTIONAL. Mobs from this mod's spawners are scaled by DUNGEON
 # DEPTH (the motif's `echelon` block x the depth band's `difficulty`) through Dungeons2's OWN echelon

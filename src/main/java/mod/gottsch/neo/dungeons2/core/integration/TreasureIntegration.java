@@ -32,8 +32,8 @@ import java.util.Optional;
  * Every Treasure2 touchpoint in Dungeons2, in one file.
  *
  * <h2>Treasure2 is optional, and that dictates the shape of this class</h2>
- * <p>Dungeons2 compiles against Treasure2 {@code compileOnly} and declares it {@code mandatory=false}
- * in {@code mods.toml}, so the dungeon must generate perfectly well without it. The JVM loads a class
+ * <p>Dungeons2 compiles against Treasure2 {@code compileOnly} and declares it {@code type="optional"}
+ * in {@code neoforge.mods.toml}, so the dungeon must generate perfectly well without it. The JVM loads a class
  * on first active use, so <strong>the guard has to live in a class that names no Treasure2 type</strong>
  * &mdash; which is why the actual calls sit in the nested {@link Delegate} and this outer class
  * imports nothing from Treasure2. Calling {@link #isLoaded()} cannot drag Treasure2 in; only a
@@ -44,10 +44,11 @@ import java.util.Optional;
  * that never run the code being guarded.</p>
  *
  * <h2>One file, deliberately</h2>
- * <p>Treasure2 has a NeoForge branch and Dungeons2 will follow. Keeping every touchpoint here means
- * the port is this file: {@code net.neoforged.fml.ModList} becomes
- * {@code net.neoforged.fml.ModList} and the Treasure2 imports keep their names, because
- * {@code TreasureApi.generateChest} is deliberately typed in vanilla terms.</p>
+ * <p>Every touchpoint is here, so a Treasure2 API change is a change to this file. On NeoForge
+ * 1.21.1 the port was the package ({@code mod.gottsch.forge.treasure2} became
+ * {@code mod.gottsch.neoforge.treasure2}) and the feature type, now a registry entry
+ * ({@code TreasureFeatureTypes.TERRANEAN}). {@code TreasureApi.generateChest} is otherwise typed in
+ * vanilla terms.</p>
  *
  * @author Mark Gottschling on Aug 18, 2026
  */
@@ -59,14 +60,14 @@ public final class TreasureIntegration {
 
     /** Whether Treasure2 is installed. Safe to call unconditionally; names no Treasure2 type. */
     public static boolean isLoaded() {
-        // ModList.get() is null until Forge has built the mod list, and NEVER becomes non-null
+        // ModList.get() is null until NeoForge has built the mod list, and NEVER becomes non-null
         // outside a running game -- a headless test, or anything running before mod construction.
         // Without this guard the NPE surfaces nowhere near here: it is thrown out of a structure
         // processor's finalizeProcessing, which reports as "postProcess failed" on a piece.
         //
         // Found 2026-08-30 by the chest-marker wiring. Wiring dungeons2:chest into the shipped weathering lists made
         // ChestMarkerProcessor run in every headless harness that renders a piece, and eight tests
-        // that had nothing to do with chests failed at once. Absent Forge, Treasure2 is absent by
+        // that had nothing to do with chests failed at once. Absent NeoForge, Treasure2 is absent by
         // definition, so false is the right answer and not merely a safe one.
         ModList list = ModList.get();
         return list != null && list.isLoaded(TREASURE2);
@@ -124,9 +125,9 @@ public final class TreasureIntegration {
             // The rarity is forced only when the pool names one (the boss chest's size tier, Mark
             // 2026-10-05); otherwise Treasure2 draws. A forced rarity does not feed T2's adaptive
             // weights -- see ChestGeneration.
-            Optional<mod.gottsch.forge.treasure2.core.rarity.IRarity> rarity = Optional.empty();
+            Optional<mod.gottsch.neoforge.treasure2.core.rarity.IRarity> rarity = Optional.empty();
             if (rarityId != null) {
-                rarity = mod.gottsch.forge.treasure2.core.rarity.TreasureRarities.getRarityByName(rarityId);
+                rarity = mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities.getRarityByName(rarityId);
                 if (rarity.isEmpty()) {
                     mod.gottsch.neo.dungeons2.Dungeons.LOGGER.warn("[D2-CHEST] treasure2 has no"
                             + " rarity {}; letting it draw one", rarityId);
@@ -138,18 +139,18 @@ public final class TreasureIntegration {
             // its chest block, its locks and its table. D2's table goes in as the SUPPLEMENTAL one:
             // rolled only into the slots Treasure2's loot leaves empty, so it can
             // add to the chest but never displace what Treasure2 put there. Needs Treasure2 4.1.0.
-            return Optional.ofNullable(mod.gottsch.forge.treasure2.api.TreasureApi.generateChest(
+            return Optional.ofNullable(mod.gottsch.neoforge.treasure2.api.TreasureApi.generateChest(
                     level, pos, random, facing,
-                    mod.gottsch.forge.treasure2.core.world.feature.FeatureType.TERRANEAN,
+                    mod.gottsch.neoforge.treasure2.core.world.feature.TreasureFeatureTypes.TERRANEAN.get(),
                     rarity, Optional.empty(), Optional.ofNullable(supplementalLootTable)));
         }
 
         static void finalize(ServerLevelAccessor level, BlockPos pos) {
-            mod.gottsch.forge.treasure2.api.TreasureApi.finalizeChest(level, pos);
+            mod.gottsch.neoforge.treasure2.api.TreasureApi.finalizeChest(level, pos);
         }
 
         static boolean isTreasureChest(net.minecraft.world.level.block.state.BlockState state) {
-            return mod.gottsch.forge.treasure2.api.TreasureApi.isTreasureChest(state);
+            return mod.gottsch.neoforge.treasure2.api.TreasureApi.isTreasureChest(state);
         }
     }
 }

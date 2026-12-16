@@ -43,7 +43,7 @@ class TreasureIntegrationTest {
      * The first version of this test searched for the bare id and failed on its own mod-id
      * constant. What matters is whether a Treasure2 <em>type</em> is named.</p>
      */
-    private static final String TREASURE2_TYPES = "mod/gottsch/forge/treasure2";
+    private static final String TREASURE2_TYPES = "mod/gottsch/neoforge/treasure2";
 
     private static boolean mentionsTreasure2(byte[] classFile) {
         return new String(classFile, StandardCharsets.ISO_8859_1).contains(TREASURE2_TYPES);
