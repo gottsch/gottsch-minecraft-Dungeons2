@@ -2,7 +2,7 @@
   "parent": "dungeons2:root",
   "display": {
     "icon": {
-      "item": "dungeons2:boots_of_shock_absorption"
+      "id": "dungeons2:boots_of_shock_absorption"
     },
     "title": {
       "translate": "advancements.dungeons2.boots_of_shock_absorption.title"

@@ -2,7 +2,7 @@
   "parent": "dungeons2:root",
   "display": {
     "icon": {
-      "item": "minecraft:filled_map"
+      "id": "minecraft:filled_map"
     },
     "title": {
       "translate": "advancements.dungeons2.dungeon_map.title"
@@ -24,7 +24,7 @@
             "items": [
               "minecraft:filled_map"
             ],
-            "nbt": "{D2DungeonMap:{}}"
+            "predicates": { "minecraft:custom_data": "{D2DungeonMap:{}}" }
           }
         ]
       }

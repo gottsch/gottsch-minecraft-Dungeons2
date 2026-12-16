@@ -8,7 +8,7 @@
             "items": [
               "gottschbooks:book"
             ],
-            "nbt": "{\"gottschbooks:book\":\"dungeons2:delvers_last_pages\"}"
+            "components": { "gottschbooks:book": "dungeons2:delvers_last_pages" }
           }
         ]
       }

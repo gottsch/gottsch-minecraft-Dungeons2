@@ -20,6 +20,11 @@ package mod.gottsch.neo.dungeons2.core.loader;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.resources.RegistryOps;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -91,18 +96,60 @@ class ShippedAdvancementsTest {
                     // Vanilla's structure test reads chunk references, written only within 8 chunks
                     // of the start; a dungeon sprawls further, so it never fired in game. "In a
                     // dungeon" is dungeons2:reached_floor (min_floor 0), read from the floor index.
-                    if (location.has("structure")
-                            && location.get("structure").getAsString().startsWith("dungeons2:")) {
+                    if (location.has("structures")
+                            && location.get("structures").getAsString().startsWith("dungeons2:")) {
                         bad.add(name + ": a D2 structure location never fires; use dungeons2:reached_floor");
                     }
-                    check(location, "structure", "/data/dungeons2/worldgen/structure/", name, bad);
-                    check(location, "biome", "/data/dungeons2/worldgen/biome/", name, bad);
+                    // 1.21 names: "structures"/"biomes". The 1.20 "structure"/"biome" are ignored by
+                    // the codec, which leaves a location criterion that fires ANYWHERE.
+                    for (String legacy : List.of("structure", "biome")) {
+                        if (location.has(legacy)) {
+                            bad.add(name + ": location \"" + legacy + "\" is the 1.20 key; 1.21 reads \"" + legacy + "s\"");
+                        }
+                    }
+                    check(location, "structures", "/data/dungeons2/worldgen/structure/", name, bad);
+                    check(location, "biomes", "/data/dungeons2/worldgen/biome/", name, bad);
                 }
             }
         }
         if (!bad.isEmpty()) {
             fail(String.join("\n  ", bad));
         }
+    }
+
+    /**
+     * Every shipped advancement decodes with the game's own {@link Advancement#CODEC}. On the
+     * NeoForge port none did: every icon was the 1.20 {@code {"item": ...}}, and a 1.21 icon is an
+     * ItemStack ({@code {"id": ...}}). The root failed, so the whole Dungeons2 tab was missing in game.
+     *
+     * <p>The ops know only vanilla's datapack registries, so a {@code biomes} naming one of this mod's
+     * biomes can't resolve here. Those errors are skipped; the test above checks the biome ships.</p>
+     */
+    @Test
+    void everyAdvancementDecodes() {
+        RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, VanillaRegistries.createLookup());
+        List<String> bad = new ArrayList<>();
+        for (Path file : files()) {
+            String name = path(ROOT).relativize(file).toString().replace('\\', '/');
+            Advancement.CODEC.parse(ops, read(file)).error()
+                    .map(DataResult.Error::message)
+                    .filter(message -> !(message.contains("biome") && message.contains("dungeons2:")))
+                    .ifPresent(message -> bad.add(name + ": " + message));
+        }
+        if (!bad.isEmpty()) {
+            fail(bad.size() + " shipped advancement(s) would not load:\n  " + String.join("\n  ", bad));
+        }
+    }
+
+    /** The guard on the guard: a 1.20 icon must be rejected, or the check above proves nothing. */
+    @Test
+    void aForgeEraIconIsRejected() {
+        RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, VanillaRegistries.createLookup());
+        JsonElement legacy = JsonParser.parseString("""
+                {"display":{"icon":{"item":"minecraft:stone"},"title":"t","description":"d"},
+                 "criteria":{"c":{"trigger":"minecraft:tick"}}}""");
+        assertTrue(Advancement.CODEC.parse(ops, legacy).error().isPresent(),
+                "a {\"item\": ...} icon decoded -- the codec is not being exercised");
     }
 
     private static JsonObject location(JsonObject criterion) {

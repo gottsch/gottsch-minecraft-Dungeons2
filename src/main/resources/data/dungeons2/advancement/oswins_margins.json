@@ -2,7 +2,7 @@
   "parent": "dungeons2:delvers_last_pages",
   "display": {
     "icon": {
-      "item": "minecraft:map"
+      "id": "minecraft:map"
     },
     "title": {
       "translate": "advancements.dungeons2.oswins_margins.title"

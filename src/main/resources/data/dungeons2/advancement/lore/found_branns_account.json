@@ -8,7 +8,7 @@
             "items": [
               "gottschbooks:book"
             ],
-            "nbt": "{\"gottschbooks:book\":\"dungeons2:branns_account\"}"
+            "components": { "gottschbooks:book": "dungeons2:branns_account" }
           }
         ]
       }

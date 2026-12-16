@@ -270,11 +270,15 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
                 ? Optional.empty()
                 : MobSetDataRegistry.get(setName);
         IntegerRange range = getMobSizeRange();
+        // floorIndex/motif: both set (by RoomSpawnerGenerator, or an authored marker that states them)
+        // is what lets EchelonSpawnEvent scale this spawner's mobs; floorIndex=-1 or motif=null means
+        // they are left unscaled by Dungeons2.
         Dungeons.LOGGER.debug("[D2-PROBE] spawner at {} set={} registered={} range={} pinned={}"
-                        + " cellFluid={}",
+                        + " cellFluid={} floorIndex={} motif={}",
                 pos.toShortString(), setName, data.isPresent(),
                 range == null ? "null" : "(" + range.getMin() + ".." + range.getMax() + ")",
-                pinnedMob, BuiltInRegistries.FLUID.getKey(level.getFluidState(pos).getType()));
+                pinnedMob, BuiltInRegistries.FLUID.getKey(level.getFluidState(pos).getType()),
+                floorIndex, motif);
 
         if (data.isEmpty()) {
             // Nothing more to say: execute()'s ifPresent will not run, so the mob list, the

@@ -2,7 +2,7 @@
   "parent": "dungeons2:root",
   "display": {
     "icon": {
-      "item": "minecraft:writable_book"
+      "id": "minecraft:writable_book"
     },
     "title": {
       "translate": "advancements.dungeons2.delvers_last_pages.title"

@@ -93,6 +93,44 @@ class ShippedLootTablesDecodeTest {
         assertTrue(decode(legacy).error().isPresent(), "set_nbt decoded -- the codec is not being exercised");
     }
 
+    /**
+     * An {@code entity_properties} predicate in the 1.20 shape, {@code "player": {...}}, DECODES on
+     * 1.21 but means nothing: the field moved to {@code "type_specific": {"type": "minecraft:player",
+     * ...}}, and the codec ignores keys it doesn't know. The lore books' "once per player" gate was
+     * written that way, so it silently always passed. The decode test above can't see this, so it is
+     * checked by name.
+     */
+    @Test
+    void noEntityPredicateUsesTheRemovedPlayerKey() throws IOException {
+        List<String> bad = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(ROOT)) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
+                JsonElement json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
+                findLegacyPlayerPredicates(json, ROOT.relativize(file).toString(), bad);
+            }
+        }
+        if (!bad.isEmpty()) {
+            fail(bad.size() + " entity_properties predicate(s) use the pre-1.21 \"player\" key, which"
+                    + " 1.21 ignores; use \"type_specific\": {\"type\": \"minecraft:player\", ...}:\n  "
+                    + String.join("\n  ", bad));
+        }
+    }
+
+    private static void findLegacyPlayerPredicates(JsonElement json, String file, List<String> bad) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(child -> findLegacyPlayerPredicates(child, file, bad));
+        } else if (json.isJsonObject()) {
+            var object = json.getAsJsonObject();
+            if (object.has("condition")
+                    && "minecraft:entity_properties".equals(object.get("condition").getAsString())
+                    && object.has("predicate") && object.get("predicate").isJsonObject()
+                    && object.getAsJsonObject("predicate").has("player")) {
+                bad.add(file + ": " + object.getAsJsonObject("predicate").get("player"));
+            }
+            object.entrySet().forEach(entry -> findLegacyPlayerPredicates(entry.getValue(), file, bad));
+        }
+    }
+
     private static DataResult<LootTable> decode(JsonElement json) {
         return LootTable.DIRECT_CODEC.parse(ops, json);
     }

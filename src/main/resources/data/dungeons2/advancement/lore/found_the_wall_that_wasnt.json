@@ -8,7 +8,7 @@
             "items": [
               "gottschbooks:book"
             ],
-            "nbt": "{\"gottschbooks:book\":\"dungeons2:the_wall_that_wasnt\"}"
+            "components": { "gottschbooks:book": "dungeons2:the_wall_that_wasnt" }
           }
         ]
       }

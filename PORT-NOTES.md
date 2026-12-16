@@ -95,7 +95,10 @@ The `EchelonsIntegration` stub and its `portExcluded` entry are gone, and the re
 - `neoforge.mods.toml`: an `eechelonsapi` block, `type="optional"`, `ordering="NONE"`.
 - `Delegate` FQNs: `mod.gottsch.forge.eechelonsapi.*` → `mod.gottsch.neoforge.eechelons.*`. Nothing else changed. API 1.1.0 has `hasDifficultyCapability`, and `getDifficulty` returns `Integer` (it unboxes). Before 1.1.0, the NeoForge API's `apply` was a no-op on a freshly spawned mob, so 1.1.0 really is the floor.
 - `EchelonSpawnEvent` and `MobRange` now reach the real facade. `EchelonConfigTest`'s EE-absent asserts still hold in the unit tests, because EE is compileOnly.
-- Checked in game (2026-11-03): an Acid Skeleton from a dungeon spawner had `"eechelonsapi:difficulty": 3` (32 HP from a base of 20 with `hp_factor` 0.2). Still to check: bosses get pinned at 0, and the exclusion file `data/dungeons2/echelons/exclusions/dungeons2.json` keeps other echelon configs off.
+- Checked in game (2026-11-03): an Acid Skeleton from a dungeon spawner had `"eechelonsapi:difficulty": 3` (32 HP from a base of 20 with `hp_factor` 0.2). Bosses are pinned at 0 (2026-11-04, seen with the Jade line). Still to check: the exclusion file `data/dungeons2/echelons/exclusions/dungeons2.json` keeps other echelon configs off.
+- **Some one-time (proximity) spawners give their mobs no echelon (2026-11-04).** As far as the code shows, this is the design carried over from Forge, not a port bug. Every band in the classic `mob_sets_by_floor_index` has a `difficulty` (0 to 3), so any spawner that knows its depth gives a value, even if it is "Echelon: 0". A mob with no Jade line comes from a spawner with no depth (`floorIndex=-1` or no `motif`). Those are spawners placed by a **template's spawner marker** that does not state `floorIndex` and `motif`: a jigsaw placement can't know its floor (`SpawnerTagParityTest#theAuthoredPathCannotKnowItsFloor`), so those mobs are left to Stronger Mobs Below. Without SMB they stay unscaled. Spawners from `RoomSpawnerGenerator` always carry both.
+  - To confirm: the `[D2-PROBE] spawner at ...` debug line now also logs `floorIndex=` and `motif=`. The unscaled mobs should come from spawners logged with `floorIndex=-1`.
+  - If they should be scaled: state `floorIndex` and `motif` on those markers, which gives a fixed depth per template, or decide on a fallback for UNKNOWN_FLOOR. Undecided.
 - `difficultyOf` now checks `EnemyEchelonsApi.hasDifficulty`, not `hasDifficultyCapability`, before reading. On NeoForge, `getDifficulty` *creates* the attachment at -1, so a plain read, such as a Jade lookup, wrote `-1` into the NBT of any mob it looked at. The results are unchanged: unset is still empty. `difficultyNameOf` is new.
 
 ### Jade "Echelon" line (2026-11-03, NeoForge only so far)
@@ -174,10 +177,10 @@ Fixed locally, by category. All API shapes were checked with `javap` against
 - `SlotOptions`: the call to its own static `validate` now has to be qualified. The anonymous `Codec` had started resolving to DFU's new `Codec#validate`.
 
 **Check in game, because the semantics may differ from Forge:**
-- **Mirror Shield reflection:** a cancelled `ProjectileImpactEvent` should leave the bolt flying for `reflect()` to turn.
+- ~~**Mirror Shield reflection:** a cancelled `ProjectileImpactEvent` should leave the bolt flying for `reflect()` to turn.~~ Works (2026-11-04).
 - **Boots of Shock Absorption:** `LivingIncomingDamageEvent` fires before armour, as Forge's `LivingHurtEvent` did. Check that the `[D2-BOOTS]` debug lines still show the cut.
 - **Echelon scaling:** spawns from an entity-owned spawner (e.g. a spawner minecart) now get no origin, where Forge read the `BaseSpawner`. Cage spawners are unchanged.
-- **Dungeon Map name:** it now uses `ITEM_NAME`, so it isn't italic and an anvil rename still wins. The map's tint and its "dungeon_map" item property should still show.
+- ~~**Dungeon Map name:** it now uses `ITEM_NAME`, so it isn't italic and an anvil rename still wins. The map's tint and its "dungeon_map" item property should still show.~~ Works (2026-11-04).
 - **Waterlogging:** dry pool elements must not waterlog trim. Vanilla elements still do, as on 1.20.1.
 - ~~**Mining Chest:** open one and check the stacks have their full counts (e.g. 64 coal, not 1). The SNBT fix is unit-tested through `ContainerHelper`, but the chest itself is only placed in game.~~ Works (2026-11-03).
 
@@ -218,6 +221,33 @@ Then the suite failed to start at all, and once it ran, 22 tests failed. What ea
   - the two counter tables' `minecraft:loot_table` entries now say `value`, not `name`
 
   The new `ShippedLootTablesDecodeTest` decodes every table with `LootTable.DIRECT_CODEC`; the old loot tests only read the JSON by hand.
+
+### No Dungeons2 advancements in game (2026-11-04)
+In a new world, finding A Delver's Last Pages granted nothing, and the advancements screen had no Dungeons2 tab. Every advancement was still in its 1.20 form:
+
+| 1.20 (as shipped) | 1.21 | Effect |
+|---|---|---|
+| `"icon": {"item": "x"}` (all 18 with a display) | `{"id": "x"}` (an ItemStack) | `root` failed to load, and with it every child: **no tab at all** |
+| `found_*` (6 lore): `"nbt": "{\"gottschbooks:book\":\"<id>\"}"` | `"components": {"gottschbooks:book": "<id>"}` | `nbt` is ignored, so picking up ANY lore book would grant all six "found" advancements, and gate off books you never saw |
+| `dungeon_map`: `"nbt": "{D2DungeonMap:{}}"` | `"predicates": {"minecraft:custom_data": "{D2DungeonMap:{}}"}` (partial NBT match) | any filled map would count |
+| `flooded_cistern`, `molten_halls`: location `"biome"` | `"biomes"` (also `"structure"` → `"structures"`) | ignored, so the criterion would fire anywhere |
+
+The kill criteria (`"entity": {"type": "#tag"}`), the `inventory_changed` `items` lists and the custom triggers were already fine.
+
+Tests: `ShippedAdvancementsTest` read the JSON by hand, so it never saw any of this.
+- `everyAdvancementDecodes` now runs every file through `Advancement.CODEC`. It skips the error from a `biomes` that names one of this mod's biomes, which vanilla's lookup can't resolve; the existing test checks those ship.
+- `aForgeEraIconIsRejected` is the guard: a `{"item": ...}` icon must fail to decode.
+- The location check now reads `biomes`/`structures`, and flags the 1.20 keys.
+
+**Verified in game (2026-11-04):** the Dungeons2 tab shows, and the advancements grant.
+
+### Found while looking for books (2026-11-04)
+- **The lore books' "once per player" gate was ignored.** All 19 `minecraft:entity_properties` conditions on the Gottsch Books entries used the 1.20 shape `"predicate": {"player": {"advancements": {...}}}`. In 1.21.1, `EntityPredicate` has no `player` field (checked with javap). The player sub-predicate moved to `"type_specific": {"type": "minecraft:player", ...}`. The codec ignores keys it doesn't know, so the tables decoded and the condition always passed: a player could find the same book again and again.
+  - Fixed in `classic_shallow`, `classic_deep`, `classic_entrance`, `classic_tomb_shallow` and `classic_tomb_deep`.
+  - `ShippedLootTablesDecodeTest.noEntityPredicateUsesTheRemovedPlayerKey` now fails on the old key, since decoding can't catch it.
+  - The two advancements' `"player": {...}` (`flooded_cistern`, `molten_halls`) is the `minecraft:location` trigger's own field. That is still valid, so it was left alone.
+- **Books found (2026-11-04)** after revoking the `dungeons2:lore/found_*` advancements, which the test player already held from earlier runs. That run still used the old `"player"` JSON (`build/resources` was dated before the fix). So "none while holding them, one after revoking" is consistent with the old gate working, which contradicts the javap reading above. It is also consistent with a few unlucky chests at roughly 1 in 5 a pool. To settle it on the fixed build: hold `found_delvers_last_pages`, run `/loot give @s loot dungeons2:chests/classic_shallow` about 20 times, and expect no Delver's Last Pages. The `type_specific` form is vanilla 1.21's own, so the fix stands either way.
+- **No book found yet** was reported before the fix. With the gate always passing, books should have turned up more often, not less, so this doesn't explain it. Each book has its own pool, at about 1 in 4 or 5 per chest, and the boss-tier books also need `dungeons2:boss_tier`. `classic_boss_*`, `classic_hoard`, `secret` and the counter tables hold no books. To check the tables directly: `/loot give @s loot dungeons2:chests/classic_shallow`, repeated, should hand out the intro book within a few tries, and never again once you hold it.
 - **No corner (angle) cobwebs.** This was a GottschCore bug, fixed in GottschCore. On 1.20.5+, `BlockState.hasProperty` is an identity check, because the properties sit in a reference map. `DecorationProcessor` looked for `BlockStateProperties.FACING`, and DungeonBlocks' `AngleCobwebBlock` is a GottschCore `FacingBlock` with its own `IFacingBlock.FACING`, so no web ever got a facing. It now looks the property up by name. Dungeons2 needs GottschCore 2.10.0 republished to mavenLocal to pick up the fix.
 - **Brazier embers showed the missing-model cube.** This was a DungeonBlocks bug, fixed in DungeonBlocks: `forge_data` → `neoforge_data` in `brazier_embers_block.json`.
 - **The `has_structure/dungeon` biome tag** listed `#forge:is_*` and pre-1.21 `#c:` names, all optional and so silently matching nothing. It now lists the NeoForge `c:is_*` tags.
@@ -234,9 +264,14 @@ Then the suite failed to start at all, and once it ran, 22 tests failed. What ea
 - Corner cobwebs generate.
 - Pots appear.
 - Mining Chest: works.
+- Mirror Shield reflection: works (2026-11-04).
+- Bosses pinned at difficulty 0: works (2026-11-04).
+- Dungeon Map name: works (2026-11-04).
+- Echelon scaling from one-time spawners: some mobs get no echelon. See "Some one-time (proximity) spawners" under "Enemy Echelons restored".
+- Books in chests: none found yet (a Dungeon Map, yes). The once-per-player gate was broken and is now fixed. See "Found while looking for books".
 - Echelon scaling (cage spawner, EE present): works. An Acid Skeleton had difficulty 3. See "Enemy Echelons restored".
 
-The other in-game checks listed above (Mirror Shield, boots, Echelon scaling from an entity-owned spawner, bosses pinned at 0, map name, waterlogging) and books in chests have not been reported yet.
+The other in-game checks listed above (boots, Echelon scaling from an entity-owned spawner, waterlogging) have not been reported yet.
 
 ## Exact next steps (local)
 1. ~~Publish the libraries; compile main~~ (done locally).

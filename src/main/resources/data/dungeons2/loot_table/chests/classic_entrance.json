@@ -24,7 +24,8 @@
               "condition": "minecraft:entity_properties",
               "entity": "this",
               "predicate": {
-                "player": {
+                "type_specific": {
+                  "type": "minecraft:player",
                   "advancements": {
                     "dungeons2:lore/found_delvers_last_pages": false
                   }

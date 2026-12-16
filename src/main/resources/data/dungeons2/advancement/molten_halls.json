@@ -2,7 +2,7 @@
   "parent": "dungeons2:root",
   "display": {
     "icon": {
-      "item": "minecraft:magma_block"
+      "id": "minecraft:magma_block"
     },
     "title": {
       "translate": "advancements.dungeons2.molten_halls.title"
@@ -21,7 +21,7 @@
       "conditions": {
         "player": {
           "location": {
-            "biome": "dungeons2:molten_halls"
+            "biomes": "dungeons2:molten_halls"
           }
         }
       }

@@ -2,7 +2,7 @@
   "parent": "dungeons2:root",
   "display": {
     "icon": {
-      "item": "minecraft:iron_sword"
+      "id": "minecraft:iron_sword"
     },
     "title": {
       "translate": "advancements.dungeons2.small_boss.title"

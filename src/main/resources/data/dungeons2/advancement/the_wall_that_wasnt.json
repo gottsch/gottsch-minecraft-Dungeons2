@@ -2,7 +2,7 @@
   "parent": "dungeons2:delvers_last_pages",
   "display": {
     "icon": {
-      "item": "minecraft:lever"
+      "id": "minecraft:lever"
     },
     "title": {
       "translate": "advancements.dungeons2.the_wall_that_wasnt.title"

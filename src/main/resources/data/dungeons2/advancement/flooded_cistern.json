@@ -2,7 +2,7 @@
   "parent": "dungeons2:root",
   "display": {
     "icon": {
-      "item": "minecraft:water_bucket"
+      "id": "minecraft:water_bucket"
     },
     "title": {
       "translate": "advancements.dungeons2.flooded_cistern.title"
@@ -21,7 +21,7 @@
       "conditions": {
         "player": {
           "location": {
-            "biome": "dungeons2:flooded_cistern"
+            "biomes": "dungeons2:flooded_cistern"
           }
         }
       }

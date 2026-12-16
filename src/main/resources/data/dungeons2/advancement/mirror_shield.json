@@ -2,7 +2,7 @@
   "parent": "dungeons2:root",
   "display": {
     "icon": {
-      "item": "dungeons2:mirror_shield"
+      "id": "dungeons2:mirror_shield"
     },
     "title": {
       "translate": "advancements.dungeons2.mirror_shield.title"

@@ -8,7 +8,7 @@
             "items": [
               "gottschbooks:book"
             ],
-            "nbt": "{\"gottschbooks:book\":\"dungeons2:sextons_ledger\"}"
+            "components": { "gottschbooks:book": "dungeons2:sextons_ledger" }
           }
         ]
       }
