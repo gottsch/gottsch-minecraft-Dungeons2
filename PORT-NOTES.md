@@ -22,7 +22,7 @@ its network policy blocked `maven.neoforged.net` (403 at the egress proxy) and M
 - `settings.gradle` copied from DungeonBlocks.
 - `neoForge { unitTest { enable(); testedMod = mods.dungeons2 } }`.
 - `-Xmaxerrs 5000` added to every `JavaCompile`.
-- The custom tasks `probes`, `releaseCheck`, `spacingSweep` and `floorplan` were kept verbatim; only the `mainClass` packages changed. The `testRuntimeOnly slf4j-simple` line was dropped because the NeoForge unit-test runtime brings log4j. If `spacingSweep`/`floorplan` log noisily, add it back.
+- The custom tasks `probes`, `releaseCheck`, `spacingSweep` and `floorplan` were kept; only the `mainClass` packages changed, and `probes`/`releaseCheck` copy the `test` task's NeoForge setup (2026-12-16). The `testRuntimeOnly slf4j-simple` line was dropped because the NeoForge unit-test runtime brings log4j. If `spacingSweep`/`floorplan` log noisily, add it back.
 - `mods.toml` → `src/main/templates/META-INF/neoforge.mods.toml`, expanded by the `generateModMetadata` task (the MDG template pattern). It has:
   - `type="required"` dependencies on neoforge, minecraft, gottschcore `[2.10.0,3.0.0)`, dungeonblocks `[3.1.0,4.0.0)`, gmm `[1.1.0,2.0.0)` and gottschbooks `[1.3,2.0)`
   - the treasure2/eechelonsapi blocks replaced by `# TODO port` lines
@@ -277,6 +277,10 @@ The other in-game checks listed above (boots, Echelon scaling from an entity-own
 ## Exact next steps (local)
 1. ~~Publish the libraries; compile main~~ (done locally).
 2. ~~Fix the test compile errors and run `./gradlew test`~~ (done: 1,890 pass).
-3. Run `./gradlew probes` and `./gradlew releaseCheck`, which `test` excludes. They have not been run on NeoForge yet.
+3. ~~Run `./gradlew probes` and `./gradlew releaseCheck`~~ (run 2026-12-16).
+   - Both first failed before any test ran ("Failed to start Minecraft: mainargs.txt"): ModDevGradle's `unitTest` sets up only the `test` task. `build.gradle` now has `copyNeoForgeTestSetup`, which copies `test`'s launch files, working folder, classpath and mod folders into both tasks.
+   - The unit tests load `src/gametest` as part of the mod, without Treasure2, so the game test's Treasure2 calls moved into a nested class (a Treasure2 type in an event subscriber's methods stops the mod loading).
+   - `probes`: 17 pass.
+   - `releaseCheck`: 11 of 12 pass. `noShippedTemplateContainsABlockoutPlaceholder` fails: 19 templates still hold `minecraft:bedrock` block-out (the classic junctions, sewers, hallways, `13x15_1`, `13x17_alter_1`, `sewer_top_1`/`sewer_bottom_1`). These need swapping for `structure_void` or a real block before release.
 4. ~~Port the Treasure2 integration~~ (done 2026-12-15, see "Treasure2 restored"). Still to check in game: a Treasure2 boss chest opens and is topped up from the D2 table.
 5. ~~In-game: load once, confirm the `.nbt` templates DataFix, and generate a dungeon with Treasure2/EE absent~~ (done 2026-11-03). Still to check: the list under "Check in game", and books in chests.

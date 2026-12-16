@@ -159,6 +159,21 @@ test {
     }
 }
 
+// ModDevGradle's unitTest block sets up only the `test` task: the game's launch files, working
+// folder and mod folders. A plain extra Test task has none of it and fails before any test runs
+// ("Failed to start Minecraft: NoSuchFileException: mainargs.txt"), so the probe and release
+// tasks copy that setup from `test`.
+def copyNeoForgeTestSetup = { Test task ->
+    def t = tasks.test
+    task.dependsOn t.dependsOn
+    task.testClassesDirs = t.testClassesDirs
+    task.classpath = t.classpath
+    task.workingDir = t.workingDir
+    task.jvmArgs t.jvmArgs
+    task.jvmArgumentProviders.addAll t.jvmArgumentProviders
+    task.systemProperties t.systemProperties
+}
+
 // The @Tag("probe") measurements `test` skips. Each prints its report; run after changing what it
 // measures (a slot's counts, the room size tiers, the planner's spacing).
 //
@@ -167,8 +182,7 @@ test {
 tasks.register('probes', Test) {
     group = 'verification'
     description = 'Runs the measurement probes excluded from `test`, printing their reports.'
-    testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = sourceSets.test.runtimeClasspath
+    copyNeoForgeTestSetup(it)
     useJUnitPlatform {
         includeTags 'probe'
     }
@@ -186,8 +200,7 @@ tasks.register('probes', Test) {
 tasks.register('releaseCheck', Test) {
     group = 'verification'
     description = 'Runs the release-gate checks excluded from `test` (finished-content assertions).'
-    testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = sourceSets.test.runtimeClasspath
+    copyNeoForgeTestSetup(it)
     useJUnitPlatform {
         includeTags 'release'
     }

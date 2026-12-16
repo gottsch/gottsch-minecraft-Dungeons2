@@ -116,14 +116,11 @@ public class TreasureBossRoomGameTests {
         check(h, !chests.isEmpty(), tier.name() + " boss room has no Treasure2 chest in " + box);
 
         for (BlockPos chest : chests) {
-            TreasureChestCacheData data = TreasureChestCache.getCache().stream()
-                    .filter(d -> d.getCoords().toPos().equals(chest))
-                    .findFirst().orElse(null);
-            check(h, data != null, "Treasure2 did not cache the chest at " + chest.toShortString());
-            check(h, data.getDimensionName() != null,
+            String[] cached = Treasure2Cache.lookup(chest, level);
+            check(h, cached != null, "Treasure2 did not cache the chest at " + chest.toShortString());
+            check(h, cached[0] != null,
                     "the chest at " + chest.toShortString() + " has no dimension, so finalizeChest did not run");
-            String rarity = TreasureRarities.getKey(data.getRarity(), level.registryAccess())
-                    .map(ResourceLocation::toString).orElse("none");
+            String rarity = cached[1];
             check(h, tier.rarities().contains(rarity), tier.name() + " boss chest at "
                     + chest.toShortString() + " is " + rarity + ", expected one of " + tier.rarities());
             Dungeons.LOGGER.info("[gametest] {} boss room: Treasure2 chest {} at {}, rarity {}",
@@ -134,6 +131,28 @@ public class TreasureBossRoomGameTests {
     private static void check(GameTestHelper h, boolean ok, String message) {
         if (!ok) {
             h.fail(message);
+        }
+    }
+
+    /**
+     * Every Treasure2 type the test touches lives here. The unit tests load this source set as
+     * part of the mod without Treasure2, and NeoForge reads each event subscriber's methods
+     * (lambdas included) when it registers it, so a Treasure2 type in the outer class's methods
+     * stops the mod from loading there. A nested class is only loaded when it is first called.
+     */
+    private static final class Treasure2Cache {
+        /** Returns {dimension, rarity key} for the cached chest at the pos, or null. */
+        static String[] lookup(BlockPos chest, ServerLevel level) {
+            TreasureChestCacheData data = TreasureChestCache.getCache().stream()
+                    .filter(d -> d.getCoords().toPos().equals(chest))
+                    .findFirst().orElse(null);
+            if (data == null) {
+                return null;
+            }
+            String rarity = TreasureRarities.getKey(data.getRarity(), level.registryAccess())
+                    .map(ResourceLocation::toString).orElse("none");
+            ResourceLocation dimension = data.getDimensionName();
+            return new String[] {dimension == null ? null : dimension.toString(), rarity};
         }
     }
 }
