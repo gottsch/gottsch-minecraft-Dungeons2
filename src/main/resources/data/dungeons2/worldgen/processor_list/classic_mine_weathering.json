@@ -26,6 +26,17 @@
 {
   "processors": [
     {
+      // Bedrock is the block-out placeholder for "leave the terrain here". A room is meant to
+      // be finished by swapping it for structure_void, which a saved template leaves out.
+      // This skips any bedrock still left, the same way, and runs first so nothing after it
+      // ages a block that should not be there. The ShippedTemplateBlocksTest unit test
+      // checks every pool's list still starts with it.
+      "processor_type": "minecraft:block_ignore",
+      "blocks": [
+        { "Name": "minecraft:bedrock" }
+      ]
+    },
+    {
       // Shaped cobblestone keeps its facing/half/shape through surface_aging; a vanilla rule would
       // reset them. One stage, 25%, matching the full-cube cobblestone rule below.
       "processor_type": "dungeons2:surface_aging",
