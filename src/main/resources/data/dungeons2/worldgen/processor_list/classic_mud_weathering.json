@@ -20,6 +20,17 @@
 {
   "processors": [
     {
+      // Bedrock is the block-out placeholder for "leave the terrain here". A room is meant to
+      // be finished by swapping it for structure_void, which a saved template leaves out.
+      // This skips any bedrock still left, the same way, and runs first so nothing after it
+      // ages a block that should not be there. The ShippedTemplateBlocksTest unit test
+      // checks every pool's list still starts with it.
+      "processor_type": "minecraft:block_ignore",
+      "blocks": [
+        { "Name": "minecraft:bedrock" }
+      ]
+    },
+    {
       // dungeons2:surface_aging -- the SURFACE-SCOPED cousin of dungeons2:aging, and Dungeons2's
       // own rather than GottschCore's. Same chains, same conditional probabilities, plus one field:
       // each rule names the `surface` it applies to.
