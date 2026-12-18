@@ -90,7 +90,8 @@ modId="gmm"
 type="required"
 # 1.1.0 is where the Shrieker and Violet Fungus became unpushable. This mod grows them as floor
 # decoration, so on 1.0.1 they can be shoved off their square -- degraded rather than broken, but
-# not worth shipping. Keep in step with build.gradle.
+# not worth shipping. 1.1.1 fixes the Stone Colossus slam and the boulder throw this mod adds,
+# which waited twice their cooldown. Keep in step with build.gradle.
 versionRange="${gmm_version_range}"
 ordering="AFTER"
 side="BOTH"

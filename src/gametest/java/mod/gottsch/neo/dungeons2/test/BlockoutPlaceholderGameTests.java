@@ -108,6 +108,9 @@ public class BlockoutPlaceholderGameTests {
         StructureTemplateManager templates = level.getStructureManager();
         BlockPos pos = new BlockPos(x, -40, 6000);
         BoundingBox box = element.getBoundingBox(templates, pos, Rotation.NONE);
+        // the game-test world is kept between runs, so clear what an earlier run left here
+        BlockPos.betweenClosedStream(box).forEach(p ->
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2));
         boolean placed = element.place(templates, level, level.structureManager(),
                 level.getChunkSource().getGenerator(), pos, pos, Rotation.NONE, box,
                 RandomSource.create(x), LiquidSettings.APPLY_WATERLOGGING, false);
