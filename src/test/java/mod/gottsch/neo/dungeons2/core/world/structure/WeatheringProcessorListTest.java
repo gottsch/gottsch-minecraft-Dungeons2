@@ -136,8 +136,8 @@ class WeatheringProcessorListTest {
         // dungeons2:aging into it. Decoding the bodies directly validates the same
         // content; processorTypeMatchesTheRegisteredName covers the dispatch key.
         JsonArray processors = readJson().getAsJsonArray("processors");
-        assertEquals(14, processors.size(),
-                "Expected the vanilla rule processor, the two aging processors (the main one and"
+        assertEquals(15, processors.size(),
+                "Expected the bedrock block_ignore, the vanilla rule processor, the two aging processors (the main one and"
                         + " the joist-gated timber chain, which is separate because a geometric"
                         + " rule moves its whole processor into finalizeProcessing), decoration,"
                         + " the decoration sweep, the hanging sweep, the spawner marker, the"
@@ -150,6 +150,7 @@ class WeatheringProcessorListTest {
             String type = processor.get("processor_type").getAsString();
             MapCodec<? extends StructureProcessor> codec = switch (type) {
                 case "minecraft:rule" -> RuleProcessor.CODEC;
+                case "minecraft:block_ignore" -> net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor.CODEC;
                 case AGING_TYPE -> SurfaceAgingProcessor.codec(NO_TYPE);
                 case DECORATION_TYPE -> DecorationProcessor.codec(NO_TYPE);
                 case SPAWNER_TYPE -> SpawnerMarkerProcessor.codec(NO_TYPE);
@@ -271,7 +272,11 @@ class WeatheringProcessorListTest {
         // dungeons2:pattern_tile (2026-10-22) is the simplest case in the file: each tile's answer
         // is a pure function of that cell's OWN world position, with no neighbour, no level read
         // and no draw, so the clipped pass it lands in cannot change a single answer.
-        Set<String> chunkSafe = Set.of("minecraft:rule", AGING_TYPE, DECORATION_TYPE, SPAWNER_TYPE,
+        //
+        // minecraft:block_ignore (2026-12-17) drops bedrock, the block-out placeholder, and
+        // nothing else. Its answer depends only on the block itself, so the pass it lands in
+        // cannot change it, and code-built pieces never place bedrock anyway.
+        Set<String> chunkSafe = Set.of("minecraft:rule", "minecraft:block_ignore", AGING_TYPE, DECORATION_TYPE, SPAWNER_TYPE,
                 SWEEP_TYPE, POT_TYPE, SUPPORT_TYPE, CHEST_TYPE, HANGING_TYPE, SARCOPHAGUS_TYPE,
                 "dungeons2:rubble_scatter", "dungeons2:pattern_tile", "dungeons2:barrel_loot",
                 "dungeons2:pedestal_loot");

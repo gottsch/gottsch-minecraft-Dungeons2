@@ -115,7 +115,7 @@ class StratumWeatheringListTest {
 
     /** See {@code WeatheringProcessorListTest#onlyChunkSafeProcessorsAreUsed} for the reasoning. */
     private static final Set<String> CHUNK_SAFE =
-            Set.of("minecraft:rule", AGING_TYPE, SURFACE_AGING_TYPE, DECORATION_TYPE, SPAWNER_TYPE,
+            Set.of("minecraft:rule", "minecraft:block_ignore", AGING_TYPE, SURFACE_AGING_TYPE, DECORATION_TYPE, SPAWNER_TYPE,
                     SWEEP_TYPE, POT_TYPE, SUPPORT_TYPE, CHEST_TYPE, HANGING_TYPE, SARCOPHAGUS_TYPE,
                     "dungeons2:rubble_scatter", "dungeons2:pattern_tile", "dungeons2:barrel_loot",
                     "dungeons2:pedestal_loot");

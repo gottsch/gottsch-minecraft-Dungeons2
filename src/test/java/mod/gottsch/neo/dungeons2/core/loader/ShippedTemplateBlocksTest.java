@@ -17,6 +17,10 @@
  */
 package mod.gottsch.neo.dungeons2.core.loader;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -34,15 +38,21 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -111,35 +121,137 @@ class ShippedTemplateBlocksTest {
     // ---------- the sweeps ----------
 
     /**
-     * <strong>Release-gate only</strong> &mdash; {@code ./gradlew test} skips this;
-     * {@code ./gradlew releaseCheck} runs it. Run it before publishing a jar; nothing runs it
-     * for you.
+     * Every template that still holds a block-out placeholder must only ever be placed through a
+     * processor list that skips it.
      *
-     * <p>Not because the check is weak, but because of <em>when</em> it is true. A template is
-     * blocked out in {@code minecraft:bedrock} while it is being authored and only swapped for
-     * {@code structure_void} once the room is finalised (Mark, 2026-08-25), so on any day that a
-     * room is being worked on this assertion fails by design. Left in the main suite it would
-     * make red the normal state, which costs more than it protects: a real failure disappears
-     * into the noise.
+     * <p>This used to assert that no shipped template contains bedrock at all, and ran only in
+     * {@code ./gradlew releaseCheck}: a room is blocked out in bedrock while it is authored and
+     * swapped for {@code structure_void} once finished (Mark, 2026-08-25), so the old check was
+     * red by design on any day a room was being worked on. Since Dec 17 2026 every pool's
+     * processor list starts with a {@code minecraft:block_ignore} of bedrock, which drops it the
+     * way a saved {@code structure_void} is left out. Leftover bedrock is then harmless, so the
+     * check runs in the main suite and guards what can still go wrong: a template with bedrock
+     * in a pool whose list lacks the rule. A template in no pool is never placed, so it is
+     * skipped until a pool names it.
      *
-     * <p>So the fault it exists for is unchanged and still very real &mdash; see the class doc,
-     * and the room-shaped mass of bedrock that reached live worlds on Aug 13 2026 &mdash; it is
-     * simply asserted at the one moment it can be: shipping.
+     * <p>The rule must come first, so no aging processor sees a block that is not there.
      */
-    @org.junit.jupiter.api.Tag("release")
     @Test
-    void noShippedTemplateContainsABlockoutPlaceholder() {
+    void everyBlockoutPlaceholderIsSkippedWhenPlaced() {
+        Map<String, Set<String>> listsByTemplate = processorListsByTemplate();
         List<String> offenders = new ArrayList<>();
-        for (PaletteEntry entry : sweep()) {
-            if (BLOCKOUT_PLACEHOLDERS.contains(entry.block())) {
-                offenders.add(entry.toString());
+        Path root = resourceRoot(TEMPLATE_ROOT);
+        for (Path file : templateFiles()) {
+            CompoundTag tag = read(file);
+            List<PaletteEntry> entries = new ArrayList<>();
+            collect(tag.getList("palette", Tag.TAG_COMPOUND), "", entries);
+            for (Tag palette : tag.getList("palettes", Tag.TAG_LIST)) {
+                collect((ListTag) palette, "", entries);
+            }
+            if (entries.stream().noneMatch(e -> BLOCKOUT_PLACEHOLDERS.contains(e.block()))) {
+                continue;
+            }
+            String relative = root.relativize(file).toString().replace('\\', '/');
+            String id = "dungeons2:" + relative.substring(0, relative.length() - ".nbt".length());
+            Set<String> lists = listsByTemplate.get(id);
+            if (lists == null) {
+                // In no pool, so Dungeons2 never places it. Once a pool names it, that pool's
+                // list is checked here like any other.
+                continue;
+            }
+            for (String list : lists) {
+                if (!skipsPlaceholdersFirst(list)) {
+                    offenders.add(relative + " is placed with " + list
+                            + ", which does not start by skipping " + BLOCKOUT_PLACEHOLDERS);
+                }
             }
         }
         if (!offenders.isEmpty()) {
-            fail(offenders.size() + " shipped template(s) still contain a block-out placeholder."
-                    + " These place verbatim into the world and nothing logs it -- swap for"
-                    + " minecraft:structure_void (leave the terrain) or a real block:\n  "
+            fail(offenders.size() + " template(s) would place a block-out placeholder into the"
+                    + " world. Add the minecraft:block_ignore rule first in the list, or swap the"
+                    + " placeholder for minecraft:structure_void:\n  "
                     + String.join("\n  ", offenders));
+        }
+    }
+
+    /** Template id to the processor lists the pools place it with. */
+    private static Map<String, Set<String>> processorListsByTemplate() {
+        Map<String, Set<String>> out = new HashMap<>();
+        Path pools = resourceRoot("/data/dungeons2/worldgen/template_pool");
+        try (Stream<Path> files = Files.walk(pools)) {
+            files.filter(f -> f.toString().endsWith(".json"))
+                    .forEach(f -> collectElements(parse(f), out));
+        } catch (IOException unreadable) {
+            throw new UncheckedIOException("could not walk " + pools, unreadable);
+        }
+        return out;
+    }
+
+    private static void collectElements(JsonElement json, Map<String, Set<String>> out) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(child -> collectElements(child, out));
+        } else if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            if (object.has("location") && object.get("location").isJsonPrimitive()) {
+                Set<String> lists = out.computeIfAbsent(object.get("location").getAsString(),
+                        key -> new LinkedHashSet<>());
+                JsonElement processors = object.get("processors");
+                // An inline list, or none, can't name the rule by id; record it so it fails.
+                lists.add(processors != null && processors.isJsonPrimitive()
+                        ? processors.getAsString() : "(inline or no processor list)");
+            }
+            object.entrySet().forEach(entry -> collectElements(entry.getValue(), out));
+        }
+    }
+
+    /** Whether the list's first processor is a block_ignore naming every placeholder. */
+    private static boolean skipsPlaceholdersFirst(String listId) {
+        ResourceLocation id = ResourceLocation.tryParse(listId);
+        if (id == null) {
+            return false;
+        }
+        URL url = ShippedTemplateBlocksTest.class.getResource(
+                "/data/" + id.getNamespace() + "/worldgen/processor_list/" + id.getPath() + ".json");
+        if (url == null) {
+            return false;
+        }
+        JsonElement json;
+        try {
+            json = parse(Paths.get(url.toURI()));
+        } catch (URISyntaxException bad) {
+            return false;
+        }
+        JsonArray processors = json.getAsJsonObject().getAsJsonArray("processors");
+        if (processors == null || processors.isEmpty()) {
+            return false;
+        }
+        JsonObject first = processors.get(0).getAsJsonObject();
+        if (!"minecraft:block_ignore".equals(first.get("processor_type").getAsString())) {
+            return false;
+        }
+        Set<String> ignored = new HashSet<>();
+        first.getAsJsonArray("blocks").forEach(b -> ignored.add(b.getAsJsonObject().get("Name").getAsString()));
+        return ignored.containsAll(BLOCKOUT_PLACEHOLDERS);
+    }
+
+    private static JsonElement parse(Path file) {
+        try (Reader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
+            // Lenient by default: the processor lists are authored with // comments.
+            return JsonParser.parseReader(reader);
+        } catch (IOException unreadable) {
+            throw new UncheckedIOException("could not read " + file, unreadable);
+        }
+    }
+
+    private static Path resourceRoot(String resource) {
+        URL url = ShippedTemplateBlocksTest.class.getResource(resource);
+        if (url == null) {
+            return fail("no shipped resources at " + resource);
+        }
+        try {
+            return Paths.get(url.toURI());
+        } catch (URISyntaxException bad) {
+            return fail("could not resolve " + resource + ": " + bad);
         }
     }
 
