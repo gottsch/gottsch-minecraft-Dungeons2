@@ -5,11 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] - 2026-12-17
+## [3.0.1] - 2026-12-18
 
 A ground-up rewrite. Dungeons2 now builds sprawling, multi-floor dungeons deep underground, full of monsters, traps, treasure and secrets, with a boss at the bottom. Nothing carries over from the 1.12 version, so read this as a new mod. The features are described on the mod's page and in the wiki.
 
-This is the first NeoForge 1.21.1 release. It has the same features as 3.0.0 for Forge 1.20.1, plus the 3.0.1 fix below.
+This is the first NeoForge 1.21.1 release. It matches 3.0.1 for Forge 1.20.1.
 
 ### Changed
 - **Built on Minecraft's own structure system.** A dungeon's layout is planned up front, then placed chunk by chunk the way vanilla places villages and strongholds, rather than being built in one go.
