@@ -1,4 +1,4 @@
-# Changelog for Dungeons2 1.21.1
+# Changelog for Dungeons2 for NeoForge 1.21.1
 
 All notable changes to this project will be documented in this file.
 
