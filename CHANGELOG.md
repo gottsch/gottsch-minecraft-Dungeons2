@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.2] - 2026-12-19
+
+### Fixed
+- Potions given their own effects in a dungeon room now release them when they break. The effects were saved in an old format that Dungeon Blocks no longer reads, so the potion broke with nothing in it. Only newly generated rooms are affected.
+
 ## [3.0.1] - 2026-12-18
 
 A ground-up rewrite. Dungeons2 now builds sprawling, multi-floor dungeons deep underground, full of monsters, traps, treasure and secrets, with a boss at the bottom. Nothing carries over from the 1.12 version, so read this as a new mod. The features are described on the mod's page and in the wiki.
