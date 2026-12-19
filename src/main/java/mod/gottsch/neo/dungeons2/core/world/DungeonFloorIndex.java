@@ -17,6 +17,10 @@
  */
 package mod.gottsch.neo.dungeons2.core.world;
 
+import mod.gottsch.neo.dungeons2.Dungeons;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 import mod.gottsch.neo.dungeons2.core.map.FloorMapStamp;
 import net.minecraft.core.BlockPos;
@@ -55,6 +59,14 @@ import java.util.Optional;
 public class DungeonFloorIndex extends SavedData {
 
     private static final String NAME = "dungeons2_floors";
+
+    /** The saved form: the same compound as 1.21.1 wrote. */
+    private static final Codec<DungeonFloorIndex> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null), data -> data.save(new CompoundTag(), null));
+
+    /** 26.1 keeps it in {@code <dimension>/data/dungeons2/floors.dat}; NAME is the 1.21.1 file. */
+    private static final SavedDataType<DungeonFloorIndex> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "floors"), DungeonFloorIndex::new, CODEC);
     private static final String FLOORS_TAG = "floors";
 
     /**
@@ -67,7 +79,7 @@ public class DungeonFloorIndex extends SavedData {
     private final List<FloorMapStamp> floors = new ArrayList<>();
 
     public static DungeonFloorIndex get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(DungeonFloorIndex::new, DungeonFloorIndex::load, null), NAME);
+        return LegacySavedData.getOrImport(level, TYPE, NAME, CODEC);
     }
 
     /** Files a floor, unless it is already filed. Server thread only. */
@@ -105,7 +117,7 @@ public class DungeonFloorIndex extends SavedData {
 
     public static DungeonFloorIndex load(CompoundTag tag, HolderLookup.Provider registries) {
         DungeonFloorIndex data = new DungeonFloorIndex();
-        for (Tag entry : tag.getList(FLOORS_TAG, Tag.TAG_COMPOUND)) {
+        for (Tag entry : tag.getListOrEmpty(FLOORS_TAG)) {
             FloorMapStamp floor = FloorMapStamp.load((CompoundTag) entry);
             if (floor != null) {
                 data.floors.add(floor);
@@ -114,7 +126,6 @@ public class DungeonFloorIndex extends SavedData {
         return data;
     }
 
-    @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (FloorMapStamp floor : this.floors) {

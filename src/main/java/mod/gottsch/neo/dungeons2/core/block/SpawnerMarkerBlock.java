@@ -48,9 +48,9 @@ import org.jetbrains.annotations.Nullable;
  * in a real dungeon.</p>
  *
  * <h2>Visible and solid, deliberately</h2>
- * <p>{@link BaseEntityBlock} defaults {@code getRenderShape} to {@code INVISIBLE}, which is right
- * for the spawner it becomes and wrong for a marker: an author has to see what they put where.
- * Overridden back to {@code MODEL}, and left solid so nothing replaces it before the processor
+ * <p>Drawn as a {@code MODEL}, unlike the invisible spawner it becomes: an author has to see what
+ * they put where. (Since 26.1 that is {@link BaseEntityBlock}'s own default; it was {@code INVISIBLE}
+ * on 1.21.1.) Left solid so nothing replaces it before the processor
  * runs. No {@code FACING} &mdash; a spawner has no orientation, so the property would look
  * meaningful and do nothing, which is the same call {@code PotMarkerBlock} made.</p>
  *

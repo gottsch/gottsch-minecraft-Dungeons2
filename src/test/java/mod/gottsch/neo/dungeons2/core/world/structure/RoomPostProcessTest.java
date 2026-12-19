@@ -321,7 +321,7 @@ class RoomPostProcessTest {
     }
 
     private static String idOf(BlockState state) {
-        return state.getBlock().builtInRegistryHolder().key().location().toString();
+        return state.getBlock().builtInRegistryHolder().key().identifier().toString();
     }
 
     /** The shipped lists carry {@code //} comments, which Gson rejects in strict mode. */
@@ -403,7 +403,7 @@ class RoomPostProcessTest {
         boolean sawWeathering = false;
         for (long seed = 0; seed < SEEDS && !sawWeathering; seed++) {
             for (BlockState state : run(seed).blocks().values()) {
-                String id = state.getBlock().builtInRegistryHolder().key().location().toString();
+                String id = state.getBlock().builtInRegistryHolder().key().identifier().toString();
                 if (id.contains("mossy") || id.equals("minecraft:cobblestone")) {
                     sawWeathering = true;
                     break;

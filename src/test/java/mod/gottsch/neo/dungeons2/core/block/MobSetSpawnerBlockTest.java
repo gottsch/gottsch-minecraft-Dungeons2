@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.block;
 
+import mod.gottsch.neo.dungeons2.testutil.TestNbt;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
@@ -94,8 +95,8 @@ class MobSetSpawnerBlockTest {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
 
-        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze();
-        block = new MobSetSpawnerBlock(MobSetSpawnerBlock.defaultProperties());
+        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze(false);
+        block = new MobSetSpawnerBlock(TestNbt.withId(MobSetSpawnerBlock.defaultProperties(), "spawner"));
     }
 
     private static MobSetSpawnerBlock block() {

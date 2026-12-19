@@ -122,7 +122,7 @@ class SpawnerIncidenceProbe {
     /** Decodes {@code data/dungeons2/mob_sets/*.json} through the real codec and registers them. */
     private static void loadShippedMobSets() {
         try {
-            URL url = SpawnerIncidenceProbe.class.getResource(MOB_SETS);
+            URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(MOB_SETS);
             if (url == null) {
                 return;
             }

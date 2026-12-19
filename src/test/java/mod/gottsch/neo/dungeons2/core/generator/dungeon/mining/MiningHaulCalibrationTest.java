@@ -29,7 +29,7 @@ import mod.gottsch.neo.dungeons2.diagnostic.TestRegistries;
 import mod.gottsch.neo.gottschcore.spatial.Coords;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -110,7 +110,7 @@ class MiningHaulCalibrationTest {
     void everyOreBandNamesARealItem() {
         List<String> unknown = new ArrayList<>();
         for (MiningConfig.OreBand band : config().ores()) {
-            ResourceLocation id = ResourceLocation.tryParse(band.item());
+            Identifier id = Identifier.tryParse(band.item());
             if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
                 unknown.add(band.item());
             }

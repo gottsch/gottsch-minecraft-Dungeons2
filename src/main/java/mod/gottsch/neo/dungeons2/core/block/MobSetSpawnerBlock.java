@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -133,6 +134,12 @@ public class MobSetSpawnerBlock extends AbstractProximityBlock implements Simple
         builder.add(WATERLOGGED);
     }
 
+    /** Invisible. {@code BaseEntityBlock} gave this on 1.21.1; on 26.1 it has no default of its own. */
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
+    }
+
     /**
      * The water the cell is holding, so the cell still reads as water to everything that asks
      * &mdash; which includes {@code NaturalSpawner.canSpawnAtBody}'s {@code IN_WATER} test, the one
@@ -154,7 +161,7 @@ public class MobSetSpawnerBlock extends AbstractProximityBlock implements Simple
      * bug it was once blamed for. See {@link #getShape}.</p>
      */
     public static Properties defaultProperties() {
-        return Properties.of().noCollission().noLootTable().noOcclusion().instabreak();
+        return Properties.of().noCollision().noLootTable().noOcclusion().instabreak();
     }
 
     /**

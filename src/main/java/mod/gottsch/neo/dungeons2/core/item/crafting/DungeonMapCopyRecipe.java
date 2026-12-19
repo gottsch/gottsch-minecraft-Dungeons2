@@ -17,14 +17,16 @@
  */
 package mod.gottsch.neo.dungeons2.core.item.crafting;
 
-import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.CraftingInput;
 import mod.gottsch.neo.dungeons2.core.item.DungeonsItems;
 import mod.gottsch.neo.dungeons2.core.map.DungeonMaps;
 import mod.gottsch.neo.dungeons2.core.setup.Registration;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -53,8 +55,13 @@ import net.minecraft.world.level.Level;
  */
 public class DungeonMapCopyRecipe extends CustomRecipe {
 
-    public DungeonMapCopyRecipe(CraftingBookCategory category) {
-        super(category);
+    /** The one instance: the recipe has no settings ("category" in its file is ignored). */
+    public static final DungeonMapCopyRecipe INSTANCE = new DungeonMapCopyRecipe();
+
+    public static final RecipeSerializer<DungeonMapCopyRecipe> SERIALIZER = new RecipeSerializer<>(
+            MapCodec.unit(INSTANCE), StreamCodec.unit(INSTANCE));
+
+    private DungeonMapCopyRecipe() {
     }
 
     /** Exactly one Dungeon Map, one Empty Map and one coal, anywhere in the grid, and nothing else. */
@@ -82,14 +89,14 @@ public class DungeonMapCopyRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput container, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput container) {
         return new ItemStack(DungeonsItems.BLANK_DUNGEON_MAP.get());
     }
 
     /** The Dungeon Map stays in the grid. */
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput container) {
-        NonNullList<ItemStack> remaining = super.getRemainingItems(container);
+        NonNullList<ItemStack> remaining = CraftingRecipe.defaultCraftingReminder(container);
         for (int i = 0; i < container.size(); i++) {
             ItemStack stack = container.getItem(i);
             if (DungeonMaps.stampOf(stack) != null) {
@@ -100,12 +107,7 @@ public class DungeonMapCopyRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 3;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
-        return Registration.DUNGEON_MAP_COPY_RECIPE.get();
+    public RecipeSerializer<DungeonMapCopyRecipe> getSerializer() {
+        return SERIALIZER;
     }
 }

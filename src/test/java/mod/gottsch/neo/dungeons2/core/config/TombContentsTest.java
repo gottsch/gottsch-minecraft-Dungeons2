@@ -128,13 +128,13 @@ class TombContentsTest {
     void theTagTypesEveryField() {
         CompoundTag tag = band(SHALLOW).getOrThrow().contents()
                 .draw(RandomSource.create(4L)).tag();
-        assertEquals(Tag.TAG_STRING, tag.getTagType(TombContents.Drawn.LOOT_TABLE));
-        assertEquals(Tag.TAG_LONG, tag.getTagType(TombContents.Drawn.LOOT_TABLE_SEED));
-        assertTrue(tag.getLong(TombContents.Drawn.LOOT_TABLE_SEED) != 0L, "0 means roll on open");
-        assertEquals(Tag.TAG_STRING, tag.getTagType(TombContents.Drawn.GUARDIAN));
-        assertEquals(Tag.TAG_INT, tag.getTagType(TombContents.Drawn.LOOT_WEIGHT));
-        assertEquals(Tag.TAG_INT, tag.getTagType(TombContents.Drawn.GUARDIAN_WEIGHT));
-        assertEquals(Tag.TAG_INT, tag.getTagType(TombContents.Drawn.EMPTY_WEIGHT));
+        assertEquals(Tag.TAG_STRING, tag.get(TombContents.Drawn.LOOT_TABLE).getId());
+        assertEquals(Tag.TAG_LONG, tag.get(TombContents.Drawn.LOOT_TABLE_SEED).getId());
+        assertTrue(tag.getLongOr(TombContents.Drawn.LOOT_TABLE_SEED, 0L) != 0L, "0 means roll on open");
+        assertEquals(Tag.TAG_STRING, tag.get(TombContents.Drawn.GUARDIAN).getId());
+        assertEquals(Tag.TAG_INT, tag.get(TombContents.Drawn.LOOT_WEIGHT).getId());
+        assertEquals(Tag.TAG_INT, tag.get(TombContents.Drawn.GUARDIAN_WEIGHT).getId());
+        assertEquals(Tag.TAG_INT, tag.get(TombContents.Drawn.EMPTY_WEIGHT).getId());
     }
 
     /**

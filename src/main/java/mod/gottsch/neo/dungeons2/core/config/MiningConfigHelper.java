@@ -19,7 +19,7 @@ package mod.gottsch.neo.dungeons2.core.config;
 
 import mod.gottsch.neo.dungeons2.Dungeons;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Static lookup helper for the {@link DungeonGenerationConfigRegistries#MINING_CONFIG} datapack
@@ -30,7 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 public class MiningConfigHelper {
 
     /** The single shipped entry: {@code data/dungeons2/dungeons2/mining_config/default.json}. */
-    public static final ResourceLocation DEFAULT_ID = ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "default");
+    public static final Identifier DEFAULT_ID = Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "default");
 
     private MiningConfigHelper() {}
 
@@ -46,8 +46,8 @@ public class MiningConfigHelper {
      * Chest" than as "a Mining Chest nobody authored".</p>
      */
     public static MiningConfig get(RegistryAccess registryAccess) {
-        return registryAccess.registry(DungeonGenerationConfigRegistries.MINING_CONFIG)
-                .map(registry -> registry.get(DEFAULT_ID))
+        return registryAccess.lookup(DungeonGenerationConfigRegistries.MINING_CONFIG)
+                .map(registry -> registry.getValue(DEFAULT_ID))
                 .map(config -> config != null ? config : MiningConfig.DEFAULT)
                 .orElse(MiningConfig.DEFAULT);
     }

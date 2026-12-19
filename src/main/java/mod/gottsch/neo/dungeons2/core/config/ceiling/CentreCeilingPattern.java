@@ -32,7 +32,7 @@ import java.util.Map;
  * A boss of side {@code size} at the ceiling's centre.
  *
  * <p>Registered under BOTH {@code centre} and {@code center}. The flat switch accepted either
- * spelling as one case; a ResourceLocation cannot carry an alias, so the alternative was to pick a
+ * spelling as one case; a Identifier cannot carry an alias, so the alternative was to pick a
  * spelling and silently break whoever wrote the other. Two ids over one codec costs a line.</p>
  *
  * <p>Declares no {@code orient}: a boss is a solid block with no edge to face.</p>

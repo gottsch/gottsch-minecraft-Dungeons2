@@ -18,7 +18,7 @@
 package mod.gottsch.neo.dungeons2.core.generator.dungeon;
 
 import mod.gottsch.neo.dungeons2.core.data.BlockPlacement;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,7 +62,7 @@ public final class BlockStateCodec {
      */
     public static BlockPlacement placement(int x, int y, int z, BlockState state) {
         Block block = state.getBlock();
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(block);
         String blockId = id != null ? id.toString() : "minecraft:air";
 
         Map<String, String> props = encodeProperties(state);
@@ -95,7 +95,7 @@ public final class BlockStateCodec {
      * for that property.</p>
      */
     public static BlockState resolve(BlockPlacement placement) {
-        Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(placement.getBlockId()));
+        Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(placement.getBlockId()));
         if (block == null || block == Blocks.AIR) {
             return block == null ? Blocks.AIR.defaultBlockState() : block.defaultBlockState();
         }
@@ -127,7 +127,7 @@ public final class BlockStateCodec {
         }
         Block block;
         try {
-            block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id.trim()));
+            block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(id.trim()));
         } catch (RuntimeException malformed) {
             return null;
         }

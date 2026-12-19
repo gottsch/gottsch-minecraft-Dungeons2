@@ -33,12 +33,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DungeonMapCopyRecipeTest {
 
     private static final DungeonMapCopyRecipe RECIPE =
-            new DungeonMapCopyRecipe(CraftingBookCategory.MISC);
+            DungeonMapCopyRecipe.INSTANCE;
 
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        mod.gottsch.neo.dungeons2.testutil.TestNbt.bindItemComponents();
     }
 
     @Test

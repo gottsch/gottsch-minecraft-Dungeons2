@@ -20,7 +20,7 @@ package mod.gottsch.neo.dungeons2.core.config;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
@@ -37,7 +37,7 @@ public class DungeonGenerationConfigRegistries {
      * {@code data/dungeons2/dungeons2/generation_config/<name>.json}.
      */
     public static final ResourceKey<Registry<DungeonGenerationConfig>> GENERATION_CONFIG =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "generation_config"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "generation_config"));
 
     /**
      * The Mining Chest's ore-payout table. Entries live at
@@ -49,7 +49,7 @@ public class DungeonGenerationConfigRegistries {
      * the pitch warning it opens with.</p>
      */
     public static final ResourceKey<Registry<MiningConfig>> MINING_CONFIG =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "mining_config"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "mining_config"));
 
     @SubscribeEvent
     public static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {

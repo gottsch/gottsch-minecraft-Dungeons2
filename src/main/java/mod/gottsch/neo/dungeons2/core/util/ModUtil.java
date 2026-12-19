@@ -22,7 +22,7 @@ import mod.gottsch.neo.gottschcore.spatial.Coords;
 import mod.gottsch.neo.gottschcore.spatial.ICoords;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -38,12 +38,12 @@ import net.minecraft.world.level.biome.Biome;
  *
  */
 public class ModUtil {
-	public static ResourceLocation asLocation(String name) {
-		return hasDomain(name) ? ResourceLocation.parse(name) : ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, name);
+	public static Identifier asLocation(String name) {
+		return hasDomain(name) ? Identifier.parse(name) : Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, name);
 	}
 
-	public static ResourceLocation getName(Holder<Biome> biome) {
-		return biome.unwrapKey().get().location();
+	public static Identifier getName(Holder<Biome> biome) {
+		return biome.unwrapKey().get().identifier();
 	}
 
 	public static boolean hasDomain(String name) {

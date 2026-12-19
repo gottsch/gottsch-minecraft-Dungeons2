@@ -1,5 +1,6 @@
 package mod.gottsch.neo.dungeons2.core.event;
 
+import mod.gottsch.neo.dungeons2.testutil.TestNbt;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
@@ -39,7 +40,7 @@ class EchelonTombOriginTest {
     /** Bed-shaped, with a lid: the two properties a sarcophagus is recognised by. */
     static final class TombStandIn extends Block {
         TombStandIn() {
-            super(BlockBehaviour.Properties.of());
+            super(TestNbt.withId(BlockBehaviour.Properties.of(), "tomb"));
             registerDefaultState(stateDefinition.any());
         }
 
@@ -76,7 +77,7 @@ class EchelonTombOriginTest {
         }
 
         @Override
-        public int getMinBuildHeight() {
+        public int getMinY() {
             return -64;
         }
     }
@@ -91,11 +92,11 @@ class EchelonTombOriginTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze();
+        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze(false);
         // 1.21: a BlockEntityType allocates an intrusive holder too
-        ((MappedRegistry<BlockEntityType<?>>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
+        ((MappedRegistry<BlockEntityType<?>>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze(false);
         tomb = new TombStandIn();
-        type = BlockEntityType.Builder.<BlockEntity>of((pos, state) -> null, tomb).build(null);
+        type = new BlockEntityType<BlockEntity>((pos, state) -> null, tomb);
     }
 
     /** A tomb, head and foot, each carrying the stamp when asked to, lid open or shut. */

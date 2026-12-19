@@ -84,7 +84,7 @@ public final class MotifConfigs {
     }
 
     private static Path resource(String path) throws Exception {
-        URL url = MotifConfigs.class.getResource(path);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(path);
         return url == null ? null : Paths.get(url.toURI());
     }
 

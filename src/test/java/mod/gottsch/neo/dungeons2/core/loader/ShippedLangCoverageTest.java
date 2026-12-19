@@ -58,7 +58,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 class ShippedLangCoverageTest {
 
     private static final String LANG = "/assets/dungeons2/lang/en_us.json";
-    private static final String ITEM_MODELS = "/assets/dungeons2/models/item";
+    private static final String ITEM_MODELS = "/assets/dungeons2/items";
     private static final String VANILLA_ITEM_MODELS = "/assets/minecraft/models/item";
 
     @Test
@@ -102,7 +102,7 @@ class ShippedLangCoverageTest {
                 continue;
             }
             String name = key.substring("item.dungeons2.".length());
-            if (ShippedLangCoverageTest.class.getResource(ITEM_MODELS + "/" + name + ".json") == null) {
+            if (mod.gottsch.neo.dungeons2.testutil.TestResources.get(ITEM_MODELS + "/" + name + ".json") == null) {
                 orphans.add(key + "  (no item model of that name)");
             }
         }
@@ -128,7 +128,7 @@ class ShippedLangCoverageTest {
     // ---------- reading ----------
 
     private static JsonObject lang() {
-        URL url = ShippedLangCoverageTest.class.getResource(LANG);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(LANG);
         if (url == null) {
             return fail("no lang file at " + LANG);
         }
@@ -167,7 +167,7 @@ class ShippedLangCoverageTest {
     }
 
     private static List<Path> itemModels(String root) {
-        URL url = ShippedLangCoverageTest.class.getResource(root);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(root);
         if (url == null) {
             return List.of();
         }

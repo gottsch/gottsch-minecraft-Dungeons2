@@ -1,0 +1,9 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dungeons2:shock_absorption"
+      }
+    ]
+  }
+}

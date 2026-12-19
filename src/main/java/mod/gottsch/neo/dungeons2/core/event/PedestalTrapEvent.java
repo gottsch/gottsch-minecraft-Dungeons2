@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.event;
 
+import net.minecraft.nbt.NumericTag;
 import net.neoforged.fml.common.EventBusSubscriber;
 import mod.gottsch.forge.dungeonblocks.core.block.CrumblingFloorBlock;
 import mod.gottsch.forge.dungeonblocks.core.block.PedestalBlock;
@@ -27,14 +28,14 @@ import mod.gottsch.neo.dungeons2.core.generator.dungeon.room.pit.CrumblingFloors
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -67,7 +68,7 @@ public class PedestalTrapEvent {
     @SubscribeEvent
     public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
-        if (level.isClientSide || event.getHand() != InteractionHand.MAIN_HAND) {
+        if (level.isClientSide() || event.getHand() != InteractionHand.MAIN_HAND) {
             return;
         }
         Player player = event.getEntity();
@@ -85,8 +86,8 @@ public class PedestalTrapEvent {
     }
 
     @SubscribeEvent
-    public static void onBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getLevel() instanceof Level level) || level.isClientSide
+    public static void onBreak(BreakBlockEvent event) {
+        if (!(event.getLevel() instanceof Level level) || level.isClientSide()
                 || !(event.getState().getBlock() instanceof PedestalBlock)) {
             return;
         }
@@ -97,9 +98,9 @@ public class PedestalTrapEvent {
 
     /** The armed radius, or 0 when this pedestal carries no trap (or has already fired). */
     static int trapRadius(PedestalBlockEntity pedestal) {
-        CompoundTag ours = pedestal.getPersistentData().getCompound(RoomPedestalGenerator.TRAP_NAMESPACE);
-        return ours.contains(RoomPedestalGenerator.TRAP_RADIUS, Tag.TAG_ANY_NUMERIC)
-                ? ours.getInt(RoomPedestalGenerator.TRAP_RADIUS) : 0;
+        CompoundTag ours = pedestal.getPersistentData().getCompoundOrEmpty(RoomPedestalGenerator.TRAP_NAMESPACE);
+        return (ours.get(RoomPedestalGenerator.TRAP_RADIUS) instanceof NumericTag)
+                ? ours.getIntOr(RoomPedestalGenerator.TRAP_RADIUS, 0) : 0;
     }
 
     static void spring(Level level, BlockPos pedestalPos, PedestalBlockEntity pedestal, String why) {
@@ -107,7 +108,7 @@ public class PedestalTrapEvent {
         if (radius <= 0) {
             return;
         }
-        pedestal.getPersistentData().getCompound(RoomPedestalGenerator.TRAP_NAMESPACE)
+        pedestal.getPersistentData().getCompoundOrEmpty(RoomPedestalGenerator.TRAP_NAMESPACE)
                 .remove(RoomPedestalGenerator.TRAP_RADIUS);
         pedestal.setChanged();
 
@@ -183,16 +184,16 @@ public class PedestalTrapEvent {
         return counts.entrySet().stream()
                 .max(java.util.Map.Entry.comparingByValue())
                 .map(java.util.Map.Entry::getKey)
-                .orElseGet(() -> BuiltInRegistries.BLOCK.get(
-                        ResourceLocation.parse("dungeonblocks:crumbling_stone_bricks")));
+                .orElseGet(() -> BuiltInRegistries.BLOCK.getValue(
+                        Identifier.parse("dungeonblocks:crumbling_stone_bricks")));
     }
 
     private static Optional<Block> crumblingFor(BlockState state) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return Optional.ofNullable(id)
                 .flatMap(key -> CrumblingFloors.forFloor(key.toString()))
-                .map(ResourceLocation::parse)
+                .map(Identifier::parse)
                 .filter(BuiltInRegistries.BLOCK::containsKey)
-                .map(BuiltInRegistries.BLOCK::get);
+                .map(BuiltInRegistries.BLOCK::getValue);
     }
 }

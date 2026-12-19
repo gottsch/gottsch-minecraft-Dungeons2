@@ -23,7 +23,7 @@ import mod.gottsch.neo.dungeons2.core.world.BossRoomRegistry;
 import mod.gottsch.neo.gottschcore.mobset.MobSetDataRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -32,7 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -89,7 +89,7 @@ import java.util.stream.Collectors;
  * <h2>The asymmetry with SmashBlocksGoal is deliberate</h2>
  * <p>A Minotaur may break these walls and a player may not. A mob breaching a wall <em>is</em> the
  * fight; a player breaching one is skipping it. They do not collide mechanically either &mdash; the
- * goal calls {@code destroyBlock} directly and never raises {@link BlockEvent.BreakEvent}.</p>
+ * goal calls {@code destroyBlock} directly and never raises {@link BreakBlockEvent}.</p>
  *
  * @author Mark Gottschling on Sep 7, 2026
  */
@@ -103,15 +103,15 @@ public class BossRoomProtectionEvent {
      * grave zombie fell would be no lock. Read from the mob sets rather than hard-coded as entity
      * types, so adding a boss to a tier arms it here with no code change.</p>
      */
-    private static final List<ResourceLocation> BOSS_MOB_SETS = List.of(
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "small_dungeon_boss"),
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "medium_dungeon_boss"),
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "large_dungeon_boss"));
+    private static final List<Identifier> BOSS_MOB_SETS = List.of(
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "small_dungeon_boss"),
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "medium_dungeon_boss"),
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "large_dungeon_boss"));
 
     private static final String BLOCKED_MESSAGE = "message.dungeons2.boss_room_sealed";
 
     @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+    public static void onBlockBreak(BreakBlockEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
@@ -128,7 +128,7 @@ public class BossRoomProtectionEvent {
             if (player != null) {
                 // Above the hotbar rather than in chat: it fires per attempted swing, and a player
                 // holding the button down would otherwise fill their chat log with it.
-                player.displayClientMessage(Component.translatable(BLOCKED_MESSAGE), true);
+                player.sendOverlayMessage(Component.translatable(BLOCKED_MESSAGE));
             }
         }
     }
@@ -222,11 +222,11 @@ public class BossRoomProtectionEvent {
      * calls happen on block breaks and explosions, which is not a rate worth optimising for.</p>
      */
     private static boolean isBoss(EntityType<?> type) {
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         if (id == null) {
             return false;
         }
-        Set<ResourceLocation> bosses = BOSS_MOB_SETS.stream()
+        Set<Identifier> bosses = BOSS_MOB_SETS.stream()
                 .map(MobSetDataRegistry::get)
                 .flatMap(Optional::stream)
                 .flatMap(data -> data.getMobs().stream())

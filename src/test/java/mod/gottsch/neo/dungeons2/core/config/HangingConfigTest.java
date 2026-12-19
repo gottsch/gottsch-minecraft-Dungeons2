@@ -29,7 +29,7 @@ class HangingConfigTest {
         assertEquals(1, config.minCount());
         assertEquals(2, config.maxCount());
         assertEquals(HangingConfig.HangingPlacement.FREE, config.placement());
-        assertEquals("minecraft:chain", config.chain());
+        assertEquals("minecraft:iron_chain", config.chain());
         assertEquals(0, config.minDrop());
         assertEquals(1, config.maxDrop());
         assertEquals(1, config.variants().get(0).weight());

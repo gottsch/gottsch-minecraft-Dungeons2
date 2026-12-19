@@ -221,26 +221,26 @@ final class JigsawChains {
             CompoundTag tag = read(file);
             List<Integer> planes = new ArrayList<>();
             List<Marker> markers = new ArrayList<>();
-            ListTag blocks = tag.getList("blocks", Tag.TAG_COMPOUND);
-            ListTag palette = tag.getList("palette", Tag.TAG_COMPOUND);
+            ListTag blocks = tag.getListOrEmpty("blocks");
+            ListTag palette = tag.getListOrEmpty("palette");
             for (int i = 0; i < blocks.size(); i++) {
-                CompoundTag block = blocks.getCompound(i);
-                if (!block.contains("nbt", Tag.TAG_COMPOUND)) {
+                CompoundTag block = blocks.getCompoundOrEmpty(i);
+                if (!block.contains("nbt")) {
                     continue;
                 }
-                CompoundTag jigsaw = block.getCompound("nbt");
-                int y = block.getList("pos", Tag.TAG_INT).getInt(1);
-                String orientation = palette.getCompound(block.getInt("state"))
-                        .getCompound("Properties").getString("orientation");
-                Marker marker = new Marker(y, orientation, jigsaw.getString("name"),
-                        jigsaw.getString("target"), jigsaw.getString("pool"));
+                CompoundTag jigsaw = block.getCompoundOrEmpty("nbt");
+                int y = block.getListOrEmpty("pos").getIntOr(1, 0);
+                String orientation = palette.getCompoundOrEmpty(block.getIntOr("state", 0))
+                        .getCompoundOrEmpty("Properties").getStringOr("orientation", "");
+                Marker marker = new Marker(y, orientation, jigsaw.getStringOr("name", ""),
+                        jigsaw.getStringOr("target", ""), jigsaw.getStringOr("pool", ""));
                 markers.add(marker);
                 if (marker.isDoorPlane() && !planes.contains(y)) {
                     planes.add(y);
                 }
             }
             planes.sort(Integer::compareTo);
-            int height = tag.getList("size", Tag.TAG_INT).getInt(1);
+            int height = tag.getListOrEmpty("size").getIntOr(1, 0);
             out.put(file.getFileName().toString(), new Template(planes, markers, height));
         }
         return out;
@@ -323,7 +323,7 @@ final class JigsawChains {
     }
 
     private static List<Path> walkResource(String root, String suffix) {
-        URL url = JigsawChains.class.getResource(root);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(root);
         if (url == null) {
             return fail("nothing shipped at " + root);
         }

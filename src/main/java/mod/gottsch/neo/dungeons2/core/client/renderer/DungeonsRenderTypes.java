@@ -17,10 +17,22 @@
  */
 package mod.gottsch.neo.dungeons2.core.client.renderer;
 
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import mod.gottsch.neo.dungeons2.Dungeons;
-import net.minecraft.client.renderer.RenderType;
 
 /**
  * This mod's own render types. A subclass only to reach {@code RenderStateShard}'s protected
@@ -28,7 +40,8 @@ import net.minecraft.client.renderer.RenderType;
  *
  * @author Mark Gottschling on Sep 10, 2026
  */
-public final class DungeonsRenderTypes extends RenderType {
+@EventBusSubscriber(modid = Dungeons.MOD_ID, value = Dist.CLIENT)
+public final class DungeonsRenderTypes {
 
     /**
      * Additive, unlit, untextured quads: a beam of light.
@@ -44,17 +57,24 @@ public final class DungeonsRenderTypes extends RenderType {
      *   <li><strong>No culling</strong>, so one quad serves both faces.</li>
      * </ul>
      */
-    public static final RenderType BEAM = create(Dungeons.MOD_ID + ":beam",
-            DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, true,
-            RenderType.CompositeState.builder()
-                    .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
-                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
-                    .setWriteMaskState(COLOR_WRITE)
-                    .setCullState(NO_CULL)
-                    .createCompositeState(false));
+    private static final RenderPipeline BEAM_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "pipeline/beam"))
+            .withVertexShader("core/rendertype_lightning")
+            .withFragmentShader("core/rendertype_lightning")
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withCull(false)
+            .build();
 
-    private DungeonsRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
-                                boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {
-        super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
+    /** {@link #BEAM_PIPELINE}, as something a renderer can submit to. */
+    public static final RenderType BEAM = RenderType.create(Dungeons.MOD_ID + ":beam",
+            RenderSetup.builder(BEAM_PIPELINE).createRenderSetup());
+
+    private DungeonsRenderTypes() {}
+
+    @SubscribeEvent
+    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(BEAM_PIPELINE);
     }
 }

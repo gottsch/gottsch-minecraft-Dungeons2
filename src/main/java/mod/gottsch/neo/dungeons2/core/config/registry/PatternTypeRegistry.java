@@ -24,7 +24,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import mod.gottsch.neo.dungeons2.core.config.Codecs;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -35,7 +35,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
- * An open, {@link ResourceLocation}-keyed set of authored pattern types, and the {@code type} +
+ * An open, {@link Identifier}-keyed set of authored pattern types, and the {@code type} +
  * {@code config} codec that dispatches over it. One instance per element slot &mdash; floor
  * patterns, pillar layouts, and (in time) wall, ceiling and platform.
  *
@@ -86,7 +86,7 @@ public final class PatternTypeRegistry<T> {
     private final String typeKey;
     private final Function<T, MapCodec<? extends T>> codecOf;
     /** Insertion-ordered, so the "registered:" list in an error reads stably. */
-    private final Map<ResourceLocation, MapCodec<? extends T>> types = new LinkedHashMap<>();
+    private final Map<Identifier, MapCodec<? extends T>> types = new LinkedHashMap<>();
 
     /**
      * @param what    what a type of this kind is called, for error messages, e.g. "floor pattern"
@@ -116,7 +116,7 @@ public final class PatternTypeRegistry<T> {
      *                               else's pattern would change how their dungeons look with no
      *                               indication of why.
      */
-    public synchronized void register(ResourceLocation id, MapCodec<? extends T> codec) {
+    public synchronized void register(Identifier id, MapCodec<? extends T> codec) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(codec, "codec");
         MapCodec<? extends T> existing = types.putIfAbsent(id, codec);
@@ -125,12 +125,12 @@ public final class PatternTypeRegistry<T> {
         }
     }
 
-    public synchronized Optional<MapCodec<? extends T>> get(ResourceLocation id) {
+    public synchronized Optional<MapCodec<? extends T>> get(Identifier id) {
         return Optional.ofNullable(types.get(id));
     }
 
     /** Every registered id, for error messages and for tests asserting the shipped set. */
-    public synchronized Set<ResourceLocation> ids() {
+    public synchronized Set<Identifier> ids() {
         return Set.copyOf(types.keySet());
     }
 
@@ -138,7 +138,7 @@ public final class PatternTypeRegistry<T> {
         return types.isEmpty();
     }
 
-    private synchronized Optional<ResourceLocation> idOf(MapCodec<? extends T> codec) {
+    private synchronized Optional<Identifier> idOf(MapCodec<? extends T> codec) {
         return types.entrySet().stream()
                 .filter(entry -> entry.getValue() == codec)
                 .map(Map.Entry::getKey)
@@ -154,7 +154,7 @@ public final class PatternTypeRegistry<T> {
                 if (typeValue == null) {
                     return DataResult.error(() -> what + " has no '" + typeKey + "'");
                 }
-                return ResourceLocation.CODEC.parse(ops, typeValue)
+                return Identifier.CODEC.parse(ops, typeValue)
                         .flatMap(PatternTypeRegistry.this::lookup)
                         .flatMap(codec -> decodeConfig(ops, input, codec));
             }
@@ -164,7 +164,7 @@ public final class PatternTypeRegistry<T> {
             public <O> RecordBuilder<O> encode(T input, DynamicOps<O> ops, RecordBuilder<O> prefix) {
                 MapCodec<? extends T> own = codecOf.apply(input);
                 RecordBuilder<O> builder = prefix.add(typeKey, idOf(own)
-                        .map(id -> ResourceLocation.CODEC.encodeStart(ops, id))
+                        .map(id -> Identifier.CODEC.encodeStart(ops, id))
                         .orElseGet(() -> DataResult.error(() ->
                                 what + " codec is not registered, so it cannot be written out")));
                 return builder.add(CONFIG_KEY, ((MapCodec<T>) own).codec().encodeStart(ops, input));
@@ -196,13 +196,13 @@ public final class PatternTypeRegistry<T> {
                 .map(value -> (T) value);
     }
 
-    private DataResult<MapCodec<? extends T>> lookup(ResourceLocation id) {
+    private DataResult<MapCodec<? extends T>> lookup(Identifier id) {
         Optional<MapCodec<? extends T>> found = get(id);
         if (found.isPresent()) {
             return DataResult.success(found.get());
         }
         return DataResult.error(() -> "unknown " + what + " type '" + id + "'. Registered: "
-                + ids().stream().map(ResourceLocation::toString).sorted()
+                + ids().stream().map(Identifier::toString).sorted()
                 .reduce((a, b) -> a + ", " + b).orElse("(none)"));
     }
 }

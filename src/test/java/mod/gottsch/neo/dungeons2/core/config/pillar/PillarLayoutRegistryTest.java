@@ -22,7 +22,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import mod.gottsch.neo.dungeons2.core.config.PillarPatternEntry.PillarEntry;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -70,7 +70,7 @@ class PillarLayoutRegistryTest {
     @Test
     void theBuiltInLayoutsAreRegisteredUnderThisModsNamespace() {
         for (String path : new String[] {"grid", "colonnade", "quartet", "centre", "center"}) {
-            assertTrue(PillarLayoutRegistry.ids().contains(ResourceLocation.fromNamespaceAndPath("dungeons2", path)),
+            assertTrue(PillarLayoutRegistry.ids().contains(Identifier.fromNamespaceAndPath("dungeons2", path)),
                     "dungeons2:" + path + " should be registered");
         }
     }

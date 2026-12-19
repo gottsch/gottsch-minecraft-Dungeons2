@@ -17,7 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.world.structure;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import net.minecraft.SharedConstants;
@@ -49,32 +49,32 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 class StartPoolFallbackTest {
 
-    /** {@code ResourceLocation}'s constructor validates against the registry-safe charset. */
+    /** {@code Identifier}'s constructor validates against the registry-safe charset. */
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
     }
 
-    private static final Function<String, ResourceLocation> ROOMS =
-            motif -> ResourceLocation.fromNamespaceAndPath("dungeons2", "rooms/" + motif + "/normal");
+    private static final Function<String, Identifier> ROOMS =
+            motif -> Identifier.fromNamespaceAndPath("dungeons2", "rooms/" + motif + "/normal");
 
-    private static ResourceLocation choose(String motif, String... shipped) {
-        Set<ResourceLocation> exists = Set.of(shipped).stream()
-                .map(ResourceLocation::parse).collect(java.util.stream.Collectors.toSet());
+    private static Identifier choose(String motif, String... shipped) {
+        Set<Identifier> exists = Set.of(shipped).stream()
+                .map(Identifier::parse).collect(java.util.stream.Collectors.toSet());
         return DungeonStructure.chooseStartPool(motif, ROOMS, exists::contains);
     }
 
     @Test
     void aMotifWithItsOwnPoolUsesIt() {
-        assertEquals(ResourceLocation.parse("dungeons2:rooms/desert/normal"),
+        assertEquals(Identifier.parse("dungeons2:rooms/desert/normal"),
                 choose("desert", "dungeons2:rooms/desert/normal", "dungeons2:rooms/classic/normal"),
                 "a motif that authored its own pool must never borrow");
     }
 
     @Test
     void aMotifWithNoPoolBorrowsClassic() {
-        assertEquals(ResourceLocation.parse("dungeons2:rooms/classic/normal"),
+        assertEquals(Identifier.parse("dungeons2:rooms/classic/normal"),
                 choose("desert", "dungeons2:rooms/classic/normal"),
                 "a half-authored motif should borrow rather than lose the piece entirely");
     }
@@ -94,7 +94,7 @@ class StartPoolFallbackTest {
     void theFallbackMotifDoesNotBorrowFromItself() {
         assertNull(choose("classic"),
                 "classic with no pool has no second tier to try");
-        assertEquals(ResourceLocation.parse("dungeons2:rooms/classic/normal"),
+        assertEquals(Identifier.parse("dungeons2:rooms/classic/normal"),
                 choose("classic", "dungeons2:rooms/classic/normal"),
                 "classic still resolves its own pool normally");
     }
@@ -110,7 +110,7 @@ class StartPoolFallbackTest {
                 "transitions/classic/shaft_bottom", "rooms/classic/normal")) {
             String path = "/data/dungeons2/worldgen/template_pool/" + pool + ".json";
             org.junit.jupiter.api.Assertions.assertNotNull(
-                    StartPoolFallbackTest.class.getResource(path),
+                    mod.gottsch.neo.dungeons2.testutil.TestResources.get(path),
                     "classic is the fallback motif, so it must author " + pool
                             + " -- every other motif's degradation path leads here");
         }
@@ -118,9 +118,9 @@ class StartPoolFallbackTest {
 
     // ---------- the strata: the stratum tier in front of the two above ----------
 
-    private static ResourceLocation chooseBanded(String motif, String stratum, String... shipped) {
-        Set<ResourceLocation> exists = Set.of(shipped).stream()
-                .map(ResourceLocation::parse).collect(java.util.stream.Collectors.toSet());
+    private static Identifier chooseBanded(String motif, String stratum, String... shipped) {
+        Set<Identifier> exists = Set.of(shipped).stream()
+                .map(Identifier::parse).collect(java.util.stream.Collectors.toSet());
         return DungeonStructure.chooseRoomStartPool(motif,
                 java.util.Optional.ofNullable(stratum), exists::contains);
     }
@@ -147,7 +147,7 @@ class StartPoolFallbackTest {
 
     @Test
     void aStratumWithItsOwnRoomsUsesThem() {
-        assertEquals(ResourceLocation.parse("dungeons2:rooms/desert/ancient/normal"),
+        assertEquals(Identifier.parse("dungeons2:rooms/desert/ancient/normal"),
                 chooseBanded("desert", "ancient",
                         "dungeons2:rooms/desert/ancient/normal",
                         "dungeons2:rooms/desert/normal",
@@ -156,7 +156,7 @@ class StartPoolFallbackTest {
 
     @Test
     void aStratumWithNoRoomsFallsToTheMotifsOwn() {
-        assertEquals(ResourceLocation.parse("dungeons2:rooms/desert/normal"),
+        assertEquals(Identifier.parse("dungeons2:rooms/desert/normal"),
                 chooseBanded("desert", "ancient",
                         "dungeons2:rooms/desert/normal",
                         "dungeons2:rooms/classic/normal"),
@@ -165,7 +165,7 @@ class StartPoolFallbackTest {
 
     @Test
     void aStratumStillReachesTheClassicBorrow() {
-        assertEquals(ResourceLocation.parse("dungeons2:rooms/classic/normal"),
+        assertEquals(Identifier.parse("dungeons2:rooms/classic/normal"),
                 chooseBanded("desert", "ancient", "dungeons2:rooms/classic/normal"));
     }
 
@@ -178,7 +178,7 @@ class StartPoolFallbackTest {
      */
     @Test
     void theStratumTierIsNeverBorrowedFromClassic() {
-        assertEquals(ResourceLocation.parse("dungeons2:rooms/classic/normal"),
+        assertEquals(Identifier.parse("dungeons2:rooms/classic/normal"),
                 chooseBanded("desert", "ancient",
                         "dungeons2:rooms/classic/ancient/normal",
                         "dungeons2:rooms/classic/normal"),

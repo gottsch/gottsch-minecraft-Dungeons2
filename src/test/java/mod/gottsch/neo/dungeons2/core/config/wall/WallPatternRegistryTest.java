@@ -22,7 +22,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import mod.gottsch.neo.dungeons2.core.config.WallPatternEntry.PatternEntry;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -72,7 +72,7 @@ class WallPatternRegistryTest {
     void theBuiltInPatternsAreRegisteredUnderThisModsNamespace() {
         for (String path : new String[] {"courses", "pilasters", "end_pilasters", "panels",
                 "gradient", "diamond"}) {
-            assertTrue(WallPatternRegistry.ids().contains(ResourceLocation.fromNamespaceAndPath("dungeons2", path)),
+            assertTrue(WallPatternRegistry.ids().contains(Identifier.fromNamespaceAndPath("dungeons2", path)),
                     "dungeons2:" + path + " should be registered");
         }
     }

@@ -27,10 +27,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Locale;
@@ -69,18 +68,18 @@ public record BossTierCondition(String tier) implements LootItemCondition {
     }
 
     @Override
-    public LootItemConditionType getType() {
-        return Registration.BOSS_TIER_CONDITION.get();
+    public MapCodec<BossTierCondition> codec() {
+        return CODEC;
     }
 
     @Override
-    public Set<LootContextParam<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.ORIGIN);
     }
 
     @Override
     public boolean test(LootContext context) {
-        Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
+        Vec3 origin = context.getOptionalParameter(LootContextParams.ORIGIN);
         if (origin == null) {
             return false;
         }
@@ -98,7 +97,7 @@ public record BossTierCondition(String tier) implements LootItemCondition {
 
     private boolean stamped(LootContext context, BlockPos pos) {
         BlockEntity blockEntity = context.getLevel().getBlockEntity(pos);
-        return blockEntity != null && tier.equals(blockEntity.getPersistentData().getString(KEY));
+        return blockEntity != null && tier.equals(blockEntity.getPersistentData().getStringOr(KEY, ""));
     }
 
     /**

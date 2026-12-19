@@ -22,7 +22,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -126,7 +126,7 @@ class ShippedMobSetsTest {
                 if (EMPTY.equals(id) || isOwnEntity(id)) {
                     continue;
                 }
-                if (!BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id))) {
+                if (!BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.parse(id))) {
                     broken.add(file.getFileName() + " -> " + id);
                 }
             }
@@ -419,7 +419,7 @@ class ShippedMobSetsTest {
     }
 
     private static List<Path> jsonFilesUnder(String resourceDir) {
-        URL url = ShippedMobSetsTest.class.getResource(resourceDir);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resourceDir);
         if (url == null) {
             return org.junit.jupiter.api.Assertions.fail("no shipped content at " + resourceDir);
         }

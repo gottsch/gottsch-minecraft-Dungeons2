@@ -17,9 +17,13 @@
  */
 package mod.gottsch.neo.dungeons2.core.block.entity;
 
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import mod.gottsch.neo.dungeons2.core.util.TagBridge;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -166,59 +170,67 @@ public class SpawnerMarkerBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = TagBridge.read(input);
+        HolderLookup.Provider registries = input.lookup();
         if (tag.contains(MOB_SET_NAME)) {
-            this.mobSetName = tag.getString(MOB_SET_NAME);
+            this.mobSetName = tag.getStringOr(MOB_SET_NAME, "");
         }
         // TAG_ANY_NUMERIC rather than a bare contains(): an author typing `proximity:20` in a
         // /data merge writes an int, and getDouble on an IntTag reads 0 -- the same class of bug
         // BlockEntityData's javadoc records, where a proximity stored as a string read back as 0.
         // Accepting any numeric tag and converting here means the marker cannot be authored wrong.
-        if (tag.contains(PROXIMITY, Tag.TAG_ANY_NUMERIC)) {
-            this.proximity = tag.getDouble(PROXIMITY);
+        if ((tag.get(PROXIMITY) instanceof NumericTag)) {
+            this.proximity = tag.getDoubleOr(PROXIMITY, 0D);
         }
-        if (tag.contains(MIN_MOBS, Tag.TAG_ANY_NUMERIC)) {
-            this.minMobs = tag.getInt(MIN_MOBS);
+        if ((tag.get(MIN_MOBS) instanceof NumericTag)) {
+            this.minMobs = tag.getIntOr(MIN_MOBS, 0);
         }
-        if (tag.contains(MAX_MOBS, Tag.TAG_ANY_NUMERIC)) {
-            this.maxMobs = tag.getInt(MAX_MOBS);
+        if ((tag.get(MAX_MOBS) instanceof NumericTag)) {
+            this.maxMobs = tag.getIntOr(MAX_MOBS, 0);
         }
         // Clamped rather than rejected, unlike the processor's datapack field: this value arrives on
         // a worldgen thread, where throwing is not an option, and `probability:2` is unambiguous
         // about what the author wanted.
-        if (tag.contains(PROBABILITY, Tag.TAG_ANY_NUMERIC)) {
-            this.probability = clampProbability(tag.getFloat(PROBABILITY));
+        if ((tag.get(PROBABILITY) instanceof NumericTag)) {
+            this.probability = clampProbability(tag.getFloatOr(PROBABILITY, 0F));
         }
         if (tag.contains(TYPE)) {
-            this.type = tag.getString(TYPE);
+            this.type = tag.getStringOr(TYPE, "");
         }
         if (tag.contains(BOSS)) {
-            this.boss = tag.getBoolean(BOSS);
+            this.boss = tag.getBooleanOr(BOSS, false);
         }
         if (tag.contains(ESCORT)) {
-            this.escort = tag.getBoolean(ESCORT);
+            this.escort = tag.getBooleanOr(ESCORT, false);
         }
         if (tag.contains(RANGED_ESCORT)) {
-            this.rangedEscort = tag.getBoolean(RANGED_ESCORT);
+            this.rangedEscort = tag.getBooleanOr(RANGED_ESCORT, false);
         }
         // Fields, not pass-through keys: a key this entity has no field for is dropped at its next
         // save, which here means BEFORE the structure block writes the template -- the /data merge
         // would look applied and never reach the .nbt.
-        if (tag.contains(FLOOR_INDEX, Tag.TAG_ANY_NUMERIC)) {
-            this.floorIndex = tag.getInt(FLOOR_INDEX);
+        if ((tag.get(FLOOR_INDEX) instanceof NumericTag)) {
+            this.floorIndex = tag.getIntOr(FLOOR_INDEX, 0);
         }
-        if (tag.contains(MOTIF, Tag.TAG_STRING)) {
-            this.motif = tag.getString(MOTIF);
+        if (tag.contains(MOTIF)) {
+            this.motif = tag.getStringOr(MOTIF, "");
         }
-        if (tag.contains(IGNORE_LIGHT, Tag.TAG_ANY_NUMERIC)) {
-            this.ignoreLight = tag.getBoolean(IGNORE_LIGHT);
+        if ((tag.get(IGNORE_LIGHT) instanceof NumericTag)) {
+            this.ignoreLight = tag.getBooleanOr(IGNORE_LIGHT, false);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        CompoundTag tag = new CompoundTag();
+        saveTag(tag, output);
+        TagBridge.write(output, tag);
+    }
+
+    private void saveTag(CompoundTag tag, ValueOutput output) {
+        super.saveAdditional(output);
         // Only what was actually stated. Writing back a default would turn "the pool decides" into
         // "this marker decided, and happened to agree", which survives into the saved .nbt and can
         // never be undone by changing the processor entry.

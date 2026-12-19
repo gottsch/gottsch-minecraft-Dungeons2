@@ -24,7 +24,7 @@ import mod.gottsch.neo.dungeons2.core.config.MotifConfigFragment;
 import mod.gottsch.neo.dungeons2.core.world.structure.MotifBiomes.Paint;
 import mod.gottsch.neo.dungeons2.core.world.structure.MotifBiomes.PieceBox;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.junit.jupiter.api.Test;
@@ -192,10 +192,10 @@ class MotifBiomesTest {
                   ]
                 }""")).getOrThrow(message -> { throw new AssertionError(message); });
         MotifConfig motif = MotifConfigFragment.resolve(List.of(fragment));
-        assertEquals(Optional.of(ResourceLocation.parse("test:top")), motif.biomeFor(0));
-        assertEquals(Optional.of(ResourceLocation.parse("test:motif")), motif.biomeFor(1));
-        assertEquals(Optional.of(ResourceLocation.parse("test:motif")), motif.biomeFor(2));
-        assertEquals(Optional.of(ResourceLocation.parse("test:bottom")), motif.biomeFor(9));
+        assertEquals(Optional.of(Identifier.parse("test:top")), motif.biomeFor(0));
+        assertEquals(Optional.of(Identifier.parse("test:motif")), motif.biomeFor(1));
+        assertEquals(Optional.of(Identifier.parse("test:motif")), motif.biomeFor(2));
+        assertEquals(Optional.of(Identifier.parse("test:bottom")), motif.biomeFor(9));
         assertEquals(Optional.empty(), MotifConfig.DEFAULT.biomeFor(0));
     }
 }

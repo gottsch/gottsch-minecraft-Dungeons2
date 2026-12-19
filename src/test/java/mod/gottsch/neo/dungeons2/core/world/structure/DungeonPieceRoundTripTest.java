@@ -151,10 +151,10 @@ class DungeonPieceRoundTripTest {
         DungeonRoomPiece original = new DungeonRoomPiece(room, MOTIF, FLOOR_Y, TEST_FLOOR_INDEX, ANCHOR_X, ANCHOR_Z);
         CompoundTag tag = save(original);
 
-        assertEquals(MOTIF, tag.getString("Motif"));
-        assertEquals(FLOOR_Y, tag.getInt("FloorY"));
-        assertEquals(ANCHOR_X, tag.getInt("AnchorX"));
-        assertEquals(ANCHOR_Z, tag.getInt("AnchorZ"));
+        assertEquals(MOTIF, tag.getStringOr("Motif", ""));
+        assertEquals(FLOOR_Y, tag.getIntOr("FloorY", 0));
+        assertEquals(ANCHOR_X, tag.getIntOr("AnchorX", 0));
+        assertEquals(ANCHOR_Z, tag.getIntOr("AnchorZ", 0));
 
         // And the bounding box uses the anchor: min corner = anchor + origin - 1 margin.
         BoundingBox box = original.getBoundingBox();

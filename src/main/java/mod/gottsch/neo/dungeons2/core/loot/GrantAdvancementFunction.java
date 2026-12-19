@@ -22,13 +22,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.serialization.MapCodec;
 import mod.gottsch.neo.dungeons2.core.setup.Registration;
 import net.minecraft.advancements.AdvancementProgress;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 import java.util.Set;
@@ -51,22 +50,22 @@ import java.util.Set;
  *
  * @author Mark Gottschling on 10/25/2026
  */
-public record GrantAdvancementFunction(ResourceLocation advancement) implements LootItemFunction {
+public record GrantAdvancementFunction(Identifier advancement) implements LootItemFunction {
 
     @Override
-    public LootItemFunctionType<GrantAdvancementFunction> getType() {
-        return Registration.GRANT_ADVANCEMENT_FUNCTION.get();
+    public MapCodec<GrantAdvancementFunction> codec() {
+        return CODEC;
     }
 
     @Override
-    public Set<LootContextParam<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.THIS_ENTITY);
     }
 
     @Override
     public ItemStack apply(ItemStack stack, LootContext context) {
-        if (context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player) {
-            AdvancementHolder found = player.server.getAdvancements().get(this.advancement);
+        if (context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player) {
+            AdvancementHolder found = player.level().getServer().getAdvancements().get(this.advancement);
             if (found != null) {
                 AdvancementProgress progress = player.getAdvancements().getOrStartProgress(found);
                 for (String criterion : progress.getRemainingCriteria()) {
@@ -78,6 +77,6 @@ public record GrantAdvancementFunction(ResourceLocation advancement) implements 
     }
 
     public static final MapCodec<GrantAdvancementFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("advancement").forGetter(GrantAdvancementFunction::advancement)
+            Identifier.CODEC.fieldOf("advancement").forGetter(GrantAdvancementFunction::advancement)
     ).apply(instance, GrantAdvancementFunction::new));
 }

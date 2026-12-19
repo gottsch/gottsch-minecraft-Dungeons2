@@ -17,6 +17,15 @@
  */
 package mod.gottsch.neo.dungeons2.test;
 
+import java.util.function.Consumer;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.Holder;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.integration.TreasureIntegration;
 import mod.gottsch.neoforge.treasure2.core.cache.TreasureChestCache;
@@ -24,11 +33,9 @@ import mod.gottsch.neoforge.treasure2.core.cache.data.TreasureChestCacheData;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Rotation;
@@ -59,7 +66,7 @@ import java.util.Set;
  *
  * @author Mark Gottschling on 12/15/2026
  */
-@EventBusSubscriber(modid = Dungeons.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dungeons.MOD_ID)
 public class TreasureBossRoomGameTests {
 
     private record Tier(String name, int x, Set<String> rarities) {}
@@ -71,19 +78,31 @@ public class TreasureBossRoomGameTests {
             new Tier("large", 4800, Set.of("treasure2:legendary", "treasure2:mythical")));
 
     @SubscribeEvent
-    public static void register(RegisterGameTestsEvent event) {
-        event.register(TreasureBossRoomGameTests.class);
+    public static void onRegister(RegisterEvent event) {
+        event.register(Registries.TEST_FUNCTION, registry -> tests().forEach((name, test) -> registry.register(
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, name), test)));
     }
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
-        List<TestFunction> tests = new ArrayList<>();
+    @SubscribeEvent
+    public static void onRegisterTests(RegisterGameTestsEvent event) {
+        Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "treasure2"));
+        tests().keySet().forEach(name -> {
+            Identifier id = Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, name);
+            event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id),
+                    new TestData<>(environment, Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "test/empty"),
+                            400, 0, true, Rotation.NONE, false, 1, 1, true, 4)));
+        });
+    }
+
+    /** Test name (its path under dungeons2:) to test, one per boss tier. */
+    private static Map<String, Consumer<GameTestHelper>> tests() {
+        Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         for (Tier tier : TIERS) {
-            tests.add(new TestFunction("dungeons2", "dungeons2.treasure2_boss_chest_" + tier.name(),
-                    "dungeons2:test/empty", Rotation.NONE, 400, 0, true, helper -> {
-                        bossRoom(helper, tier);
-                        helper.succeed();
-                    }));
+            tests.put("treasure2_boss_chest_" + tier.name(), helper -> {
+                bossRoom(helper, tier);
+                helper.succeed();
+            });
         }
         return tests;
     }
@@ -93,9 +112,9 @@ public class TreasureBossRoomGameTests {
         ServerLevel level = h.getLevel();
 
         ResourceKey<StructureTemplatePool> key = ResourceKey.create(Registries.TEMPLATE_POOL,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "end_rooms/classic/" + tier.name() + "/normal"));
-        StructureTemplatePool pool = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL)
-                .getHolderOrThrow(key).value();
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "end_rooms/classic/" + tier.name() + "/normal"));
+        StructureTemplatePool pool = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL)
+                .getOrThrow(key).value();
         RandomSource random = RandomSource.create(tier.x());
         StructurePoolElement element = pool.getShuffledTemplates(random).get(0);
 
@@ -130,7 +149,7 @@ public class TreasureBossRoomGameTests {
 
     private static void check(GameTestHelper h, boolean ok, String message) {
         if (!ok) {
-            h.fail(message);
+            throw h.assertionException(Component.literal(message));
         }
     }
 
@@ -150,8 +169,8 @@ public class TreasureBossRoomGameTests {
                 return null;
             }
             String rarity = TreasureRarities.getKey(data.getRarity(), level.registryAccess())
-                    .map(ResourceLocation::toString).orElse("none");
-            ResourceLocation dimension = data.getDimensionName();
+                    .map(Identifier::toString).orElse("none");
+            Identifier dimension = data.getDimensionName();
             return new String[] {dimension == null ? null : dimension.toString(), rarity};
         }
     }

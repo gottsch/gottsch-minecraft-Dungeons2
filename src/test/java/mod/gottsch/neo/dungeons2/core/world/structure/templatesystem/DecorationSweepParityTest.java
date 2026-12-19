@@ -276,7 +276,7 @@ class DecorationSweepParityTest {
     /** The processor_list directory as absolute resource paths, matching {@link #SHIPPED}. */
     private static Set<String> listDirectory() {
         try {
-            URL url = DecorationSweepParityTest.class.getResource(DIR);
+            URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(DIR);
             assertNotNull(url, "Missing shipped directory " + DIR);
             try (Stream<Path> files = Files.list(Paths.get(url.toURI()))) {
                 return files.map(p -> p.getFileName().toString())

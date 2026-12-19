@@ -8,7 +8,7 @@ import com.mojang.serialization.JsonOps;
 import mod.gottsch.neo.dungeons2.core.config.partition.CornerPartitionShape;
 import mod.gottsch.neo.dungeons2.core.config.partition.PartitionShapeRegistry;
 import mod.gottsch.neo.dungeons2.core.config.partition.StripPartitionShape;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -63,8 +63,8 @@ class PartitionPatternEntryTest {
     @Test
     void bothShapesAreRegistered() {
         assertTrue(PartitionShapeRegistry.ids()
-                .containsAll(List.of(ResourceLocation.fromNamespaceAndPath("dungeons2", "corner"),
-                        ResourceLocation.fromNamespaceAndPath("dungeons2", "strip"))),
+                .containsAll(List.of(Identifier.fromNamespaceAndPath("dungeons2", "corner"),
+                        Identifier.fromNamespaceAndPath("dungeons2", "strip"))),
                 () -> "registered: " + PartitionShapeRegistry.ids());
     }
 

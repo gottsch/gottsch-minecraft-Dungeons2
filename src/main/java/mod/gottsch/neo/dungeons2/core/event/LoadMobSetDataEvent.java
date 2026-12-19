@@ -21,9 +21,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.gottschcore.mobset.MobSetDataHandler;
 import mod.gottsch.neo.gottschcore.mobset.MobSetDataRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 
@@ -49,8 +49,8 @@ import net.neoforged.fml.common.Mod;
 public class LoadMobSetDataEvent {
 
     @SubscribeEvent
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
-        event.addListener(new MobSetDataHandler());
+    public static void onAddReloadListener(AddServerReloadListenersEvent event) {
+        event.addListener(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "mob_sets"), new MobSetDataHandler());
     }
 
     /**
@@ -68,7 +68,7 @@ public class LoadMobSetDataEvent {
      */
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
-        ResourceLocation shipped = ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "classic_vermin");
+        Identifier shipped = Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "classic_vermin");
         boolean present = MobSetDataRegistry.get(shipped).isPresent();
         Dungeons.LOGGER.debug("[D2-MOBSET] {} present={}", shipped, present);
         if (!present) {

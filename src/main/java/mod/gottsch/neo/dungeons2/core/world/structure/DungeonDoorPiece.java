@@ -65,9 +65,9 @@ public class DungeonDoorPiece extends DungeonPiece {
 
     public DungeonDoorPiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(StructurePieces.DOOR, tag);
-        this.door = PieceNbt.readDoor(tag.getCompound("Door"));
+        this.door = PieceNbt.readDoor(tag.getCompoundOrEmpty("Door"));
         if (tag.contains("Secret")) {
-            this.secret = PieceNbt.readSecretDoorway(tag.getCompound("Secret"));
+            this.secret = PieceNbt.readSecretDoorway(tag.getCompoundOrEmpty("Secret"));
         }
     }
 

@@ -34,7 +34,7 @@ import mod.gottsch.neo.gmm.core.entity.ai.goal.GroundSlamGoal;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import mod.gottsch.neo.gmm.core.entity.monster.AlligatorGar;
@@ -102,7 +102,7 @@ import java.util.Arrays;
  * @author Mark Gottschling Jan 31, 2023
  *
  */
-@EventBusSubscriber(modid = Dungeons.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dungeons.MOD_ID)
 public class CommonSetup {
 	/**
 	 * 
@@ -169,15 +169,15 @@ public class CommonSetup {
 		// A damage type of our own buys three things: a death message, correct attribution, and a
 		// hook the Boots of Shock Absorption can test for without knowing what hit the player.
 		GroundSlamGoal.damageSource = mob -> new DamageSource(
-				mob.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-						.getHolderOrThrow(GROUND_SLAM_DAMAGE_TYPE), mob);
+				mob.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+						.getOrThrow(GROUND_SLAM_DAMAGE_TYPE), mob);
 		GroundSlamGoal.blockEffect = SlamRimCollapse::collapse;
 	}
 
 	/** The slam's damage type, shipped at {@code data/dungeons2/damage_type/ground_slam.json}. */
 	public static final ResourceKey<DamageType> GROUND_SLAM_DAMAGE_TYPE =
 			ResourceKey.create(Registries.DAMAGE_TYPE,
-					ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "ground_slam"));
+					Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "ground_slam"));
 
 	private static void wireRangedAttacks() {
 		// The orc lobs a rock. The goal computes the spawn point (the orc's right hand); this
@@ -570,13 +570,13 @@ public class CommonSetup {
 	private static void logRegistryPresence() {
 		java.util.List<String> report = new java.util.ArrayList<>();
 		for (String name : java.util.List.of("mob_set_spawner", "spawner_marker")) {
-			net.minecraft.resources.ResourceLocation id =
-					net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, name);
+			net.minecraft.resources.Identifier id =
+					net.minecraft.resources.Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, name);
 			report.add(name + ": block="
 					+ net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id));
 		}
-		net.minecraft.resources.ResourceLocation spawner =
-				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "mob_set_spawner");
+		net.minecraft.resources.Identifier spawner =
+				net.minecraft.resources.Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "mob_set_spawner");
 		report.add("mob_set_spawner: blockEntityType="
 				+ net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.containsKey(spawner));
 		Dungeons.LOGGER.debug("[D2-REGISTRY] {}", String.join("  |  ", report));

@@ -47,7 +47,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 
@@ -155,13 +155,13 @@ public final class TestRegistries {
      * rename cannot leave the test registering something the datapack no longer names.</p>
      */
     private static void registerProcessorTypes() {
-        ResourceLocation aging = ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.AGING_PROCESSOR_NAME);
+        Identifier aging = Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.AGING_PROCESSOR_NAME);
         if (BuiltInRegistries.STRUCTURE_PROCESSOR.containsKey(aging)) {
             return;
         }
         MappedRegistry<StructureProcessorType<?>> registry =
                 (MappedRegistry<StructureProcessorType<?>>) BuiltInRegistries.STRUCTURE_PROCESSOR;
-        registry.unfreeze();
+        registry.unfreeze(false);
 
         // Each codec needs a supplier of the very type it is being registered as, so the type is
         // held in a one-slot array and filled in once it exists -- the same knot Registration ties
@@ -179,7 +179,7 @@ public final class TestRegistries {
         StructureProcessorType<DecorationProcessor> decorationType = () -> decorationCodec;
         decorationSelf[0] = decorationType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.DECORATION_PROCESSOR_NAME), decorationType);
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.DECORATION_PROCESSOR_NAME), decorationType);
 
         // The mob-set spawner's spawner marker. Registered here for the same reason as the two above -- without it
         // the shipped list stops decoding entirely and every test that touches weathering fails at
@@ -189,7 +189,7 @@ public final class TestRegistries {
         StructureProcessorType<SpawnerMarkerProcessor> spawnerType = () -> spawnerCodec;
         spawnerSelf[0] = spawnerType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.SPAWNER_PROCESSOR_NAME), spawnerType);
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.SPAWNER_PROCESSOR_NAME), spawnerType);
 
         // The chest routing's chest marker. Same self-reference dance, and registered here for the same reason:
         // this class decodes EVERY shipped processor_list, so a type missing from this registry does
@@ -200,7 +200,7 @@ public final class TestRegistries {
         StructureProcessorType<ChestMarkerProcessor> chestType = () -> chestCodec;
         chestSelf[0] = chestType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.CHEST_PROCESSOR_NAME), chestType);
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.CHEST_PROCESSOR_NAME), chestType);
 
         // The mud stratum's surface-scoped aging. Registered here for the same reason as the rest:
         // this class decodes EVERY shipped processor_list, so a type missing from this registry
@@ -212,7 +212,7 @@ public final class TestRegistries {
         StructureProcessorType<SurfaceAgingProcessor> surfaceAgingType = () -> surfaceAgingCodec;
         surfaceAgingSelf[0] = surfaceAgingType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.SURFACE_AGING_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.SURFACE_AGING_PROCESSOR_NAME),
                 surfaceAgingType);
 
         // The decoration sweep, which every shipped list names right after dungeons2:decoration.
@@ -221,7 +221,7 @@ public final class TestRegistries {
         StructureProcessorType<DecorationSweepProcessor> sweepType = () -> sweepCodec;
         sweepSelf[0] = sweepType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.DECORATION_SWEEP_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.DECORATION_SWEEP_PROCESSOR_NAME),
                 sweepType);
 
         // The pot marker's pot marker, which both shipped weathering lists name just before the sweep. Same
@@ -233,7 +233,7 @@ public final class TestRegistries {
         StructureProcessorType<PotMarkerProcessor> potType = () -> potCodec;
         potSelf[0] = potType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.POT_PROCESSOR_NAME), potType);
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.POT_PROCESSOR_NAME), potType);
 
         // The sealed tombs' tomb marker, which every shipped list names beside the chest's. Same reason as
         // every type above.
@@ -243,7 +243,7 @@ public final class TestRegistries {
         StructureProcessorType<SarcophagusMarkerProcessor> tombType = () -> tombCodec;
         tombSelf[0] = tombType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.SARCOPHAGUS_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.SARCOPHAGUS_PROCESSOR_NAME),
                 tombType);
 
         // The support sweep, which classic_entrance_weathering.json names last. Same reason as every
@@ -256,7 +256,7 @@ public final class TestRegistries {
         StructureProcessorType<SupportSweepProcessor> supportType = () -> supportCodec;
         supportSelf[0] = supportType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.SUPPORT_SWEEP_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.SUPPORT_SWEEP_PROCESSOR_NAME),
                 supportType);
 
         // The hanging sweep, which every shipped list names right after the decoration sweep. Same
@@ -269,7 +269,7 @@ public final class TestRegistries {
         StructureProcessorType<HangingSweepProcessor> hangingType = () -> hangingCodec;
         hangingSelf[0] = hangingType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.HANGING_SWEEP_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.HANGING_SWEEP_PROCESSOR_NAME),
                 hangingType);
 
         // The rubble scatter, which every shipped list names right after its aging. Same reason.
@@ -281,7 +281,7 @@ public final class TestRegistries {
                 () -> rubbleCodec;
         rubbleSelf[0] = rubbleType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.RUBBLE_SCATTER_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.RUBBLE_SCATTER_PROCESSOR_NAME),
                 rubbleType);
 
         // The pattern-tile fix-up, LAST in every shipped list (2026-10-22). Same reason, same toll:
@@ -294,7 +294,7 @@ public final class TestRegistries {
                 () -> tileCodec;
         tileSelf[0] = tileType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.PATTERN_TILE_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.PATTERN_TILE_PROCESSOR_NAME),
                 tileType);
 
         StructureProcessorType<?>[] barrelSelf = new StructureProcessorType<?>[1];
@@ -303,7 +303,7 @@ public final class TestRegistries {
         StructureProcessorType<mod.gottsch.neo.dungeons2.core.world.structure.templatesystem.BarrelLootProcessor> barrelType = () -> barrelCodec;
         barrelSelf[0] = barrelType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.BARREL_LOOT_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.BARREL_LOOT_PROCESSOR_NAME),
                 barrelType);
 
         StructureProcessorType<?>[] pedestalSelf = new StructureProcessorType<?>[1];
@@ -312,7 +312,7 @@ public final class TestRegistries {
         StructureProcessorType<mod.gottsch.neo.dungeons2.core.world.structure.templatesystem.PedestalLootProcessor> pedestalType = () -> pedestalCodec;
         pedestalSelf[0] = pedestalType;
         Registry.register(registry,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.PEDESTAL_LOOT_PROCESSOR_NAME),
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, Registration.PEDESTAL_LOOT_PROCESSOR_NAME),
                 pedestalType);
 
         registry.freeze();
@@ -332,7 +332,7 @@ public final class TestRegistries {
                     MotifConfigFragment.CODEC.parse(ops, json));
             registry.register(
                     ResourceKey.create(MotifConfigRegistries.MOTIF_CONFIG,
-                            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, id)),
+                            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, id)),
                     fragment, net.minecraft.core.RegistrationInfo.BUILT_IN);
         }
         return registry.freeze();
@@ -351,7 +351,7 @@ public final class TestRegistries {
         for (Path file : jsonFilesUnder(root)) {
             String id = relativeId(root, file);
             T value = decode(file, json -> codec.parse(ops, json));
-            registry.register(ResourceKey.create(key, ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, id)),
+            registry.register(ResourceKey.create(key, Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, id)),
                     value, net.minecraft.core.RegistrationInfo.BUILT_IN);
         }
         return registry.freeze();
@@ -365,7 +365,7 @@ public final class TestRegistries {
             StructureProcessorList list = decode(file, json ->
                     StructureProcessorType.DIRECT_CODEC.parse(ops, json));
             registry.register(
-                    ResourceKey.create(Registries.PROCESSOR_LIST, ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, id)),
+                    ResourceKey.create(Registries.PROCESSOR_LIST, Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, id)),
                     list, net.minecraft.core.RegistrationInfo.BUILT_IN);
         }
         return registry.freeze();
@@ -430,7 +430,7 @@ public final class TestRegistries {
 
     private static Path resource(String path) {
         try {
-            URL url = TestRegistries.class.getResource(path);
+            URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(path);
             return url == null ? null : Paths.get(url.toURI());
         } catch (Exception e) {
             throw new IllegalStateException("could not resolve resource " + path, e);

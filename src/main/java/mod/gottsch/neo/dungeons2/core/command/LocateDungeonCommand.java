@@ -68,12 +68,12 @@ public final class LocateDungeonCommand {
     private LocateDungeonCommand() {}
 
     private static final SuggestionProvider<CommandSourceStack> NAMESPACES = (context, builder) ->
-            SharedSuggestionProvider.suggest(context.getSource().registryAccess().registryOrThrow(Registries.BIOME)
+            SharedSuggestionProvider.suggest(context.getSource().registryAccess().lookupOrThrow(Registries.BIOME)
                     .keySet().stream().map(id -> id.getNamespace()).distinct(), builder);
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext build) {
         dispatcher.register(Commands.literal("d2-locate")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("biome")
                         .then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(build, Registries.BIOME))
                                 .executes(context -> byBiome(context, DEFAULT_RINGS))
@@ -95,7 +95,7 @@ public final class LocateDungeonCommand {
     private static int byMod(CommandContext<CommandSourceStack> context, int rings) {
         String namespace = StringArgumentType.getString(context, "namespace");
         Predicate<Holder<Biome>> inMod = holder -> holder.unwrapKey()
-                .map(key -> key.location().getNamespace().equals(namespace)).orElse(false);
+                .map(key -> key.identifier().getNamespace().equals(namespace)).orElse(false);
         return locate(context.getSource(), inMod, "any " + namespace + " biome", rings);
     }
 
@@ -115,13 +115,13 @@ public final class LocateDungeonCommand {
         BlockPos at = found.get().entrance();
         int distance = Mth.floor(Mth.sqrt((float) from.distSqr(new BlockPos(at.getX(), from.getY(), at.getZ()))));
         String biomeName = found.get().biome() == null ? "?" : found.get().biome().unwrapKey()
-                .map(key -> key.location().toString()).orElse("?");
+                .map(key -> key.identifier().toString()).orElse("?");
         Component coordinates = ComponentUtils.wrapInSquareBrackets(
                         Component.translatable("chat.coordinates", at.getX(), "~", at.getZ()))
                 .withStyle(style -> style.withColor(ChatFormatting.GREEN)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,
+                        .withClickEvent(new ClickEvent.SuggestCommand(
                                 "/tp @s " + at.getX() + " ~ " + at.getZ()))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                        .withHoverEvent(new HoverEvent.ShowText(
                                 Component.translatable("chat.coordinates.tooltip"))));
         source.sendSuccess(() -> Component.literal("Nearest dungeon in " + biomeName + " is at ")
                 .append(coordinates).append(" (" + distance + " blocks away)"), false);

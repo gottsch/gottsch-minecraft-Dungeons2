@@ -40,6 +40,6 @@ public class DungeonsJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        registration.registerEntityComponent(EchelonJadeProvider.INSTANCE, Mob.class);
+        registration.registerEntityComponent(EchelonJadeTooltip.INSTANCE, Mob.class);
     }
 }

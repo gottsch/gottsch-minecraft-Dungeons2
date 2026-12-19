@@ -23,7 +23,7 @@ import com.mojang.serialization.JsonOps;
 import mod.gottsch.neo.dungeons2.core.config.CeilingPatternEntry;
 import mod.gottsch.neo.dungeons2.core.config.CeilingPatternEntry.SurfacePatternEntry;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import mod.gottsch.neo.dungeons2.core.config.WallPatternEntry;
@@ -72,7 +72,7 @@ class CeilingPatternRegistryTest {
     void theBuiltInPatternsAreRegisteredUnderThisModsNamespace() {
         for (String path : new String[] {"border", "coffers", "joists", "centre", "center",
                 "checkerboard", "cross", "diagonal", "spokes"}) {
-            assertTrue(CeilingPatternRegistry.ids().contains(ResourceLocation.fromNamespaceAndPath("dungeons2", path)),
+            assertTrue(CeilingPatternRegistry.ids().contains(Identifier.fromNamespaceAndPath("dungeons2", path)),
                     "dungeons2:" + path + " should be registered");
         }
     }
@@ -91,7 +91,7 @@ class CeilingPatternRegistryTest {
     }
 
     /**
-     * The flat switch accepted {@code centre} and {@code center} as one case. A ResourceLocation
+     * The flat switch accepted {@code centre} and {@code center} as one case. A Identifier
      * cannot carry an alias, so both are registered over the SAME codec rather than one spelling
      * silently breaking.
      */

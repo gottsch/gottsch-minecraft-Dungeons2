@@ -21,10 +21,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -48,8 +49,9 @@ import net.neoforged.fml.common.Mod;
  * <p>Left to vanilla: fluids (water, lava and powder snow have their own fog), blindness and darkness
  * (which must not be weakened), and spectators.
  *
- * <p>Forge applies {@code RenderFog}'s distances only when the event is CANCELLED
- * ({@code ForgeHooksClient#onFogRender}); setting them alone does nothing.
+ * <p>26.1 draws two fogs at once, the biome's and the render distance's, and shows the thicker. The
+ * biome one is nearly nothing in the overworld, so the dark eases in from whichever of the two ends
+ * sooner, which is the single fog 1.21.1 had.
  *
  * @author Mark Gottschling on 10/26/2026
  */
@@ -67,7 +69,7 @@ public final class DungeonFogEvents {
     private DungeonFogEvents() {}
 
     private static TagKey<Biome> tag(String path) {
-        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, path));
+        return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, path));
     }
 
     /**
@@ -83,7 +85,7 @@ public final class DungeonFogEvents {
         boolean applies = applies(camera);
         Holder<Biome> biome = applies ? biomeAt(camera) : null;
         FOG.update(biome == null ? null : tierOf(biome), seconds,
-                biome == null ? 0 : biome.value().getFogColor());
+                biome == null ? 0 : fogColourOf(biome.value()));
         if (!applies || !FOG.active()) {
             return;
         }
@@ -95,20 +97,29 @@ public final class DungeonFogEvents {
 
     @SubscribeEvent
     public static void onRenderFog(ViewportEvent.RenderFog event) {
-        if (event.getMode() != FogRenderer.FogMode.FOG_TERRAIN || !FOG.active() || !applies(event.getCamera())) {
+        if (!FOG.active() || !applies(event.getCamera())) {
             return;
         }
-        float far = FOG.far(event.getFarPlaneDistance());
+        FogData fog = event.getFogData();
+        boolean biomeFogEndsFirst = fog.environmentalEnd < fog.renderDistanceEnd;
+        float vanillaFar = biomeFogEndsFirst ? fog.environmentalEnd : fog.renderDistanceEnd;
+        float vanillaNear = biomeFogEndsFirst ? fog.environmentalStart : fog.renderDistanceStart;
+        float far = FOG.far(vanillaFar);
         event.setFarPlaneDistance(far);
-        event.setNearPlaneDistance(FOG.near(event.getNearPlaneDistance(), far));
-        event.setCanceled(true);
+        event.setNearPlaneDistance(FOG.near(vanillaNear, far));
+    }
+
+    /** The biome's own fog colour, not the blend of nearby biomes the camera is shown. */
+    private static int fogColourOf(Biome biome) {
+        return biome.getAttributes().applyModifier(EnvironmentAttributes.FOG_COLOR,
+                EnvironmentAttributes.FOG_COLOR.defaultValue());
     }
 
     private static boolean applies(Camera camera) {
         if (camera.getFluidInCamera() != FogType.NONE) {
             return false;
         }
-        Entity entity = camera.getEntity();
+        Entity entity = camera.entity();
         if (entity instanceof Player player && player.isSpectator()) {
             return false;
         }
@@ -118,7 +129,7 @@ public final class DungeonFogEvents {
 
     private static Holder<Biome> biomeAt(Camera camera) {
         Minecraft minecraft = Minecraft.getInstance();
-        return minecraft.level == null ? null : minecraft.level.getBiome(camera.getBlockPosition());
+        return minecraft.level == null ? null : minecraft.level.getBiome(camera.blockPosition());
     }
 
     /** The tier a biome is tagged with (a haze first, then the deepest dark), or null. */

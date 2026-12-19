@@ -117,13 +117,13 @@ public record FloorMapStamp(int floorIndex, int floorY, int minX, int minZ, int 
     /** Null for a tag that is not a whole stamp. */
     @Nullable
     public static FloorMapStamp load(CompoundTag tag) {
-        int[] bounds = tag.getIntArray("Bounds");
+        int[] bounds = tag.getIntArray("Bounds").orElse(new int[0]);
         if (bounds.length != 4 || !tag.contains("Y")) {
             return null;
         }
-        int[] down = tag.getIntArray("Down");
-        int[] dungeon = tag.getIntArray("Dungeon");
-        return new FloorMapStamp(tag.getInt("Floor"), tag.getInt("Y"), bounds[0], bounds[1], bounds[2], bounds[3],
+        int[] down = tag.getIntArray("Down").orElse(new int[0]);
+        int[] dungeon = tag.getIntArray("Dungeon").orElse(new int[0]);
+        return new FloorMapStamp(tag.getIntOr("Floor", 0), tag.getIntOr("Y", 0), bounds[0], bounds[1], bounds[2], bounds[3],
                 down.length == 4 ? down : null, dungeon.length == 2 ? dungeon : null);
     }
 }

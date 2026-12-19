@@ -51,8 +51,8 @@ public class Registration {
 	/*
 	 * deferred registries
 	 */
-	public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BuiltInRegistries.BLOCK, Dungeons.MOD_ID);
-	public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, Dungeons.MOD_ID);
+	public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Dungeons.MOD_ID);
+	public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Dungeons.MOD_ID);
 	public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Dungeons.MOD_ID);
 
 	public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, Dungeons.MOD_ID);
@@ -89,29 +89,26 @@ public class Registration {
 	/*
 	 * loot condition types (vanilla registry) -- referenced by loot table JSONs via "condition".
 	 */
-	public static final DeferredRegister<net.minecraft.world.level.storage.loot.predicates.LootItemConditionType> LOOT_CONDITIONS =
+	public static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>> LOOT_CONDITIONS =
 			DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, Dungeons.MOD_ID);
 
 	/** A boss tier's lore book only in the chests of a dungeon with that tier's boss. */
-	public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.storage.loot.predicates.LootItemConditionType, net.minecraft.world.level.storage.loot.predicates.LootItemConditionType> BOSS_TIER_CONDITION =
-			LOOT_CONDITIONS.register("boss_tier", () -> new net.minecraft.world.level.storage.loot.predicates.LootItemConditionType(
-					mod.gottsch.neo.dungeons2.core.loot.BossTierCondition.CODEC));
+	public static final DeferredHolder<MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>, MapCodec<mod.gottsch.neo.dungeons2.core.loot.BossTierCondition>> BOSS_TIER_CONDITION =
+			LOOT_CONDITIONS.register("boss_tier", () -> mod.gottsch.neo.dungeons2.core.loot.BossTierCondition.CODEC);
 
 	/*
 	 * loot function types (vanilla registry) -- referenced by loot table JSONs via "function".
 	 */
-	public static final DeferredRegister<net.minecraft.world.level.storage.loot.functions.LootItemFunctionType<?>> LOOT_FUNCTIONS =
+	public static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>> LOOT_FUNCTIONS =
 			DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, Dungeons.MOD_ID);
 
 	/** Marks a lore book found the moment it rolls, so only one chest gives it to each player. */
-	public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.storage.loot.functions.LootItemFunctionType<?>, net.minecraft.world.level.storage.loot.functions.LootItemFunctionType<mod.gottsch.neo.dungeons2.core.loot.GrantAdvancementFunction>> GRANT_ADVANCEMENT_FUNCTION =
-			LOOT_FUNCTIONS.register("grant_advancement", () -> new net.minecraft.world.level.storage.loot.functions.LootItemFunctionType<>(
-					mod.gottsch.neo.dungeons2.core.loot.GrantAdvancementFunction.CODEC));
+	public static final DeferredHolder<MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>, MapCodec<mod.gottsch.neo.dungeons2.core.loot.GrantAdvancementFunction>> GRANT_ADVANCEMENT_FUNCTION =
+			LOOT_FUNCTIONS.register("grant_advancement", () -> mod.gottsch.neo.dungeons2.core.loot.GrantAdvancementFunction.CODEC);
 
 	/** Turns a rolled item into a Dungeon Map of the chest's own floor. */
-	public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.storage.loot.functions.LootItemFunctionType<?>, net.minecraft.world.level.storage.loot.functions.LootItemFunctionType<mod.gottsch.neo.dungeons2.core.loot.DungeonMapFunction>> DUNGEON_MAP_FUNCTION =
-			LOOT_FUNCTIONS.register("dungeon_map", () -> new net.minecraft.world.level.storage.loot.functions.LootItemFunctionType<>(
-					mod.gottsch.neo.dungeons2.core.loot.DungeonMapFunction.CODEC));
+	public static final DeferredHolder<MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>, MapCodec<mod.gottsch.neo.dungeons2.core.loot.DungeonMapFunction>> DUNGEON_MAP_FUNCTION =
+			LOOT_FUNCTIONS.register("dungeon_map", () -> mod.gottsch.neo.dungeons2.core.loot.DungeonMapFunction.CODEC);
 
 	/*
 	 * recipe serializers (vanilla registry) -- referenced by recipe JSONs via "type".
@@ -120,9 +117,8 @@ public class Registration {
 			DeferredRegister.create(Registries.RECIPE_SERIALIZER, Dungeons.MOD_ID);
 
 	/** A Dungeon Map and an Empty Map make a Blank Dungeon Map; the Dungeon Map is kept. */
-	public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<mod.gottsch.neo.dungeons2.core.item.crafting.DungeonMapCopyRecipe>> DUNGEON_MAP_COPY_RECIPE =
-			RECIPE_SERIALIZERS.register("dungeon_map_copy", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(
-					mod.gottsch.neo.dungeons2.core.item.crafting.DungeonMapCopyRecipe::new));
+	public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, net.minecraft.world.item.crafting.RecipeSerializer<mod.gottsch.neo.dungeons2.core.item.crafting.DungeonMapCopyRecipe>> DUNGEON_MAP_COPY_RECIPE =
+			RECIPE_SERIALIZERS.register("dungeon_map_copy", () -> mod.gottsch.neo.dungeons2.core.item.crafting.DungeonMapCopyRecipe.SERIALIZER);
 
 	/*
 	 * Both processors live in GottschCore, which deliberately registers no

@@ -20,7 +20,7 @@ package mod.gottsch.neo.dungeons2.core.event;
 import net.neoforged.fml.common.EventBusSubscriber;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.entity.DungeonsEntities;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -32,16 +32,16 @@ import net.neoforged.fml.common.Mod;
  *
  * <h2>The two halves, and why they are one call</h2>
  * <p>A boss placed by a {@code dungeons2:spawner_marker} is spawned through GottschCore's
- * {@code SpawnUtil.spawnAndAddMob} with {@code MobSpawnType.TRIGGERED}, which marks nothing
+ * {@code SpawnUtil.spawnAndAddMob} with {@code EntitySpawnReason.TRIGGERED}, which marks nothing
  * persistent and anchors nothing. So the boss of an authored boss room both <em>wandered</em>
  * &mdash; its goals are {@code WaterAvoidingRandomStrollGoal} plus a player target, nothing more
  * &mdash; and <em>despawned</em>. The despawn is the worse of the two and it is permanent: the
  * spawner {@code selfDestruct}s the instant it fires, so a room whose boss despawned can never be
  * re-armed, and nothing anywhere records that the encounter was ever there.</p>
  *
- * <p>{@code restrictTo} answers both at once, because the Monster Manual's anchor pattern makes the
+ * <p>{@code setHomeTo} answers both at once, because the Monster Manual's anchor pattern makes the
  * restriction <em>be</em> the persistence flag &mdash; {@code GMMMonster.checkDespawn} returns early
- * when {@code hasRestriction()}. The anchor also suspends itself while the boss has a target, so it
+ * when {@code hasHome()}. The anchor also suspends itself while the boss has a target, so it
  * still chases; it just does not spend the rest of its life drifting once the fight is over.</p>
  *
  * <h2>Why on join rather than at the spawner</h2>
@@ -82,14 +82,14 @@ public class MiniBossAnchorEvent {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) {
             return;
         }
-        if (!isMiniBoss(mob) || mob.hasRestriction()) {
+        if (!isMiniBoss(mob) || mob.hasHome()) {
             // Already anchored: this event fires again every time the chunk reloads, and the
             // Monster Manual restores the saved post before this runs. Re-anchoring would move the
             // post to wherever the boss happens to be standing, which over enough reloads walks the
             // anchor across the map -- the exact bug the guard exists to prevent.
             return;
         }
-        mob.restrictTo(mob.blockPosition(), GUARD_RADIUS);
+        mob.setHomeTo(mob.blockPosition(), GUARD_RADIUS);
     }
 
     /**
@@ -98,7 +98,7 @@ public class MiniBossAnchorEvent {
      * in the zombie family, and the Skeleton Champion is not, so there is no shared type to test.
      */
     static boolean isMiniBoss(Mob mob) {
-        ResourceLocation id = EntityType.getKey(mob.getType());
+        Identifier id = EntityType.getKey(mob.getType());
         return Dungeons.MOD_ID.equals(id.getNamespace())
                 && DungeonsEntities.MINI_BOSSES.contains(id.getPath());
     }

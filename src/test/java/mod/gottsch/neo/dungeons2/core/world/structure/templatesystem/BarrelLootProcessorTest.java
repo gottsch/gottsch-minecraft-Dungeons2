@@ -7,7 +7,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BarrelLootProcessorTest {
 
-    private static final ResourceLocation TABLE = ResourceLocation.fromNamespaceAndPath("dungeons2", "barrels/classic");
+    private static final Identifier TABLE = Identifier.fromNamespaceAndPath("dungeons2", "barrels/classic");
     private static final String LISTS = "/data/dungeons2/worldgen/processor_list/";
     private static final List<String> SHIPPED = List.of(
             "classic_weathering.json", "classic_mud_weathering.json",
@@ -58,10 +58,10 @@ class BarrelLootProcessorTest {
         BlockPos pos = new BlockPos(12, 40, -7);
         CompoundTag stocked = BarrelLootProcessor.stocked(barrel(pos, null), TABLE);
         assertNotNull(stocked);
-        assertEquals(TABLE.toString(), stocked.getString("LootTable"));
-        assertNotEquals(0L, stocked.getLong("LootTableSeed"));
-        assertEquals(stocked.getLong("LootTableSeed"),
-                BarrelLootProcessor.stocked(barrel(pos, new CompoundTag()), TABLE).getLong("LootTableSeed"),
+        assertEquals(TABLE.toString(), stocked.getStringOr("LootTable", ""));
+        assertNotEquals(0L, stocked.getLongOr("LootTableSeed", 0L));
+        assertEquals(stocked.getLongOr("LootTableSeed", 0L),
+                BarrelLootProcessor.stocked(barrel(pos, new CompoundTag()), TABLE).getLongOr("LootTableSeed", 0L),
                 "the seed is the position's, so every chunk pass agrees");
     }
 

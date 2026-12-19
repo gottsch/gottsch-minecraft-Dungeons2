@@ -406,9 +406,9 @@ public class DecorationSweepProcessor extends StructureProcessor {
      */
     @Nullable
     private static Direction facingOf(BlockState state) {
-        for (Map.Entry<Property<?>, Comparable<?>> entry : state.getValues().entrySet()) {
-            if (entry.getKey().getName().equals("facing")
-                    && entry.getValue() instanceof Direction facing) {
+        for (Property<?> property : state.getProperties()) {
+            if (property.getName().equals("facing")
+                    && state.getValue(property) instanceof Direction facing) {
                 return facing;
             }
         }
@@ -425,7 +425,7 @@ public class DecorationSweepProcessor extends StructureProcessor {
      * from reading the world.
      */
     private static boolean isFullCube(BlockState state) {
-        return state.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        return state.isSolidRender();
     }
 
     /** "Something is there" -- what a web strings itself across. Not a shape test. */

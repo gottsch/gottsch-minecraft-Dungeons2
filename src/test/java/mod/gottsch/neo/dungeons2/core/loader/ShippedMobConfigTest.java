@@ -137,7 +137,7 @@ class ShippedMobConfigTest {
 
     private static List<Path> configFiles() {
         try {
-            Path dir = Paths.get(ShippedMobConfigTest.class.getResource(MOB_CONFIG).toURI());
+            Path dir = Paths.get(mod.gottsch.neo.dungeons2.testutil.TestResources.get(MOB_CONFIG).toURI());
             try (Stream<Path> files = Files.walk(dir)) {
                 return files.filter(f -> f.toString().endsWith(".json"))
                         .sorted(Comparator.comparing(Path::toString)).toList();

@@ -24,7 +24,7 @@ import com.mojang.serialization.JsonOps;
 import mod.gottsch.neo.gottschcore.mobset.MobCount;
 import mod.gottsch.neo.gottschcore.mobset.MobSetData;
 import mod.gottsch.neo.gottschcore.mobset.MobSetDataRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -215,7 +215,7 @@ class MobSetsByFloorTest {
     // floor and left it untunable by a modder. Now: stated slot count (exact), else set count plus
     // the band's bonus_mobs, else the built-in default plus the bonus. See MobRange.
 
-    private static final ResourceLocation DEEP_ID = ResourceLocation.parse(DEEP);
+    private static final Identifier DEEP_ID = Identifier.parse(DEEP);
 
     private static MobSetBand bonusBand(int minFloorIndex, int bonus) {
         return new MobSetBand(minFloorIndex,
@@ -243,7 +243,7 @@ class MobSetsByFloorTest {
     @Test
     void anEntrysBonusReplacesTheBandsForThatSetOnly() {
         registerDeep(1, 1);
-        ResourceLocation other = ResourceLocation.parse("dungeons2:other_set");
+        Identifier other = Identifier.parse("dungeons2:other_set");
         MobSetDataRegistry.register(new MobSetData(other, "classic", 1, 2, List.of(), false));
         MobSetBand band = new MobSetBand(0, List.of(
                 new SpawnerConfig.MobSetEntry(DEEP, 1, Optional.of(0)),

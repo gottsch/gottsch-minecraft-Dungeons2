@@ -22,7 +22,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -107,7 +107,7 @@ class ShippedTombsTest {
             String id = guardian[1];
             boolean exists = id.startsWith("dungeons2:")
                     ? lang.has("entity.dungeons2." + id.substring("dungeons2:".length()))
-                    : BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id));
+                    : BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.parse(id));
             if (!exists) {
                 broken.add(guardian[0] + " -> " + id);
             }
@@ -265,8 +265,8 @@ class ShippedTombsTest {
 
     /** Null when {@code id} names a shipped chest-type table; otherwise what is wrong with it. */
     private static String tableProblem(String id) {
-        ResourceLocation location = ResourceLocation.parse(id);
-        URL url = ShippedTombsTest.class.getResource("/data/" + location.getNamespace()
+        Identifier location = Identifier.parse(id);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get("/data/" + location.getNamespace()
                 + "/loot_table/" + location.getPath() + ".json");
         if (url == null) {
             return location.getNamespace().equals("dungeons2") ? "no such table ships" : null;
@@ -283,7 +283,7 @@ class ShippedTombsTest {
     // ---------- reading ----------
 
     private static Path resource(String name) {
-        URL url = ShippedTombsTest.class.getResource(name);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(name);
         if (url == null) {
             return fail("no shipped resource at " + name);
         }

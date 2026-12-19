@@ -21,7 +21,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 
 import java.util.List;
@@ -311,15 +311,15 @@ public record SpawnerConfig(int minCount, int maxCount, Optional<Integer> minMob
      * {@code mobSet}. Call this rather than {@link #minMobs()} anywhere a number is needed &mdash;
      * the record component answers "what did the author write", which is a different question.
      */
-    public MobRange mobRange(ResourceLocation mobSet) {
+    public MobRange mobRange(Identifier mobSet) {
         return MobRange.resolve(minMobs, maxMobs, mobSet, bonusFor(mobSet));
     }
 
     /** The depth bonus for {@code mobSet}: its entry's own {@code bonus_mobs}, else the band's. */
-    int bonusFor(ResourceLocation mobSet) {
+    int bonusFor(Identifier mobSet) {
         for (MobSetEntry entry : declaredMobSets()) {
             if (entry.bonusMobs().isPresent() && mobSet != null
-                    && mobSet.equals(ResourceLocation.tryParse(entry.mobSet()))) {
+                    && mobSet.equals(Identifier.tryParse(entry.mobSet()))) {
                 return entry.bonusMobs().get();
             }
         }

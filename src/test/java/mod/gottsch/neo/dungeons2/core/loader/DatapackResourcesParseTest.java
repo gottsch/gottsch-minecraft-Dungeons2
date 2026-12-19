@@ -64,7 +64,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 /**
  * Guards the <em>shipped</em> datapack JSON (under {@code data/dungeons2/}) against
  * schema drift: every file must decode cleanly with its Codec. Pure POJO &mdash; block
- * ids are parsed as {@code ResourceLocation}, so no Minecraft bootstrap is required.
+ * ids are parsed as {@code Identifier}, so no Minecraft bootstrap is required.
  *
  * @author Mark Gottschling on Jul 20, 2026
  */
@@ -86,7 +86,7 @@ class DatapackResourcesParseTest {
      */
     private static MotifConfig motif(String name) {
         List<MotifConfigFragment> fragments = new ArrayList<>();
-        if (DatapackResourcesParseTest.class.getResource(MOTIF_DIR + name + ".json") != null) {
+        if (mod.gottsch.neo.dungeons2.testutil.TestResources.get(MOTIF_DIR + name + ".json") != null) {
             fragments.add(parse(MOTIF_DIR + name + ".json", MotifConfigFragment.CODEC));
         }
         for (String file : filesIn(MOTIF_DIR + name)) {
@@ -98,7 +98,7 @@ class DatapackResourcesParseTest {
 
     /** The .json file names directly under a resource directory, sorted; empty if there is no such directory. */
     private static List<String> filesIn(String resourceDir) {
-        URL url = DatapackResourcesParseTest.class.getResource(resourceDir);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resourceDir);
         if (url == null) {
             return List.of();
         }
@@ -658,7 +658,7 @@ class DatapackResourcesParseTest {
     void noMotifAuthorsTheSameSchemeNameInTwoFiles() {
         for (String name : MOTIFS) {
             List<String> files = new ArrayList<>();
-            if (DatapackResourcesParseTest.class.getResource(MOTIF_DIR + name + ".json") != null) {
+            if (mod.gottsch.neo.dungeons2.testutil.TestResources.get(MOTIF_DIR + name + ".json") != null) {
                 files.add(name + ".json");
             }
             filesIn(MOTIF_DIR + name).forEach(file -> files.add(name + "/" + file));

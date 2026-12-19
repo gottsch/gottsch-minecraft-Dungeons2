@@ -21,7 +21,7 @@ import mod.gottsch.neo.dungeons2.core.integration.EchelonsIntegration;
 import mod.gottsch.neo.gottschcore.mobset.MobCount;
 import mod.gottsch.neo.gottschcore.mobset.MobSetData;
 import mod.gottsch.neo.gottschcore.mobset.MobSetDataRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 
@@ -73,7 +73,7 @@ public record MobRange(int min, int max) {
 
     /** Resolves against the live {@link MobSetDataRegistry}. */
     public static MobRange resolve(Optional<Integer> statedMin, Optional<Integer> statedMax,
-                                   ResourceLocation mobSet, int bonus) {
+                                   Identifier mobSet, int bonus) {
         Optional<MobCount> count = mobSet == null ? Optional.empty()
                 : MobSetDataRegistry.get(mobSet).map(MobSetData::getCount);
         return resolve(statedMin, statedMax, count, EchelonsIntegration.isLoaded() ? 0 : bonus);

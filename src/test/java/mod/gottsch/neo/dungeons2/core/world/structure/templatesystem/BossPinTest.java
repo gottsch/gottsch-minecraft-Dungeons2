@@ -24,7 +24,7 @@ import mod.gottsch.neo.dungeons2.core.block.entity.DungeonSpawnerBlockEntity;
 import mod.gottsch.neo.dungeons2.core.config.SpawnerConfig;
 import mod.gottsch.neo.gottschcore.mobset.MobSetData;
 import mod.gottsch.neo.gottschcore.mobset.WeightedMob;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -52,15 +52,15 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class BossPinTest {
 
-    private static final ResourceLocation MEDIUM = ResourceLocation.fromNamespaceAndPath("dungeons2", "medium_dungeon_boss");
-    private static final ResourceLocation BEHOLDER = ResourceLocation.fromNamespaceAndPath("dungeons2", "beholder");
-    private static final ResourceLocation MINOTAUR = ResourceLocation.fromNamespaceAndPath("dungeons2", "minotaur");
+    private static final Identifier MEDIUM = Identifier.fromNamespaceAndPath("dungeons2", "medium_dungeon_boss");
+    private static final Identifier BEHOLDER = Identifier.fromNamespaceAndPath("dungeons2", "beholder");
+    private static final Identifier MINOTAUR = Identifier.fromNamespaceAndPath("dungeons2", "minotaur");
 
     @Test
     void aPinnedBossSurvivesTheCodecAndLeavesTheSetAlone() {
         Codec<SpawnerMarkerProcessor> codec = SpawnerMarkerProcessor.codec(() -> null).codec();
         SpawnerMarkerProcessor pinned = new SpawnerMarkerProcessor(
-                ResourceLocation.fromNamespaceAndPath("dungeons2", "classic_undead"), Optional.of(MEDIUM),
+                Identifier.fromNamespaceAndPath("dungeons2", "classic_undead"), Optional.of(MEDIUM),
                 SpawnerMarkerProcessor.DEFAULT_MARKER_BLOCK, 20.0D, SpawnerConfig.Kind.PROXIMITY)
                 .withBossMob(BEHOLDER);
 
@@ -80,7 +80,7 @@ class BossPinTest {
     void anUnpinnedListStillDecodesWithNoPin() {
         Codec<SpawnerMarkerProcessor> codec = SpawnerMarkerProcessor.codec(() -> null).codec();
         SpawnerMarkerProcessor plain = new SpawnerMarkerProcessor(
-                ResourceLocation.fromNamespaceAndPath("dungeons2", "classic_undead"), Optional.of(MEDIUM),
+                Identifier.fromNamespaceAndPath("dungeons2", "classic_undead"), Optional.of(MEDIUM),
                 SpawnerMarkerProcessor.DEFAULT_MARKER_BLOCK, 20.0D, SpawnerConfig.Kind.PROXIMITY);
         JsonElement json = codec.encodeStart(JsonOps.INSTANCE, plain)
                 .getOrThrow(err -> new AssertionError("encode: " + err));
@@ -96,7 +96,7 @@ class BossPinTest {
         assertTrue(DungeonSpawnerBlockEntity.setOffers(menu, BEHOLDER));
         assertFalse(DungeonSpawnerBlockEntity.setOffers(menu, MINOTAUR),
                 "weight 0 is a mob the set can never draw, so it does not offer it");
-        assertFalse(DungeonSpawnerBlockEntity.setOffers(menu, ResourceLocation.fromNamespaceAndPath("dungeons2", "daemon")),
+        assertFalse(DungeonSpawnerBlockEntity.setOffers(menu, Identifier.fromNamespaceAndPath("dungeons2", "daemon")),
                 "a mob taken off the menu after the world generated must lose to the set");
     }
 }

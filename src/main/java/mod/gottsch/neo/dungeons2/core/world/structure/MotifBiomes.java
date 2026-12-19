@@ -25,7 +25,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -67,7 +67,7 @@ import java.util.function.IntFunction;
 public final class MotifBiomes {
 
     /** Ids already reported as missing, so a broken pack warns once rather than once per chunk. */
-    private static final Set<ResourceLocation> WARNED = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> WARNED = ConcurrentHashMap.newKeySet();
 
     private MotifBiomes() {}
 
@@ -144,14 +144,14 @@ public final class MotifBiomes {
         boxes.addAll(rooms);
         boxes.addAll(moodPrefabs);
 
-        List<Paint<ResourceLocation>> planned = plan(boxes, chunkBox, motif::biomeFor, motif::biomeForTemplate);
+        List<Paint<Identifier>> planned = plan(boxes, chunkBox, motif::biomeFor, motif::biomeForTemplate);
         if (planned.isEmpty()) {
             return;
         }
-        Registry<Biome> registry = level.registryAccess().registryOrThrow(Registries.BIOME);
+        Registry<Biome> registry = level.registryAccess().lookupOrThrow(Registries.BIOME);
         List<Paint<Holder<Biome>>> paints = new ArrayList<>(planned.size());
-        for (Paint<ResourceLocation> paint : planned) {
-            Optional<? extends Holder<Biome>> holder = registry.getHolder(ResourceKey.create(Registries.BIOME, paint.biome()));
+        for (Paint<Identifier> paint : planned) {
+            Optional<? extends Holder<Biome>> holder = registry.get(ResourceKey.create(Registries.BIOME, paint.biome()));
             if (holder.isPresent()) {
                 paints.add(new Paint<>(paint.box(), holder.get()));
             } else if (WARNED.add(paint.biome())) {
@@ -163,7 +163,7 @@ public final class MotifBiomes {
             return;
         }
 
-        ChunkAccess chunk = level.getChunk(chunkPos.x, chunkPos.z);
+        ChunkAccess chunk = level.getChunk(chunkPos.x(), chunkPos.z());
         // The resolver reads the OLD cell for everything it does not paint, as /fillbiome does: the
         // section swaps its container only once it is full. The sampler is never consulted, which
         // is what lets this run headless, where there is no server to ask for one.
@@ -171,7 +171,7 @@ public final class MotifBiomes {
             Holder<Biome> painted = cellBiome(paints, qx, qy, qz);
             return painted != null ? painted : chunk.getNoiseBiome(qx, qy, qz);
         }, null);
-        chunk.setUnsaved(true);
+        chunk.markUnsaved();
         // Placed into a chunk the client already has (/d2-generate, /place): it will not see the new
         // biomes until told. Ordinary generation writes a ProtoChunk that is sent later anyway.
         if (level instanceof ServerLevel serverLevel) {

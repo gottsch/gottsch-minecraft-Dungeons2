@@ -23,7 +23,7 @@ import com.mojang.serialization.JsonOps;
 import mod.gottsch.neo.dungeons2.core.config.PlatformPatternEntry;
 import mod.gottsch.neo.dungeons2.core.config.PlatformPatternEntry.PlatformEntry;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -71,7 +71,7 @@ class PlatformLayoutRegistryTest {
     @Test
     void theBuiltInLayoutsAreRegisteredUnderThisModsNamespace() {
         for (String path : new String[] {"centre", "corners", "grid", "quartet", "colonnade"}) {
-            assertTrue(PlatformLayoutRegistry.ids().contains(ResourceLocation.fromNamespaceAndPath("dungeons2", path)),
+            assertTrue(PlatformLayoutRegistry.ids().contains(Identifier.fromNamespaceAndPath("dungeons2", path)),
                     "dungeons2:" + path + " should be registered");
         }
     }

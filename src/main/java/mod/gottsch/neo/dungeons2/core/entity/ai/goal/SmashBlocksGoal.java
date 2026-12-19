@@ -36,7 +36,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -765,7 +765,7 @@ public class SmashBlocksGoal extends Goal {
      */
     private BlockPos findEscapeTarget() {
         Direction facing = this.mob.getDirection();
-        BlockPos found = findSmashTarget(Vec3.atLowerCornerOf(facing.getNormal()), true);
+        BlockPos found = findSmashTarget(Vec3.atLowerCornerOf(facing.getUnitVec3i()), true);
         if (found != null) {
             return found;
         }
@@ -773,7 +773,7 @@ public class SmashBlocksGoal extends Goal {
             if (direction == facing) {
                 continue;
             }
-            found = findSmashTarget(Vec3.atLowerCornerOf(direction.getNormal()), true);
+            found = findSmashTarget(Vec3.atLowerCornerOf(direction.getUnitVec3i()), true);
             if (found != null) {
                 return found;
             }
@@ -783,7 +783,7 @@ public class SmashBlocksGoal extends Goal {
     }
 
     private boolean griefingAllowed() {
-        return this.mob.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        return ((ServerLevel) this.mob.level()).getGameRules().get(GameRules.MOB_GRIEFING);
     }
 
     /**

@@ -109,7 +109,7 @@ class RoomHangingGeneratorTest {
                 config(1, 1, HangingPlacement.CENTRE, CHANDELIER, 2, 2), 1L);
 
         int ceilingY = FLOOR_Y + 9 - 1;
-        assertEquals(List.of("minecraft:chain", "minecraft:chain", CHANDELIER),
+        assertEquals(List.of("minecraft:iron_chain", "minecraft:iron_chain", CHANDELIER),
                 hung.stream().map(BlockPlacement::getBlockId).toList());
         assertEquals(List.of(ceilingY - 1, ceilingY - 2, ceilingY - 3),
                 hung.stream().map(BlockPlacement::getY).toList());

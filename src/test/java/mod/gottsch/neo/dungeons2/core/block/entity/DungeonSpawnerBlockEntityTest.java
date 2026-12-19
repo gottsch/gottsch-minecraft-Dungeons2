@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.block.entity;
 
+import mod.gottsch.neo.dungeons2.testutil.TestNbt;
 import mod.gottsch.neo.dungeons2.core.block.MobSetSpawnerBlock;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -67,14 +68,14 @@ class DungeonSpawnerBlockEntityTest {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
 
-        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze();
+        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze(false);
         // 1.21: a BlockEntityType allocates an intrusive holder too
-        ((MappedRegistry<BlockEntityType<?>>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
-        MobSetSpawnerBlock block = new MobSetSpawnerBlock(MobSetSpawnerBlock.defaultProperties());
+        ((MappedRegistry<BlockEntityType<?>>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze(false);
+        MobSetSpawnerBlock block = new MobSetSpawnerBlock(TestNbt.withId(MobSetSpawnerBlock.defaultProperties(), "spawner"));
         state = block.defaultBlockState();
-        type = BlockEntityType.Builder.of(
+        type = new BlockEntityType<>(
                 (pos, blockState) -> new DungeonSpawnerBlockEntity(() -> type, pos, blockState),
-                block).build(null);
+                block);
     }
 
     private static DungeonSpawnerBlockEntity spawner() {
@@ -92,11 +93,10 @@ class DungeonSpawnerBlockEntityTest {
         DungeonSpawnerBlockEntity original = spawner();
         original.setFloorIndex(4);
 
-        CompoundTag tag = new CompoundTag();
-        original.saveAdditional(tag, null);
+        CompoundTag tag = TestNbt.save(original::saveAdditional);
 
         DungeonSpawnerBlockEntity loaded = spawner();
-        loaded.loadAdditional(tag, null);
+        loaded.loadAdditional(TestNbt.input(tag));
         assertEquals(4, loaded.getFloorIndex());
     }
 
@@ -114,15 +114,14 @@ class DungeonSpawnerBlockEntityTest {
         generated.putInt(DungeonSpawnerBlockEntity.FLOOR_INDEX, 2);
 
         DungeonSpawnerBlockEntity spawner = spawner();
-        spawner.loadAdditional(generated, null);
+        spawner.loadAdditional(TestNbt.input(generated));
         assertEquals(2, spawner.getFloorIndex());
 
-        CompoundTag resaved = new CompoundTag();
-        spawner.saveAdditional(resaved, null);
-        assertEquals(2, resaved.getInt(DungeonSpawnerBlockEntity.FLOOR_INDEX),
+        CompoundTag resaved = TestNbt.save(spawner::saveAdditional);
+        assertEquals(2, resaved.getIntOr(DungeonSpawnerBlockEntity.FLOOR_INDEX, 0),
                 "the floor index did not survive the round trip a chunk unload makes -- which is"
                         + " the entire reason this subclass exists rather than a plain tag key");
-        assertEquals("dungeons2:classic_vermin", resaved.getString("mobSetName"));
+        assertEquals("dungeons2:classic_vermin", resaved.getStringOr("mobSetName", ""));
     }
 
     /**
@@ -134,8 +133,7 @@ class DungeonSpawnerBlockEntityTest {
     @Test
     void aFreshSpawnerCanBeSavedWithoutThrowing() {
         DungeonSpawnerBlockEntity spawner = spawner();
-        CompoundTag tag = new CompoundTag();
-        assertDoesNotThrow(() -> spawner.saveAdditional(tag, null));
+        CompoundTag tag = assertDoesNotThrow(() -> TestNbt.save(spawner::saveAdditional));
         assertTrue(tag.contains("minMobs"), "the parent's own fields should still be written");
     }
 }

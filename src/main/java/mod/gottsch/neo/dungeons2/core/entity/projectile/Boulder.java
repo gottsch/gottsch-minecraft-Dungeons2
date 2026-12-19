@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.entity.projectile;
 
+import net.minecraft.server.level.ServerLevel;
 import mod.gottsch.neo.dungeons2.core.entity.ai.SmashDebris;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -29,7 +30,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -99,7 +100,8 @@ public class Boulder extends ThrowableProjectile {
     }
 
     public Boulder(EntityType<? extends Boulder> entityType, LivingEntity thrower, Level level) {
-        super(entityType, thrower, level);
+        super(entityType, thrower.getX(), thrower.getEyeY() - 0.1F, thrower.getZ(), level);
+        this.setOwner(thrower);
     }
 
     @Override
@@ -152,7 +154,7 @@ public class Boulder extends ThrowableProjectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return;
         }
         breakWhereItLanded(result.getBlockPos());
@@ -166,7 +168,7 @@ public class Boulder extends ThrowableProjectile {
             return;
         }
         if (this.breakableArea == null
-                || !this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                || !((ServerLevel) this.level()).getGameRules().get(GameRules.MOB_GRIEFING)
                 || !this.breakableArea.test(pos)
                 || !SmashDebris.isBreakable(this.level(), pos, this.maxHardness)) {
             return;

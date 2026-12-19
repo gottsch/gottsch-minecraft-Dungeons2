@@ -17,6 +17,8 @@
  */
 package mod.gottsch.neo.dungeons2.core.entity;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import mod.gottsch.neo.dungeons2.core.setup.Registration;
 import mod.gottsch.neo.gmm.core.entity.monster.AlligatorGar;
 import mod.gottsch.neo.gmm.core.entity.monster.Leech;
@@ -111,11 +113,11 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<Rat>> RAT_ENTITY =
             Registration.ENTITIES.register(RAT,
-                    () -> EntityType.Builder.of(Rat::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Rat::new, MobCategory.MONSTER)
                             .sized(Rat.WIDTH, Rat.HEIGHT)
                             .clientTrackingRange(8)
                             .setShouldReceiveVelocityUpdates(true)
-                            .build(RAT));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * Twice the height, and rendered at twice the scale (see {@code ClientSetup}).
@@ -130,11 +132,11 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<Rat>> GIANT_RAT_ENTITY =
             Registration.ENTITIES.register(GIANT_RAT,
-                    () -> EntityType.Builder.of(Rat::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Rat::new, MobCategory.MONSTER)
                             .sized(Rat.WIDTH, Rat.HEIGHT * 2)
                             .clientTrackingRange(8)
                             .setShouldReceiveVelocityUpdates(true)
-                            .build(GIANT_RAT));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final String SHRIEKER = "shrieker";
     public static final String VIOLET_FUNGUS = "violet_fungus";
@@ -161,20 +163,20 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<Shrieker>> SHRIEKER_ENTITY =
             Registration.ENTITIES.register(SHRIEKER,
-                    () -> EntityType.Builder.of(Shrieker::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Shrieker::new, MobCategory.MONSTER)
                             .sized(1.3F, 0.85F)
                             .clientTrackingRange(10)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(SHRIEKER));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** See {@link #SHRIEKER_ENTITY}; GMM currently shares the shrieker's rig for this one. */
     public static final DeferredHolder<EntityType<?>, EntityType<VioletFungus>> VIOLET_FUNGUS_ENTITY =
             Registration.ENTITIES.register(VIOLET_FUNGUS,
-                    () -> EntityType.Builder.of(VioletFungus::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(VioletFungus::new, MobCategory.MONSTER)
                             .sized(1.3F, 0.85F)
                             .clientTrackingRange(10)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(VIOLET_FUNGUS));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * GMM's skeleton family &mdash; eleven of them, not twelve.
@@ -206,86 +208,86 @@ public class DungeonsEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<SkeletonWarrior>> SKELETON_WARRIOR_ENTITY =
             Registration.ENTITIES.register(SKELETON_WARRIOR,
-                    () -> EntityType.Builder.of(SkeletonWarrior::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(SkeletonWarrior::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.95F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(SKELETON_WARRIOR));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<WingedSkeleton>> WINGED_SKELETON_ENTITY =
             Registration.ENTITIES.register(WINGED_SKELETON,
-                    () -> EntityType.Builder.of(WingedSkeleton::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(WingedSkeleton::new, MobCategory.MONSTER)
                             .sized(0.75F, 1.95F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(WINGED_SKELETON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<IronSkeleton>> IRON_SKELETON_ENTITY =
             Registration.ENTITIES.register(IRON_SKELETON,
-                    () -> EntityType.Builder.of(IronSkeleton::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(IronSkeleton::new, MobCategory.MONSTER)
                             .sized(0.63F, 2.1F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(IRON_SKELETON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MagmaSkeleton>> MAGMA_SKELETON_ENTITY =
             Registration.ENTITIES.register(MAGMA_SKELETON,
-                    () -> EntityType.Builder.of(MagmaSkeleton::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(MagmaSkeleton::new, MobCategory.MONSTER)
                             .sized(0.63F, 2.1F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
                             .fireImmune()
-                            .build(MAGMA_SKELETON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
 
     public static final DeferredHolder<EntityType<?>, EntityType<TaintedSkeleton>> TAINTED_SKELETON_ENTITY =
             Registration.ENTITIES.register(TAINTED_SKELETON,
-                    () -> EntityType.Builder.of(TaintedSkeleton::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(TaintedSkeleton::new, MobCategory.MONSTER)
                             .sized(0.7F, 1.99F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(TAINTED_SKELETON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AcidSkeleton>> ACID_SKELETON_ENTITY =
             Registration.ENTITIES.register(ACID_SKELETON,
-                    () -> EntityType.Builder.of(AcidSkeleton::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(AcidSkeleton::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.99F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(ACID_SKELETON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ElectricSkeleton>> ELECTRIC_SKELETON_ENTITY =
             Registration.ENTITIES.register(ELECTRIC_SKELETON,
-                    () -> EntityType.Builder.of(ElectricSkeleton::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(ElectricSkeleton::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.99F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(ELECTRIC_SKELETON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BurningSkeleton>> BURNING_SKELETON_ENTITY =
             Registration.ENTITIES.register(BURNING_SKELETON,
-                    () -> EntityType.Builder.of(BurningSkeleton::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(BurningSkeleton::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.99F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
                             .fireImmune()
-                            .build(BURNING_SKELETON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BloodyBones>> BLOODY_BONES_ENTITY =
             Registration.ENTITIES.register(BLOODY_BONES,
-                    () -> EntityType.Builder.of(BloodyBones::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(BloodyBones::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.99F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(BLOODY_BONES));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SkeletonChampion>> SKELETON_CHAMPION_ENTITY =
             Registration.ENTITIES.register(SKELETON_CHAMPION,
-                    () -> EntityType.Builder.of(SkeletonChampion::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(SkeletonChampion::new, MobCategory.MONSTER)
                             .sized(0.72F, 2.39F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(SKELETON_CHAMPION));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The zombie family. Three of the four are registered but never spawned &mdash; see
@@ -298,35 +300,35 @@ public class DungeonsEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Bloater>> BLOATER_ENTITY =
             Registration.ENTITIES.register(BLOATER,
-                    () -> EntityType.Builder.of(Bloater::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Bloater::new, MobCategory.MONSTER)
                             .sized(0.7F, 2.1F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(BLOATER));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GraveZombie>> GRAVE_ZOMBIE_ENTITY =
             Registration.ENTITIES.register(GRAVE_ZOMBIE,
-                    () -> EntityType.Builder.of(GraveZombie::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(GraveZombie::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.95F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(GRAVE_ZOMBIE));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Wight>> WIGHT_ENTITY =
             Registration.ENTITIES.register(WIGHT,
-                    () -> EntityType.Builder.of(Wight::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Wight::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.95F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(WIGHT));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Bodak>> BODAK_ENTITY =
             Registration.ENTITIES.register(BODAK,
-                    () -> EntityType.Builder.of(Bodak::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Bodak::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.95F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(BODAK));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The Beholder-kin. Registered but never spawned ambiently &mdash; see {@link #MINI_BOSSES}.
@@ -337,35 +339,35 @@ public class DungeonsEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Beholder>> BEHOLDER_ENTITY =
             Registration.ENTITIES.register(BEHOLDER,
-                    () -> EntityType.Builder.of(Beholder::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Beholder::new, MobCategory.MONSTER)
                             .sized(2.25F, 3.5F)
                             .clientTrackingRange(8)
                             .setTrackingRange(20)
                             .setShouldReceiveVelocityUpdates(false)
                             .fireImmune()
-                            .build(BEHOLDER));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<DeathTyrant>> DEATH_TYRANT_ENTITY =
             Registration.ENTITIES.register(DEATH_TYRANT,
-                    () -> EntityType.Builder.of(DeathTyrant::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(DeathTyrant::new, MobCategory.MONSTER)
                             .sized(2.25F, 3.5F)
                             .clientTrackingRange(8)
                             .setTrackingRange(20)
                             .setShouldReceiveVelocityUpdates(false)
                             .fireImmune()
-                            .build(DEATH_TYRANT));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** The Beholder-kin's weakest member -- a common summon target, not a boss in its own right. */
     public static final String SPECTATOR = "spectator";
 
     public static final DeferredHolder<EntityType<?>, EntityType<Spectator>> SPECTATOR_ENTITY =
             Registration.ENTITIES.register(SPECTATOR,
-                    () -> EntityType.Builder.of(Spectator::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Spectator::new, MobCategory.MONSTER)
                             .sized(0.84375F, 1.21875F)
                             .clientTrackingRange(8)
                             .setTrackingRange(20)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(SPECTATOR));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * Registered but never spawned ambiently, like the other four -- see {@link #MINI_BOSSES}. Also
@@ -375,12 +377,12 @@ public class DungeonsEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Daemon>> DAEMON_ENTITY =
             Registration.ENTITIES.register(DAEMON,
-                    () -> EntityType.Builder.of(Daemon::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Daemon::new, MobCategory.MONSTER)
                             .sized(1F, 3F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
                             .fireImmune()
-                            .build(DAEMON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The ghoul. GMM's {@code SewerGhoul} is deliberately absent: Mark is reserving it for a Sewer
@@ -391,12 +393,12 @@ public class DungeonsEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Ghoul>> GHOUL_ENTITY =
             Registration.ENTITIES.register(GHOUL,
-                    () -> EntityType.Builder.of(Ghoul::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Ghoul::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.68F)
                             .clientTrackingRange(8)
                             .setShouldReceiveVelocityUpdates(false)
                             .setTrackingRange(20)
-                            .build(GHOUL));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The oozes. Cubic hitboxes, and all four are slow &mdash; they are a corridor problem rather
@@ -409,35 +411,35 @@ public class DungeonsEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<GelatinousCube>> GELATINOUS_CUBE_ENTITY =
             Registration.ENTITIES.register(GELATINOUS_CUBE,
-                    () -> EntityType.Builder.of(GelatinousCube::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(GelatinousCube::new, MobCategory.MONSTER)
                             .sized(1.1F, 1.1F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(GELATINOUS_CUBE));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<OchreJelly>> OCHRE_JELLY_ENTITY =
             Registration.ENTITIES.register(OCHRE_JELLY,
-                    () -> EntityType.Builder.of(OchreJelly::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(OchreJelly::new, MobCategory.MONSTER)
                             .sized(0.85F, 0.85F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(OCHRE_JELLY));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GrayOoze>> GRAY_OOZE_ENTITY =
             Registration.ENTITIES.register(GRAY_OOZE,
-                    () -> EntityType.Builder.of(GrayOoze::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(GrayOoze::new, MobCategory.MONSTER)
                             .sized(0.9F, 0.9F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(GRAY_OOZE));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BlackPudding>> BLACK_PUDDING_ENTITY =
             Registration.ENTITIES.register(BLACK_PUDDING,
-                    () -> EntityType.Builder.of(BlackPudding::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(BlackPudding::new, MobCategory.MONSTER)
                             .sized(0.9F, 0.9F)
                             .clientTrackingRange(15)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(BLACK_PUDDING));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** Constructs, the margoyle, and the orcs. */
     public static final String ANIMATED_ARMOR = "animated_armor";
@@ -476,28 +478,28 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<VanillaChestMimic>> VANILLA_CHEST_MIMIC_ENTITY =
             Registration.ENTITIES.register(VANILLA_CHEST_MIMIC,
-                    () -> EntityType.Builder.of(VanillaChestMimic::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(VanillaChestMimic::new, MobCategory.MONSTER)
                             .sized(1.0F, 1.0F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(VANILLA_CHEST_MIMIC));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** See {@link #VANILLA_CHEST_MIMIC_ENTITY}; the same base disguised as a barrel. */
     public static final DeferredHolder<EntityType<?>, EntityType<BarrelMimic>> BARREL_MIMIC_ENTITY =
             Registration.ENTITIES.register(BARREL_MIMIC,
-                    () -> EntityType.Builder.of(BarrelMimic::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(BarrelMimic::new, MobCategory.MONSTER)
                             .sized(1.0F, 1.0F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(BARREL_MIMIC));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AnimatedArmor>> ANIMATED_ARMOR_ENTITY =
             Registration.ENTITIES.register(ANIMATED_ARMOR,
-                    () -> EntityType.Builder.of(AnimatedArmor::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(AnimatedArmor::new, MobCategory.MONSTER)
                             .sized(0.6F, 1.99F)
                             .clientTrackingRange(10)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(ANIMATED_ARMOR));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The masterless blade. Unlike the {@link #ANIMATED_ARMOR_ENTITY} beside it this one has no
@@ -510,11 +512,11 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<AnimatedWeapon>> ANIMATED_WEAPON_ENTITY =
             Registration.ENTITIES.register(ANIMATED_WEAPON,
-                    () -> EntityType.Builder.of(AnimatedWeapon::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(AnimatedWeapon::new, MobCategory.MONSTER)
                             .sized(0.75F, 0.75F)
                             .clientTrackingRange(10)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(ANIMATED_WEAPON));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The margoyle's smaller kin, and the reason {@code gargoyles.json} could not resolve: that set
@@ -524,19 +526,19 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<Gargoyle>> GARGOYLE_ENTITY =
             Registration.ENTITIES.register(GARGOYLE,
-                    () -> EntityType.Builder.of(Gargoyle::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Gargoyle::new, MobCategory.MONSTER)
                             .sized(0.75F, 1.75F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(GARGOYLE));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Margoyle>> MARGOYLE_ENTITY =
             Registration.ENTITIES.register(MARGOYLE,
-                    () -> EntityType.Builder.of(Margoyle::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Margoyle::new, MobCategory.MONSTER)
                             .sized(0.9F, 2.1F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(MARGOYLE));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The height GMM's Minotaur rig was authored at, feet to horn tips. Transcribed from Dungeon
@@ -575,11 +577,11 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<Minotaur>> MINOTAUR_ENTITY =
             Registration.ENTITIES.register(MINOTAUR,
-                    () -> EntityType.Builder.of(Minotaur::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Minotaur::new, MobCategory.MONSTER)
                             .sized(1.0F, MINOTAUR_HEIGHT)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(MINOTAUR));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The height the Stone Colossus rig was authored at: 44 model pixels, feet to the top of the
@@ -620,11 +622,11 @@ public class DungeonsEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<StoneColossus>> STONE_COLOSSUS_ENTITY =
             Registration.ENTITIES.register(STONE_COLOSSUS,
-                    () -> EntityType.Builder.of(StoneColossus::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(StoneColossus::new, MobCategory.MONSTER)
                             .sized(STONE_COLOSSUS_WIDTH, STONE_COLOSSUS_HEIGHT)
                             .clientTrackingRange(16)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(STONE_COLOSSUS));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * Under 1.0, NOT 1.0. Vanilla paths a mob as {@code floor(width + 1)} cells wide, so a 1.0-wide
@@ -636,11 +638,11 @@ public class DungeonsEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Orc>> ORC_ENTITY =
             Registration.ENTITIES.register(ORC,
-                    () -> EntityType.Builder.of(Orc::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Orc::new, MobCategory.MONSTER)
                             .sized(ORC_WIDTH, 1.99F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(ORC));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * Sized as an Orc, NOT 1.2x. The 1.2x is a RENDER scale in {@code OrcWarlordRenderer}; growing
@@ -650,19 +652,19 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<OrcWarlord>> ORC_WARLORD_ENTITY =
             Registration.ENTITIES.register(ORC_WARLORD,
-                    () -> EntityType.Builder.of(OrcWarlord::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(OrcWarlord::new, MobCategory.MONSTER)
                             .sized(ORC_WIDTH, 1.99F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(ORC_WARLORD));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<OrcShaman>> ORC_SHAMAN_ENTITY =
             Registration.ENTITIES.register(ORC_SHAMAN,
-                    () -> EntityType.Builder.of(OrcShaman::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(OrcShaman::new, MobCategory.MONSTER)
                             .sized(ORC_WIDTH, 1.99F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(ORC_SHAMAN));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final String ALLIGATOR_GAR = "alligator_gar";
 
@@ -677,12 +679,12 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<AlligatorGar>> ALLIGATOR_GAR_ENTITY =
             Registration.ENTITIES.register(ALLIGATOR_GAR,
-                    () -> EntityType.Builder.of(AlligatorGar::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(AlligatorGar::new, MobCategory.MONSTER)
                             .sized(0.6F, 0.4F)
                             .clientTrackingRange(8)
                             .setShouldReceiveVelocityUpdates(false)
                             .setTrackingRange(20)
-                            .build(ALLIGATOR_GAR));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final String LEECH = "leech";
     public static final String GIANT_LEECH = "giant_leech";
@@ -697,20 +699,20 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<Leech>> LEECH_ENTITY =
             Registration.ENTITIES.register(LEECH,
-                    () -> EntityType.Builder.of(Leech::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Leech::new, MobCategory.MONSTER)
                             .sized(Leech.WIDTH, Leech.HEIGHT)
                             .clientTrackingRange(8)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(LEECH));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** Rendered at 2x in {@code ClientSetup} -- keep that in step with this {@code sized(...)}. */
     public static final DeferredHolder<EntityType<?>, EntityType<Leech>> GIANT_LEECH_ENTITY =
             Registration.ENTITIES.register(GIANT_LEECH,
-                    () -> EntityType.Builder.of(Leech::new, MobCategory.MONSTER)
+                    id -> EntityType.Builder.of(Leech::new, MobCategory.MONSTER)
                             .sized(Leech.WIDTH, Leech.HEIGHT * 2)
                             .clientTrackingRange(8)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(GIANT_LEECH));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The projectiles and spells the roster's mobs throw &mdash; and the reason they have to be here.
@@ -746,20 +748,20 @@ public class DungeonsEntities {
     /** The shrapnel Bloody Bones and the Tainted Skeleton throw. */
     public static final DeferredHolder<EntityType<?>, EntityType<BoneShard>> BONE_SHARD_ENTITY =
             Registration.ENTITIES.register(BONE_SHARD,
-                    () -> EntityType.Builder.<BoneShard>of(BoneShard::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<BoneShard>of(BoneShard::new, MobCategory.MISC)
                             .sized(0.5F, 0.5F)
                             .clientTrackingRange(4)
                             .updateInterval(20)
-                            .build(BONE_SHARD));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** The limbs a Bloater ruptures into on death. */
     public static final DeferredHolder<EntityType<?>, EntityType<BloaterArm>> BLOATER_ARM_ENTITY =
             Registration.ENTITIES.register(BLOATER_ARM,
-                    () -> EntityType.Builder.<BloaterArm>of(BloaterArm::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<BloaterArm>of(BloaterArm::new, MobCategory.MISC)
                             .sized(0.5F, 0.5F)
                             .clientTrackingRange(4)
                             .updateInterval(20)
-                            .build(BLOATER_ARM));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The masonry chips {@code SmashBlocksGoal} throws off a wall it is breaking.
@@ -771,11 +773,11 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<SmashShard>> SMASH_SHARD_ENTITY =
             Registration.ENTITIES.register(SMASH_SHARD,
-                    () -> EntityType.Builder.<SmashShard>of(SmashShard::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<SmashShard>of(SmashShard::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
                             .updateInterval(2)
-                            .build(SMASH_SHARD));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The Stone Colossus's thrown lump of the room.
@@ -786,39 +788,39 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<Boulder>> BOULDER_ENTITY =
             Registration.ENTITIES.register(BOULDER,
-                    () -> EntityType.Builder.<Boulder>of(Boulder::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<Boulder>of(Boulder::new, MobCategory.MISC)
                             .sized(0.85F, 0.85F)
                             .noSave()
                             .clientTrackingRange(8)
                             .updateInterval(2)
-                            .build(BOULDER));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** The Orc's thrown rock. */
     public static final DeferredHolder<EntityType<?>, EntityType<Rock>> ROCK_ENTITY =
             Registration.ENTITIES.register(ROCK,
-                    () -> EntityType.Builder.<Rock>of(Rock::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<Rock>of(Rock::new, MobCategory.MISC)
                             .sized(0.5F, 0.5F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(ROCK));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** The Orc Shaman's spell. */
     public static final DeferredHolder<EntityType<?>, EntityType<SpikeGrowthSpell>> SPIKE_GROWTH_SPELL_ENTITY =
             Registration.ENTITIES.register(SPIKE_GROWTH_SPELL,
-                    () -> EntityType.Builder.<SpikeGrowthSpell>of(SpikeGrowthSpell::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<SpikeGrowthSpell>of(SpikeGrowthSpell::new, MobCategory.MISC)
                             .sized(0.5F, 0.5F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(SPIKE_GROWTH_SPELL));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** The Bodak's withering gaze. */
     public static final DeferredHolder<EntityType<?>, EntityType<WitheringGazeSpell>> WITHERING_GAZE_SPELL_ENTITY =
             Registration.ENTITIES.register(WITHERING_GAZE_SPELL,
-                    () -> EntityType.Builder.<WitheringGazeSpell>of(WitheringGazeSpell::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<WitheringGazeSpell>of(WitheringGazeSpell::new, MobCategory.MISC)
                             .sized(1F, 1F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(WITHERING_GAZE_SPELL));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * Beholder/DeathTyrant's spell kit, ported from Dungeon Denizens. Sizing/tracking matches DD's
@@ -828,44 +830,44 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<ParalysisSpell>> PARALYSIS_SPELL_ENTITY =
             Registration.ENTITIES.register(PARALYSIS_SPELL,
-                    () -> EntityType.Builder.<ParalysisSpell>of(ParalysisSpell::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<ParalysisSpell>of(ParalysisSpell::new, MobCategory.MISC)
                             .sized(1F, 1F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(PARALYSIS_SPELL));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<HarmSpell>> HARM_SPELL_ENTITY =
             Registration.ENTITIES.register(HARM_SPELL,
-                    () -> EntityType.Builder.<HarmSpell>of(HarmSpell::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<HarmSpell>of(HarmSpell::new, MobCategory.MISC)
                             .sized(1F, 1F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(HARM_SPELL));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<DisintegrateSpell>> DISINTEGRATE_SPELL_ENTITY =
             Registration.ENTITIES.register(DISINTEGRATE_SPELL,
-                    () -> EntityType.Builder.<DisintegrateSpell>of(DisintegrateSpell::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<DisintegrateSpell>of(DisintegrateSpell::new, MobCategory.MISC)
                             .sized(1F, 1F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(DISINTEGRATE_SPELL));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<DisarmSpell>> DISARM_SPELL_ENTITY =
             Registration.ENTITIES.register(DISARM_SPELL,
-                    () -> EntityType.Builder.<DisarmSpell>of(DisarmSpell::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<DisarmSpell>of(DisarmSpell::new, MobCategory.MISC)
                             .sized(1F, 1F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(DISARM_SPELL));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** Daemon's fire-spout arc. */
     public static final DeferredHolder<EntityType<?>, EntityType<FireSpoutSpell>> FIRESPOUT_SPELL_ENTITY =
             Registration.ENTITIES.register(FIRESPOUT_SPELL,
-                    () -> EntityType.Builder.<FireSpoutSpell>of(FireSpoutSpell::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<FireSpoutSpell>of(FireSpoutSpell::new, MobCategory.MISC)
                             .sized(0.5F, 0.5F)
                             .clientTrackingRange(12)
                             .setShouldReceiveVelocityUpdates(false)
-                            .build(FIRESPOUT_SPELL));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The Beholder and Death Tyrant's annihilation ray &mdash; this mod's own spell, not a gmm one.
@@ -878,13 +880,13 @@ public class DungeonsEntities {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<AnnihilationRay>> ANNIHILATION_RAY_ENTITY =
             Registration.ENTITIES.register(ANNIHILATION_RAY,
-                    () -> EntityType.Builder.<AnnihilationRay>of(AnnihilationRay::new, MobCategory.MISC)
+                    id -> EntityType.Builder.<AnnihilationRay>of(AnnihilationRay::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .noSave()
                             .fireImmune()
                             .clientTrackingRange(8)
                             .updateInterval(1)
-                            .build(ANNIHILATION_RAY));
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /**
      * The mobs that are registered but must never be reached by the dungeon's <em>ambient</em>

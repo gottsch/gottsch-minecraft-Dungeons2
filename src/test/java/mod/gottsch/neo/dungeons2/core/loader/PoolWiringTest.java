@@ -279,7 +279,7 @@ class PoolWiringTest {
         for (Category category : CATEGORIES) {
             poolsById(category).forEach((name, elements) -> elements.forEach(location -> {
                 String path = location.substring(location.indexOf(':') + 1);
-                if (PoolWiringTest.class.getResource(
+                if (mod.gottsch.neo.dungeons2.testutil.TestResources.get(
                         "/data/dungeons2/structure/" + path + ".nbt") == null) {
                     missing.add(name + " -> " + location + "  (no such .nbt)");
                 }
@@ -381,16 +381,16 @@ class PoolWiringTest {
                 continue;
             }
             CompoundTag root = readTemplate(template);
-            for (Tag blockTag : root.getList("blocks", Tag.TAG_COMPOUND)) {
+            for (Tag blockTag : root.getListOrEmpty("blocks")) {
                 CompoundTag block = (CompoundTag) blockTag;
                 if (!block.contains("nbt")) {
                     continue;
                 }
-                CompoundTag data = block.getCompound("nbt");
+                CompoundTag data = block.getCompoundOrEmpty("nbt");
                 // A jigsaw block entity is the only one carrying all three of these.
                 if (data.contains("pool") && data.contains("target") && data.contains("name")) {
                     joints.add(new Joint(category.id(), template.getFileName().toString(), motif,
-                            data.getString("name"), data.getString("pool"), data.getString("target")));
+                            data.getStringOr("name", ""), data.getStringOr("pool", ""), data.getStringOr("target", "")));
                 }
             }
         }
@@ -456,7 +456,7 @@ class PoolWiringTest {
     }
 
     private static Path resourceRoot(String resourceDir) {
-        URL url = PoolWiringTest.class.getResource(resourceDir);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resourceDir);
         if (url == null) {
             return fail("no shipped content at " + resourceDir);
         }

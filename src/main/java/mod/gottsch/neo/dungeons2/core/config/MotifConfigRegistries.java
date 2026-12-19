@@ -20,7 +20,7 @@ package mod.gottsch.neo.dungeons2.core.config;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
@@ -47,7 +47,7 @@ public class MotifConfigRegistries {
      * this. Compare {@link DungeonGenerationConfigRegistries}, which has the same shape.</p>
      */
     public static final ResourceKey<Registry<MotifConfigFragment>> MOTIF_CONFIG =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "motif_config"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "motif_config"));
 
     @SubscribeEvent
     public static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {

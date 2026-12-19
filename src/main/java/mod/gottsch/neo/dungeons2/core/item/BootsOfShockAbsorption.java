@@ -20,7 +20,10 @@ package mod.gottsch.neo.dungeons2.core.item;
 import mod.gottsch.neo.dungeons2.core.event.ShockAbsorptionEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.ArmorType;
+import java.util.function.Consumer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -44,20 +47,19 @@ import java.util.List;
  *
  * @author Mark Gottschling on Sep 14, 2026
  */
-public class BootsOfShockAbsorption extends ArmorItem {
+public class BootsOfShockAbsorption extends Item {
 
     public BootsOfShockAbsorption(Properties properties) {
-        super(DungeonsArmorMaterials.SHOCK_ABSORPTION, Type.BOOTS,
-                properties.durability(DungeonsArmorMaterials.BOOTS_DURABILITY));
+        super(properties.humanoidArmor(DungeonsArmorMaterials.SHOCK_ABSORPTION, ArmorType.BOOTS));
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip,
-                                TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable("tooltip.dungeons2.boots_of_shock_absorption")
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
+        tooltip.accept(Component.translatable("tooltip.dungeons2.boots_of_shock_absorption")
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.dungeons2.boots_of_shock_absorption.fall")
+        tooltip.accept(Component.translatable("tooltip.dungeons2.boots_of_shock_absorption.fall")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

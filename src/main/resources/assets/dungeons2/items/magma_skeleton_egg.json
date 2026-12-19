@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dungeons2:item/spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4915200
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16742656
+      }
+    ]
+  }
+}

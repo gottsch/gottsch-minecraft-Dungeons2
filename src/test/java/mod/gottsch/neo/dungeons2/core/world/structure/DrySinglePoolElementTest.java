@@ -17,10 +17,12 @@
  */
 package mod.gottsch.neo.dungeons2.core.world.structure;
 
+import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -62,7 +64,7 @@ class DrySinglePoolElementTest {
     @Test
     void placesWithoutKeepingTheWorldsLiquids() {
         DrySinglePoolElement element = new DrySinglePoolElement(
-                Either.left(ResourceLocation.parse("dungeons2:rooms/classic/7x13_sewer_1")),
+                Either.left(Identifier.parse("dungeons2:rooms/classic/7x13_sewer_1")),
                 Holder.direct(new StructureProcessorList(List.of())),
                 StructureTemplatePool.Projection.RIGID);
         StructurePlaceSettings settings = element.getSettings(Rotation.NONE,
@@ -73,10 +75,27 @@ class DrySinglePoolElementTest {
         assertFalse(settings.getProcessors().isEmpty());
     }
 
+    /** A 1.21.1 dungeon saves its rules in the chunk, naming a chain block that 26.1 renamed. */
+    @Test
+    void aSavedRuleNamingTheOldChainReadsAsTheIronChain() {
+        String saved = """
+                [{"processor_type": "minecraft:rule", "rules": [{
+                    "input_predicate": {"predicate_type": "minecraft:block_match", "block": "minecraft:chain"},
+                    "location_predicate": {"predicate_type": "minecraft:always_true"},
+                    "output_state": {"Name": "minecraft:chain"}}]}]""";
+        Holder<StructureProcessorList> read = DrySinglePoolElement.PROCESSORS_CODEC
+                .parse(JsonOps.INSTANCE, JsonParser.parseString(saved)).getOrThrow();
+        String written = DrySinglePoolElement.PROCESSORS_CODEC
+                .encodeStart(JsonOps.INSTANCE, read).getOrThrow().toString();
+        assertTrue(written.contains("\"block\":\"minecraft:iron_chain\""), written);
+        assertTrue(written.contains("\"Name\":\"minecraft:iron_chain\""), written);
+        assertFalse(written.contains("minecraft:chain"), written);
+    }
+
     /** A vanilla single element left in a pool would waterlog its prefab again. */
     @Test
     void everyShippedPoolUsesTheDryElement() {
-        URL url = DrySinglePoolElementTest.class.getResource(POOL_ROOT);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(POOL_ROOT);
         if (url == null) {
             fail("no pools at " + POOL_ROOT);
         }

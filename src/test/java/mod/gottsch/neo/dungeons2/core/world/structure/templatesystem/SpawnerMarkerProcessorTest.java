@@ -24,7 +24,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import mod.gottsch.neo.dungeons2.core.config.SpawnerConfig;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -59,7 +59,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SpawnerMarkerProcessorTest {
 
-    private static final ResourceLocation VERMIN = ResourceLocation.parse("dungeons2:classic_vermin");
+    private static final Identifier VERMIN = Identifier.parse("dungeons2:classic_vermin");
 
     @BeforeAll
     static void bootstrap() {
@@ -106,13 +106,13 @@ class SpawnerMarkerProcessorTest {
     @Test
     void theTagCarriesTheConfiguredSetAndTuning() {
         CompoundTag tag = processor().spawnerTag();
-        assertEquals(VERMIN.toString(), tag.getString("mobSetName"));
-        assertEquals("dungeons2:mob_set_spawner", tag.getString("id"),
+        assertEquals(VERMIN.toString(), tag.getStringOr("mobSetName", ""));
+        assertEquals("dungeons2:mob_set_spawner", tag.getStringOr("id", ""),
                 "the id must be the BLOCK ENTITY type's registry name -- vanilla's placeInWorld"
                         + " loads the tag against it, and a wrong one silently yields no entity");
-        assertEquals(1, tag.getInt("minMobs"));
-        assertEquals(3, tag.getInt("maxMobs"));
-        assertEquals(8.0D, tag.getDouble("proximity"));
+        assertEquals(1, tag.getIntOr("minMobs", 0));
+        assertEquals(3, tag.getIntOr("maxMobs", 0));
+        assertEquals(8.0D, tag.getDoubleOr("proximity", 0D));
     }
 
     /**
@@ -122,9 +122,9 @@ class SpawnerMarkerProcessorTest {
     @Test
     void theMarkerBlockIsConfigurable() {
         SpawnerMarkerProcessor custom = new SpawnerMarkerProcessor(
-                VERMIN, ResourceLocation.parse("dungeons2:other_marker"), 8.0D);
+                VERMIN, Identifier.parse("dungeons2:other_marker"), 8.0D);
         assertFalse(custom.isSpawnerMarker(block(Blocks.STONE_BRICKS)));
-        assertEquals(VERMIN.toString(), custom.spawnerTag().getString("mobSetName"));
+        assertEquals(VERMIN.toString(), custom.spawnerTag().getStringOr("mobSetName", ""));
     }
 
     // ---- per-cell overrides (2026-09-03) ------------------------------------------------------
@@ -149,10 +149,10 @@ class SpawnerMarkerProcessorTest {
         marker.putDouble("proximity", 20.0D);
 
         CompoundTag tag = processor().spawnerTag(overrides(marker));
-        assertEquals("dungeons2:small_dungeon_boss", tag.getString("mobSetName"));
-        assertEquals(20.0D, tag.getDouble("proximity"));
-        assertEquals(1, tag.getInt("minMobs"), "an unstated count comes from the set, or the default when it is unregistered");
-        assertEquals(3, tag.getInt("maxMobs"), "an unstated count comes from the set, or the default when it is unregistered");
+        assertEquals("dungeons2:small_dungeon_boss", tag.getStringOr("mobSetName", ""));
+        assertEquals(20.0D, tag.getDoubleOr("proximity", 0D));
+        assertEquals(1, tag.getIntOr("minMobs", 0), "an unstated count comes from the set, or the default when it is unregistered");
+        assertEquals(3, tag.getIntOr("maxMobs", 0), "an unstated count comes from the set, or the default when it is unregistered");
     }
 
     /**
@@ -176,7 +176,7 @@ class SpawnerMarkerProcessorTest {
     void anIntegerProximityIsAccepted() {
         CompoundTag marker = new CompoundTag();
         marker.putInt("proximity", 20);
-        assertEquals(20.0D, processor().spawnerTag(overrides(marker)).getDouble("proximity"));
+        assertEquals(20.0D, processor().spawnerTag(overrides(marker)).getDoubleOr("proximity", 0D));
     }
 
     // ---- the boss rung (2026-09-04) ------------------------------------------------------------
@@ -186,8 +186,8 @@ class SpawnerMarkerProcessorTest {
     // set passed in, mirroring what processBlock does -- the marker match itself still needs a
     // Forge registry no headless test has.
 
-    private static final ResourceLocation BOSS_SET =
-            ResourceLocation.parse("dungeons2:large_dungeon_boss");
+    private static final Identifier BOSS_SET =
+            Identifier.parse("dungeons2:large_dungeon_boss");
 
     private static SpawnerMarkerProcessor tiered() {
         return new SpawnerMarkerProcessor(VERMIN, Optional.of(BOSS_SET),
@@ -207,7 +207,7 @@ class SpawnerMarkerProcessorTest {
         boss.putBoolean("boss", true);
         assertTrue(SpawnerMarkerProcessor.isBossMarker(marker(boss)));
         assertEquals(BOSS_SET.toString(),
-                tiered().spawnerTag(overrides(boss), BOSS_SET).getString("mobSetName"));
+                tiered().spawnerTag(overrides(boss), BOSS_SET).getStringOr("mobSetName", ""));
     }
 
     /**
@@ -223,7 +223,7 @@ class SpawnerMarkerProcessorTest {
         boss.putBoolean("boss", true);
         boss.putString("mobSetName", "dungeons2:small_dungeon_boss");
         assertEquals(BOSS_SET.toString(),
-                tiered().spawnerTag(overrides(boss), BOSS_SET).getString("mobSetName"));
+                tiered().spawnerTag(overrides(boss), BOSS_SET).getStringOr("mobSetName", ""));
     }
 
     /**
@@ -236,7 +236,7 @@ class SpawnerMarkerProcessorTest {
         assertFalse(SpawnerMarkerProcessor.isBossMarker(marker(null)));
         assertFalse(SpawnerMarkerProcessor.isBossMarker(marker(new CompoundTag())));
         assertEquals(VERMIN.toString(),
-                tiered().spawnerTag(overrides(new CompoundTag())).getString("mobSetName"),
+                tiered().spawnerTag(overrides(new CompoundTag())).getStringOr("mobSetName", ""),
                 "absence must mean the pool's ordinary set, not the boss's");
     }
 
@@ -247,7 +247,7 @@ class SpawnerMarkerProcessorTest {
         boss.putBoolean("boss", true);
         boss.putString("mobSetName", "dungeons2:classic_undead");
         assertEquals("dungeons2:classic_undead",
-                processor().spawnerTag(overrides(boss)).getString("mobSetName"));
+                processor().spawnerTag(overrides(boss)).getStringOr("mobSetName", ""));
     }
 
     /** A marker may ask for a visible cage even though the pool's entry means the ambush block. */
@@ -436,8 +436,8 @@ class SpawnerMarkerProcessorTest {
     @Test
     void aMarkersDepthStampReachesTheProximitySpawner() {
         CompoundTag tag = processor().spawnerTag(overrides(stamped(3, "classic")));
-        assertEquals(3, tag.getInt("floorIndex"));
-        assertEquals("classic", tag.getString("motif"));
+        assertEquals(3, tag.getIntOr("floorIndex", 0));
+        assertEquals("classic", tag.getStringOr("motif", ""));
     }
 
     /** Unstated stays ABSENT -- the block entity then reads UNKNOWN_FLOOR, as it always has. */
@@ -460,13 +460,13 @@ class SpawnerMarkerProcessorTest {
         mod.gottsch.neo.gottschcore.mobset.MobSetDataRegistry.register(
                 new mod.gottsch.neo.gottschcore.mobset.MobSetData(VERMIN, "classic", 1, 2,
                         java.util.List.of(new mod.gottsch.neo.gottschcore.mobset.WeightedMob(
-                                ResourceLocation.parse("minecraft:zombie"), 1)), false));
+                                Identifier.parse("minecraft:zombie"), 1)), false));
         try {
             CompoundTag cage = processor().vanillaSpawnerTag(
                     net.minecraft.util.RandomSource.create(1L), overrides(stamped(4, "classic")));
-            CompoundTag origin = cage.getCompound("ForgeData").getCompound("dungeons2");
-            assertEquals("classic", origin.getString("motif"));
-            assertEquals(4, origin.getInt("floorIndex"));
+            CompoundTag origin = cage.getCompoundOrEmpty("ForgeData").getCompoundOrEmpty("dungeons2");
+            assertEquals("classic", origin.getStringOr("motif", ""));
+            assertEquals(4, origin.getIntOr("floorIndex", 0));
 
             CompoundTag half = processor().vanillaSpawnerTag(
                     net.minecraft.util.RandomSource.create(1L), overrides(stamped(4, null)));
@@ -483,7 +483,7 @@ class SpawnerMarkerProcessorTest {
         mod.gottsch.neo.gottschcore.mobset.MobSetDataRegistry.register(
                 new mod.gottsch.neo.gottschcore.mobset.MobSetData(VERMIN, "classic", 1, 2,
                         java.util.List.of(new mod.gottsch.neo.gottschcore.mobset.WeightedMob(
-                                ResourceLocation.parse("minecraft:zombie"), 1)), false));
+                                Identifier.parse("minecraft:zombie"), 1)), false));
         try {
             SpawnerMarkerProcessor dark = processor();
             SpawnerMarkerProcessor lit = new SpawnerMarkerProcessor(VERMIN, Optional.empty(),
@@ -510,6 +510,6 @@ class SpawnerMarkerProcessorTest {
                                         SpawnerMarkerProcessor.Overrides overrides) {
         CompoundTag cage = processor.vanillaSpawnerTag(
                 net.minecraft.util.RandomSource.create(1L), overrides);
-        return cage.getCompound("SpawnData").contains("custom_spawn_rules");
+        return cage.getCompoundOrEmpty("SpawnData").contains("custom_spawn_rules");
     }
 }

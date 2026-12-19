@@ -17,9 +17,13 @@
  */
 package mod.gottsch.neo.dungeons2.core.block.entity;
 
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import mod.gottsch.neo.dungeons2.core.util.TagBridge;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -78,38 +82,46 @@ public class SarcophagusMarkerBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(LOOT_TABLE, Tag.TAG_STRING)) {
-            this.lootTable = tag.getString(LOOT_TABLE);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = TagBridge.read(input);
+        HolderLookup.Provider registries = input.lookup();
+        if (tag.contains(LOOT_TABLE)) {
+            this.lootTable = tag.getStringOr(LOOT_TABLE, "");
         }
-        if (tag.contains(GUARDIAN, Tag.TAG_STRING)) {
-            this.guardian = tag.getString(GUARDIAN);
+        if (tag.contains(GUARDIAN)) {
+            this.guardian = tag.getStringOr(GUARDIAN, "");
         }
-        if (tag.contains(GUARDIAN_MOB_SET, Tag.TAG_STRING)) {
-            this.guardianMobSet = tag.getString(GUARDIAN_MOB_SET);
+        if (tag.contains(GUARDIAN_MOB_SET)) {
+            this.guardianMobSet = tag.getStringOr(GUARDIAN_MOB_SET, "");
         }
         // TAG_ANY_NUMERIC: `lootWeight:3b` and `lootWeight:3` are the same thing to an author.
-        if (tag.contains(LOOT_WEIGHT, Tag.TAG_ANY_NUMERIC)) {
-            this.lootWeight = Math.max(0, tag.getInt(LOOT_WEIGHT));
+        if ((tag.get(LOOT_WEIGHT) instanceof NumericTag)) {
+            this.lootWeight = Math.max(0, tag.getIntOr(LOOT_WEIGHT, 0));
         }
-        if (tag.contains(GUARDIAN_WEIGHT, Tag.TAG_ANY_NUMERIC)) {
-            this.guardianWeight = Math.max(0, tag.getInt(GUARDIAN_WEIGHT));
+        if ((tag.get(GUARDIAN_WEIGHT) instanceof NumericTag)) {
+            this.guardianWeight = Math.max(0, tag.getIntOr(GUARDIAN_WEIGHT, 0));
         }
-        if (tag.contains(EMPTY_WEIGHT, Tag.TAG_ANY_NUMERIC)) {
-            this.emptyWeight = Math.max(0, tag.getInt(EMPTY_WEIGHT));
+        if ((tag.get(EMPTY_WEIGHT) instanceof NumericTag)) {
+            this.emptyWeight = Math.max(0, tag.getIntOr(EMPTY_WEIGHT, 0));
         }
-        if (tag.contains(FLOOR_INDEX, Tag.TAG_ANY_NUMERIC)) {
-            this.floorIndex = tag.getInt(FLOOR_INDEX);
+        if ((tag.get(FLOOR_INDEX) instanceof NumericTag)) {
+            this.floorIndex = tag.getIntOr(FLOOR_INDEX, 0);
         }
-        if (tag.contains(MOTIF, Tag.TAG_STRING)) {
-            this.motif = tag.getString(MOTIF);
+        if (tag.contains(MOTIF)) {
+            this.motif = tag.getStringOr(MOTIF, "");
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        CompoundTag tag = new CompoundTag();
+        saveTag(tag, output);
+        TagBridge.write(output, tag);
+    }
+
+    private void saveTag(CompoundTag tag, ValueOutput output) {
+        super.saveAdditional(output);
         // Only what was stated, so an unconfigured marker saves no opinions into the template.
         if (lootTable != null && !lootTable.isEmpty()) {
             tag.putString(LOOT_TABLE, lootTable);

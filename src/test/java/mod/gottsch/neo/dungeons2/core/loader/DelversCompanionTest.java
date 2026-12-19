@@ -79,7 +79,7 @@ class DelversCompanionTest {
                 bad.add(name + ": category " + category + " does not ship");
             }
             String gate = front.get("advancement");
-            if (gate != null && gate.startsWith("dungeons2:") && getClass().getResource(
+            if (gate != null && gate.startsWith("dungeons2:") && mod.gottsch.neo.dungeons2.testutil.TestResources.get(
                     "/data/dungeons2/advancement/" + gate.substring("dungeons2:".length()) + ".json") == null) {
                 bad.add(name + ": advancement " + gate + " does not ship");
             }
@@ -144,8 +144,8 @@ class DelversCompanionTest {
         if (id != null && id.contains("{")) {
             id = id.substring(0, id.indexOf('{'));
         }
-        if (id != null && id.startsWith("dungeons2:") && getClass().getResource(
-                "/assets/dungeons2/models/item/" + id.substring("dungeons2:".length()) + ".json") == null) {
+        if (id != null && id.startsWith("dungeons2:") && mod.gottsch.neo.dungeons2.testutil.TestResources.get(
+                "/assets/dungeons2/items/" + id.substring("dungeons2:".length()) + ".json") == null) {
             bad.add(name + ": " + what + " " + id + " has no item model");
         }
     }
@@ -200,7 +200,7 @@ class DelversCompanionTest {
     }
 
     private static Path path(String resource) {
-        URL url = DelversCompanionTest.class.getResource(resource);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resource);
         if (url == null) {
             return fail("nothing at " + resource);
         }

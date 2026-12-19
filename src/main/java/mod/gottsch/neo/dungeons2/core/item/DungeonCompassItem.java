@@ -17,6 +17,9 @@
  */
 package mod.gottsch.neo.dungeons2.core.item;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.Optional;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
@@ -29,7 +32,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
@@ -72,16 +75,14 @@ public class DungeonCompassItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
+    public void inventoryTick(ItemStack stack, ServerLevel serverLevel, Entity entity, @Nullable EquipmentSlot slot) {
+        ServerLevel level = serverLevel;
         BlockPos from = entity.blockPosition();
-        String dimension = level.dimension().location().toString();
+        String dimension = level.dimension().identifier().toString();
         CompoundTag tag = compassTag(stack);
         Optional<BlockPos> searchedFrom = tag == null ? Optional.empty()
-                : NbtUtils.readBlockPos(tag, SEARCHED_FROM);
-        if (tag != null && dimension.equals(tag.getString(DIMENSION)) && searchedFrom.isPresent()) {
+                : tag.read(SEARCHED_FROM, BlockPos.CODEC);
+        if (tag != null && dimension.equals(tag.getStringOr(DIMENSION, "")) && searchedFrom.isPresent()) {
             BlockPos last = searchedFrom.get();
             long dx = from.getX() - last.getX();
             long dz = from.getZ() - last.getZ();
@@ -91,9 +92,9 @@ public class DungeonCompassItem extends Item {
         }
         CompoundTag fresh = new CompoundTag();
         fresh.putString(DIMENSION, dimension);
-        fresh.put(SEARCHED_FROM, NbtUtils.writeBlockPos(from));
+        fresh.store(SEARCHED_FROM, BlockPos.CODEC, from);
         DungeonLocator.nearest(serverLevel, from, MAX_RINGS)
-                .ifPresent(pos -> fresh.put(TARGET, NbtUtils.writeBlockPos(pos)));
+                .ifPresent(pos -> fresh.store(TARGET, BlockPos.CODEC, pos));
         CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.put(TAG, fresh));
     }
 
@@ -101,7 +102,7 @@ public class DungeonCompassItem extends Item {
     @Nullable
     private static CompoundTag compassTag(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.contains(TAG) ? data.copyTag().getCompound(TAG) : null;
+        return data != null && data.contains(TAG) ? data.copyTag().getCompoundOrEmpty(TAG) : null;
     }
 
     /** A re-search rewrites the tag; without this the held compass would bob every 32 blocks. */
@@ -117,19 +118,20 @@ public class DungeonCompassItem extends Item {
         if (tag == null) {
             return null;
         }
-        ResourceLocation dimension = ResourceLocation.tryParse(tag.getString(DIMENSION));
+        Identifier dimension = Identifier.tryParse(tag.getStringOr(DIMENSION, ""));
         if (dimension == null) {
             return null;
         }
-        return NbtUtils.readBlockPos(tag, TARGET)
+        return tag.read(TARGET, BlockPos.CODEC)
                 .map(pos -> GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), pos))
                 .orElse(null);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
         String key = compassTag(stack) != null && target(stack) == null
                 ? "tooltip.dungeons2.dungeon_compass.none" : "tooltip.dungeons2.dungeon_compass";
-        tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable(key).withStyle(ChatFormatting.GRAY));
     }
 }

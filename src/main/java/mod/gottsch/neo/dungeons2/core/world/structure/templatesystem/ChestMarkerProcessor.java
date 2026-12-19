@@ -29,7 +29,7 @@ import mod.gottsch.neo.dungeons2.core.integration.TreasureIntegration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -108,34 +108,34 @@ import java.util.function.Supplier;
  */
 public class ChestMarkerProcessor extends StructureProcessor {
 
-    static final ResourceLocation DEFAULT_MARKER_BLOCK =
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "chest_marker");
+    static final Identifier DEFAULT_MARKER_BLOCK =
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "chest_marker");
     /** Vanilla's keys; see {@code RoomChestGenerator}, which writes the same pair procedurally. */
     static final String LOOT_TABLE_TAG = "LootTable";
     static final String LOOT_TABLE_SEED_TAG = "LootTableSeed";
 
     private final List<ChestConfig.LootTableEntry> lootTables;
-    private final Optional<ResourceLocation> bossLootTable;
-    private final ResourceLocation markerBlock;
-    private final ResourceLocation chestBlock;
+    private final Optional<Identifier> bossLootTable;
+    private final Identifier markerBlock;
+    private final Identifier chestBlock;
     /** Treasure2 rarities a {@code treasure} marker draws from, uniformly. Empty = Treasure2 draws. */
-    private final List<ResourceLocation> treasureRarities;
+    private final List<Identifier> treasureRarities;
 
     public ChestMarkerProcessor(List<ChestConfig.LootTableEntry> lootTables,
-                                ResourceLocation markerBlock, ResourceLocation chestBlock) {
+                                Identifier markerBlock, Identifier chestBlock) {
         this(lootTables, Optional.empty(), markerBlock, chestBlock);
     }
 
     public ChestMarkerProcessor(List<ChestConfig.LootTableEntry> lootTables,
-                                Optional<ResourceLocation> bossLootTable,
-                                ResourceLocation markerBlock, ResourceLocation chestBlock) {
+                                Optional<Identifier> bossLootTable,
+                                Identifier markerBlock, Identifier chestBlock) {
         this(lootTables, bossLootTable, markerBlock, chestBlock, List.of());
     }
 
     public ChestMarkerProcessor(List<ChestConfig.LootTableEntry> lootTables,
-                                Optional<ResourceLocation> bossLootTable,
-                                ResourceLocation markerBlock, ResourceLocation chestBlock,
-                                List<ResourceLocation> treasureRarities) {
+                                Optional<Identifier> bossLootTable,
+                                Identifier markerBlock, Identifier chestBlock,
+                                List<Identifier> treasureRarities) {
         this.lootTables = lootTables;
         this.bossLootTable = bossLootTable;
         this.markerBlock = markerBlock;
@@ -189,13 +189,13 @@ public class ChestMarkerProcessor extends StructureProcessor {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codecs.strictOptionalFieldOf(ChestConfig.LootTableEntry.CODEC.listOf(),
                         "loot_tables", List.of()).forGetter(p -> p.lootTables),
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "boss_loot_table")
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "boss_loot_table")
                         .forGetter(p -> p.bossLootTable),
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "marker_block",
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "marker_block",
                         DEFAULT_MARKER_BLOCK).forGetter(p -> p.markerBlock),
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "chest_block",
-                        ResourceLocation.parse("minecraft:chest")).forGetter(p -> p.chestBlock),
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC.listOf(), "treasure_rarities",
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "chest_block",
+                        Identifier.parse("minecraft:chest")).forGetter(p -> p.chestBlock),
+                Codecs.strictOptionalFieldOf(Identifier.CODEC.listOf(), "treasure_rarities",
                         List.of()).forGetter(p -> p.treasureRarities)
         ).apply(instance, ChestMarkerProcessor::new));
     }
@@ -239,10 +239,10 @@ public class ChestMarkerProcessor extends StructureProcessor {
         if (wantsTreasureChest(current)) {
             Direction facing = markerFacing(current, settings);
             RandomSource random = settings.getRandom(current.pos());
-            ResourceLocation rarity = pickTreasureRarity(random);
+            Identifier rarity = pickTreasureRarity(random);
             Optional<StructureTemplate.StructureBlockInfo> treasure =
                     TreasureIntegration.generateChest(level, current.pos(), facing, random,
-                            rarity, ResourceLocation.tryParse(table));
+                            rarity, Identifier.tryParse(table));
             if (treasure.isPresent()) {
                 Dungeons.LOGGER.debug("[D2-CHEST] {} -> treasure2 chest at {} (facing {}, rarity {},"
                                 + " topped up from {})", markerBlock, current.pos().toShortString(),
@@ -308,7 +308,7 @@ public class ChestMarkerProcessor extends StructureProcessor {
      * One of {@code treasure_rarities}, uniformly, or null to let Treasure2 draw. Drawn from the
      * cell-seeded random, so every chunk pass over the marker picks the same rarity.
      */
-    ResourceLocation pickTreasureRarity(RandomSource random) {
+    Identifier pickTreasureRarity(RandomSource random) {
         return treasureRarities.isEmpty() ? null
                 : treasureRarities.get(random.nextInt(treasureRarities.size()));
     }
@@ -316,13 +316,13 @@ public class ChestMarkerProcessor extends StructureProcessor {
     /** Whether this individual marker declared itself the dungeon's boss chest. */
     static boolean isBossMarker(StructureTemplate.StructureBlockInfo current) {
         CompoundTag nbt = current.nbt();
-        return nbt != null && nbt.getBoolean(ChestMarkerBlockEntity.BOSS);
+        return nbt != null && nbt.getBooleanOr(ChestMarkerBlockEntity.BOSS, false);
     }
 
     /** Whether this individual marker opted in to a Treasure2 chest. */
     private static boolean wantsTreasureChest(StructureTemplate.StructureBlockInfo current) {
         CompoundTag nbt = current.nbt();
-        return nbt != null && nbt.getBoolean(ChestMarkerBlockEntity.TREASURE);
+        return nbt != null && nbt.getBooleanOr(ChestMarkerBlockEntity.TREASURE, false);
     }
 
     /**
@@ -389,7 +389,7 @@ public class ChestMarkerProcessor extends StructureProcessor {
     /** The chest state, facing where the marker faced, rotated by the placement. */
     private BlockState chestState(StructureTemplate.StructureBlockInfo current,
                                   StructurePlaceSettings settings) {
-        var block = BuiltInRegistries.BLOCK.get(chestBlock);
+        var block = BuiltInRegistries.BLOCK.getValue(chestBlock);
         if (block == null || block == Blocks.AIR) {
             return null;
         }
@@ -411,7 +411,7 @@ public class ChestMarkerProcessor extends StructureProcessor {
         if (nbt == null || !nbt.contains(ChestMarkerBlockEntity.LOOT_TABLE)) {
             return null;
         }
-        String table = nbt.getString(ChestMarkerBlockEntity.LOOT_TABLE);
+        String table = nbt.getStringOr(ChestMarkerBlockEntity.LOOT_TABLE, "");
         return table.isEmpty() ? null : table;
     }
 
@@ -421,7 +421,7 @@ public class ChestMarkerProcessor extends StructureProcessor {
     }
 
     private boolean isChestMarker(StructureTemplate.StructureBlockInfo current) {
-        var block = BuiltInRegistries.BLOCK.get(markerBlock);
+        var block = BuiltInRegistries.BLOCK.getValue(markerBlock);
         return block != null && current.state().is(block);
     }
 

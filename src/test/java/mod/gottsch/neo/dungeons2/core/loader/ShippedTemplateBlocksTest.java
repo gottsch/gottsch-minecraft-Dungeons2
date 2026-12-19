@@ -29,7 +29,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
@@ -144,8 +144,8 @@ class ShippedTemplateBlocksTest {
         for (Path file : templateFiles()) {
             CompoundTag tag = read(file);
             List<PaletteEntry> entries = new ArrayList<>();
-            collect(tag.getList("palette", Tag.TAG_COMPOUND), "", entries);
-            for (Tag palette : tag.getList("palettes", Tag.TAG_LIST)) {
+            collect(tag.getListOrEmpty("palette"), "", entries);
+            for (Tag palette : tag.getListOrEmpty("palettes")) {
                 collect((ListTag) palette, "", entries);
             }
             if (entries.stream().noneMatch(e -> BLOCKOUT_PLACEHOLDERS.contains(e.block()))) {
@@ -206,11 +206,11 @@ class ShippedTemplateBlocksTest {
 
     /** Whether the list's first processor is a block_ignore naming every placeholder. */
     private static boolean skipsPlaceholdersFirst(String listId) {
-        ResourceLocation id = ResourceLocation.tryParse(listId);
+        Identifier id = Identifier.tryParse(listId);
         if (id == null) {
             return false;
         }
-        URL url = ShippedTemplateBlocksTest.class.getResource(
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(
                 "/data/" + id.getNamespace() + "/worldgen/processor_list/" + id.getPath() + ".json");
         if (url == null) {
             return false;
@@ -244,7 +244,7 @@ class ShippedTemplateBlocksTest {
     }
 
     private static Path resourceRoot(String resource) {
-        URL url = ShippedTemplateBlocksTest.class.getResource(resource);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resource);
         if (url == null) {
             return fail("no shipped resources at " + resource);
         }
@@ -259,7 +259,7 @@ class ShippedTemplateBlocksTest {
     void everyTemplatePaletteBlockExists() {
         List<String> bad = new ArrayList<>();
         for (PaletteEntry entry : sweep()) {
-            ResourceLocation id = ResourceLocation.tryParse(entry.block());
+            Identifier id = Identifier.tryParse(entry.block());
             if (id == null) {
                 bad.add(entry + "  (not a valid resource location)");
             } else if (!exists(id)) {
@@ -287,7 +287,7 @@ class ShippedTemplateBlocksTest {
             collectEntityIds(read(file), ids);
             for (String id : ids) {
                 checked++;
-                ResourceLocation location = ResourceLocation.tryParse(id);
+                Identifier location = Identifier.tryParse(id);
                 if (location == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(location)) {
                     bad.add(file.getFileName() + " -> " + id);
                 }
@@ -303,10 +303,10 @@ class ShippedTemplateBlocksTest {
     /** Every string under a key named {@code entity}, anywhere in the tag. */
     private static void collectEntityIds(Tag tag, List<String> out) {
         if (tag instanceof CompoundTag compound) {
-            for (String key : compound.getAllKeys()) {
+            for (String key : compound.keySet()) {
                 Tag child = compound.get(key);
                 if ("entity".equals(key) && child.getId() == Tag.TAG_STRING) {
-                    out.add(child.getAsString());
+                    out.add(child.asString().orElse(""));
                 } else {
                     collectEntityIds(child, out);
                 }
@@ -343,8 +343,8 @@ class ShippedTemplateBlocksTest {
             String name = file.getFileName().toString();
             // Single-palette templates carry "palette"; ones saved with rotation variants carry
             // "palettes", a list of them. Both shapes ship, so both are swept.
-            collect(root.getList("palette", Tag.TAG_COMPOUND), name, found);
-            for (Tag palette : root.getList("palettes", Tag.TAG_LIST)) {
+            collect(root.getListOrEmpty("palette"), name, found);
+            for (Tag palette : root.getListOrEmpty("palettes")) {
                 collect((ListTag) palette, name, found);
             }
         }
@@ -353,7 +353,7 @@ class ShippedTemplateBlocksTest {
 
     private static void collect(ListTag palette, String file, List<PaletteEntry> out) {
         for (int i = 0; i < palette.size(); i++) {
-            out.add(new PaletteEntry(file, palette.getCompound(i).getString("Name")));
+            out.add(new PaletteEntry(file, palette.getCompoundOrEmpty(i).getStringOr("Name", "")));
         }
     }
 
@@ -373,12 +373,12 @@ class ShippedTemplateBlocksTest {
     }
 
     /** The mods are loaded under NeoForge's unit-test runner &mdash; see {@link ShippedBlockIdsTest}. */
-    private static boolean exists(ResourceLocation id) {
+    private static boolean exists(Identifier id) {
         return BuiltInRegistries.BLOCK.containsKey(id);
     }
 
     private static List<Path> templateFiles() {
-        URL url = ShippedTemplateBlocksTest.class.getResource(TEMPLATE_ROOT);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(TEMPLATE_ROOT);
         if (url == null) {
             return fail("no shipped templates at " + TEMPLATE_ROOT);
         }

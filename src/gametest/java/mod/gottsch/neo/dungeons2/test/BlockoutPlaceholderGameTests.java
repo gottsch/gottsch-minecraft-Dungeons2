@@ -17,12 +17,21 @@
  */
 package mod.gottsch.neo.dungeons2.test;
 
+import java.util.function.Consumer;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.Holder;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -48,7 +57,7 @@ import java.util.List;
  *
  * @author Mark Gottschling on 12/17/2026
  */
-@EventBusSubscriber(modid = Dungeons.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dungeons.MOD_ID)
 public class BlockoutPlaceholderGameTests {
 
     // the pooled templates that still held bedrock on Dec 17 2026
@@ -72,21 +81,33 @@ public class BlockoutPlaceholderGameTests {
             "transitions/classic/sewer_top_1");
 
     @SubscribeEvent
-    public static void register(RegisterGameTestsEvent event) {
-        event.register(BlockoutPlaceholderGameTests.class);
+    public static void onRegister(RegisterEvent event) {
+        event.register(Registries.TEST_FUNCTION, registry -> tests().forEach((name, test) -> registry.register(
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, name), test)));
     }
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
-        List<TestFunction> tests = new ArrayList<>();
+    @SubscribeEvent
+    public static void onRegisterTests(RegisterGameTestsEvent event) {
+        Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "blockout"));
+        tests().keySet().forEach(name -> {
+            Identifier id = Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, name);
+            event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id),
+                    new TestData<>(environment, Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "test/empty"),
+                            400, 0, true, Rotation.NONE, false, 1, 1, true, 4)));
+        });
+    }
+
+    /** Test name (its path under dungeons2:) to test, one per template. */
+    private static Map<String, Consumer<GameTestHelper>> tests() {
+        Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         for (int i = 0; i < TEMPLATES.size(); i++) {
             String template = TEMPLATES.get(i);
             int x = 6000 + i * 64;
-            tests.add(new TestFunction("dungeons2", "dungeons2.no_bedrock_" + template.replace('/', '_'),
-                    "dungeons2:test/empty", Rotation.NONE, 400, 0, true, helper -> {
-                        place(helper, template, x);
-                        helper.succeed();
-                    }));
+            tests.put("no_bedrock_" + template.replace('/', '_'), helper -> {
+                place(helper, template, x);
+                helper.succeed();
+            });
         }
         return tests;
     }
@@ -94,15 +115,14 @@ public class BlockoutPlaceholderGameTests {
     private static void place(GameTestHelper h, String template, int x) {
         ServerLevel level = h.getLevel();
         String id = Dungeons.MOD_ID + ":" + template;
-        StructurePoolElement element = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL)
+        StructurePoolElement element = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL)
                 .stream()
                 .flatMap(pool -> pool.getShuffledTemplates(RandomSource.create(0)).stream())
                 // SinglePoolElement keeps its template id private; its toString names it.
                 .filter(e -> e.toString().contains("[" + id + "]"))
                 .findFirst().orElse(null);
         if (element == null) {
-            h.fail("no pool places " + id);
-            return;
+            throw h.assertionException(Component.literal("no pool places " + id));
         }
 
         StructureTemplateManager templates = level.getStructureManager();
@@ -115,15 +135,13 @@ public class BlockoutPlaceholderGameTests {
                 level.getChunkSource().getGenerator(), pos, pos, Rotation.NONE, box,
                 RandomSource.create(x), LiquidSettings.APPLY_WATERLOGGING, false);
         if (!placed) {
-            h.fail(id + " was not placed");
-            return;
+            throw h.assertionException(Component.literal(id + " was not placed"));
         }
 
         long bedrock = BlockPos.betweenClosedStream(box)
                 .filter(p -> level.getBlockState(p).is(Blocks.BEDROCK)).count();
         if (bedrock > 0) {
-            h.fail(id + " placed " + bedrock + " bedrock in " + box);
-            return;
+            throw h.assertionException(Component.literal(id + " placed " + bedrock + " bedrock in " + box));
         }
         Dungeons.LOGGER.info("[gametest] {} placed with no bedrock ({})", id, box);
     }

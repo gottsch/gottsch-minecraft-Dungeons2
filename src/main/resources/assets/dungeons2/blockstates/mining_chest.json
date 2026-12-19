@@ -1,5 +1,7 @@
 {
   "variants": {
-    "": { "model": "dungeons2:block/mining_chest" }
+    "": {
+      "model": "dungeons2:block/mining_chest_world"
+    }
   }
 }

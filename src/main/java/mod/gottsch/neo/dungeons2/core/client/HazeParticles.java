@@ -30,7 +30,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
-import org.joml.Vector3f;
 
 /**
  * Rising smoke and drifting ash in a {@code #dungeons2:dark_fog/haze} biome (Molten Halls), spawned
@@ -52,7 +51,7 @@ public final class HazeParticles {
     private static final int SMOKE_TRIES = 2;
     private static final int ASH_TRIES = 3;
     /** Dark grey flecks. */
-    private static final DustParticleOptions ASH = new DustParticleOptions(new Vector3f(0.24f, 0.21f, 0.19f), 0.6f);
+    private static final DustParticleOptions ASH = new DustParticleOptions(0x3D3630, 0.6f);
 
     private HazeParticles() {}
 
@@ -67,7 +66,7 @@ public final class HazeParticles {
         if (level == null || player == null || !level.getBiome(player.blockPosition()).is(DungeonFogEvents.HAZE)) {
             return;
         }
-        RandomSource random = level.random;
+        RandomSource random = level.getRandom();
         for (int i = 0; i < SMOKE_TRIES + ASH_TRIES; i++) {
             BlockPos pos = player.blockPosition().offset(
                     random.nextInt(RADIUS * 2 + 1) - RADIUS,

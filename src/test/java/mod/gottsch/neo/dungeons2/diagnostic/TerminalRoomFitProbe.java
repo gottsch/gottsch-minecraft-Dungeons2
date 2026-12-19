@@ -280,8 +280,8 @@ class TerminalRoomFitProbe {
         for (Path file : walkResource("/data/dungeons2/structure/end_rooms")) {
             try (InputStream in = Files.newInputStream(file)) {
                 CompoundTag tag = NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-                var size = tag.getList("size", Tag.TAG_INT);
-                out.add(new int[] {size.getInt(0), size.getInt(2)});
+                var size = tag.getListOrEmpty("size");
+                out.add(new int[] {size.getIntOr(0, 0), size.getIntOr(2, 0)});
             } catch (Exception unreadable) {
                 fail("could not read " + file + ": " + unreadable);
             }
@@ -290,7 +290,7 @@ class TerminalRoomFitProbe {
     }
 
     private static List<Path> walkResource(String root) {
-        URL url = TerminalRoomFitProbe.class.getResource(root);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(root);
         if (url == null) {
             return List.of();
         }

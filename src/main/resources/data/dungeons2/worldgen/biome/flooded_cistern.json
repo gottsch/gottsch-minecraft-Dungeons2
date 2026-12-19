@@ -1,31 +1,37 @@
 {
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "minecraft:block.pointed_dripstone.drip_water_into_cauldron",
+        "tick_chance": 0.01
+      },
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "minecraft:music.overworld.dripstone_caves",
+        "min_delay": 12000,
+        "max_delay": 24000,
+        "replace_current_music": false
+      }
+    },
+    "minecraft:visual/fog_color": "#4e5a48",
+    "minecraft:visual/sky_color": "#78a7ff",
+    "minecraft:visual/water_fog_color": "#26352c"
+  },
   "has_precipitation": false,
   "temperature": 0.5,
   "downfall": 0.0,
-  "effects": {
-    "fog_color": 5134920,
-    "sky_color": 7907327,
-    "water_color": 5602670,
-    "water_fog_color": 2503980,
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
-    },
-    "additions_sound": {
-      "sound": "minecraft:block.pointed_dripstone.drip_water_into_cauldron",
-      "tick_chance": 0.01
-    },
-    "music": {
-      "sound": "minecraft:music.overworld.dripstone_caves",
-      "min_delay": 12000,
-      "max_delay": 24000,
-      "replace_current_music": false
-    }
-  },
   "spawners": {},
   "spawn_costs": {},
-  "carvers": {},
-  "features": []
+  "carvers": [],
+  "features": [],
+  "effects": {
+    "water_color": "#557d6e"
+  }
 }

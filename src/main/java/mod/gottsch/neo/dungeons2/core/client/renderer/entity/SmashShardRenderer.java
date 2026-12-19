@@ -18,16 +18,17 @@
 package mod.gottsch.neo.dungeons2.core.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.entity.projectile.SmashShard;
 import mod.gottsch.neo.gmm.core.client.model.BoneShardModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mod.gottsch.neo.gmm.core.client.renderer.state.TumblingRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
@@ -44,10 +45,10 @@ import net.minecraft.util.Mth;
  *
  * @author Mark Gottschling on Sep 7, 2026
  */
-public class SmashShardRenderer extends EntityRenderer<SmashShard> {
+public class SmashShardRenderer extends EntityRenderer<SmashShard, TumblingRenderState> {
 
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "textures/entity/stone_shard.png");
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "textures/entity/stone_shard.png");
 
     private final BoneShardModel[] models;
 
@@ -60,30 +61,36 @@ public class SmashShardRenderer extends EntityRenderer<SmashShard> {
     }
 
     @Override
-    public void render(SmashShard entity, float yaw, float partialTick, PoseStack poseStack,
-                       MultiBufferSource buffer, int packedLight) {
-        poseStack.pushPose();
-        // orient toward motion
-        poseStack.mulPose(Axis.YP.rotationDegrees(
-                Mth.lerp(partialTick, entity.yRotO, entity.getYRot()) - 90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(
-                Mth.lerp(partialTick, entity.xRotO, entity.getXRot())));
-        // tumble on the long axis -- frozen once the shard sticks/stops (spinTicks stops advancing)
-        float spin = (entity.getSpinTicks() + (entity.isStuck() ? 0.0F : partialTick)) * 40.0F;
-        poseStack.mulPose(Axis.XP.rotationDegrees(spin));
-        float scale = entity.getScale();
-        if (scale != 1.0F) {
-            poseStack.scale(scale, scale, scale);
-        }
-        BoneShardModel model = this.models[Math.floorMod(entity.getVariant(), this.models.length)];
-        VertexConsumer vertexConsumer = buffer.getBuffer(model.renderType(TEXTURE));
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
-        poseStack.popPose();
-        super.render(entity, yaw, partialTick, poseStack, buffer, packedLight);
+    public TumblingRenderState createRenderState() {
+        return new TumblingRenderState();
     }
 
     @Override
-    public ResourceLocation getTextureLocation(SmashShard entity) {
-        return TEXTURE;
+    public void extractRenderState(SmashShard entity, TumblingRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.yRot = Mth.lerp(partialTick, entity.yRotO, entity.getYRot());
+        state.xRot = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
+        // tumble on the long axis -- frozen once the shard sticks/stops (spinTicks stops advancing)
+        state.spin = (entity.getSpinTicks() + (entity.isStuck() ? 0.0F : partialTick)) * 40.0F;
+        state.scale = entity.getScale();
+        state.variant = entity.getVariant();
+    }
+
+    @Override
+    public void submit(TumblingRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
+                       CameraRenderState camera) {
+        poseStack.pushPose();
+        // orient toward motion
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot));
+        poseStack.mulPose(Axis.XP.rotationDegrees(state.spin));
+        if (state.scale != 1.0F) {
+            poseStack.scale(state.scale, state.scale, state.scale);
+        }
+        BoneShardModel model = this.models[Math.floorMod(state.variant, this.models.length)];
+        collector.submitModel(model, state, poseStack, model.renderType(TEXTURE), state.lightCoords,
+                OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        poseStack.popPose();
+        super.submit(state, poseStack, collector, camera);
     }
 }

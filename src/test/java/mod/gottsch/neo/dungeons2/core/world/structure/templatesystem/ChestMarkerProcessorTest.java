@@ -5,7 +5,7 @@ import mod.gottsch.neo.dungeons2.core.config.ChestConfig;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -52,8 +52,8 @@ class ChestMarkerProcessorTest {
     private static ChestMarkerProcessor processor(String poolTable) {
         return new ChestMarkerProcessor(
                 poolTable == null ? List.of() : List.of(new ChestConfig.LootTableEntry(poolTable, 1)),
-                ResourceLocation.parse("dungeons2:chest_marker"),
-                ResourceLocation.parse("minecraft:chest"));
+                Identifier.parse("dungeons2:chest_marker"),
+                Identifier.parse("minecraft:chest"));
     }
 
     /**
@@ -91,15 +91,15 @@ class ChestMarkerProcessorTest {
     // outranks the marker: the flag declares a role and asks to be told the value, because only
     // the pool knows which size of dungeon drew this room.
 
-    private static final ResourceLocation BOSS_TABLE =
-            ResourceLocation.parse("dungeons2:chests/classic_boss_large");
+    private static final Identifier BOSS_TABLE =
+            Identifier.parse("dungeons2:chests/classic_boss_large");
 
     private static ChestMarkerProcessor tiered() {
         return new ChestMarkerProcessor(
                 List.of(new ChestConfig.LootTableEntry("dungeons2:chests/classic_shallow", 1)),
                 Optional.of(BOSS_TABLE),
-                ResourceLocation.parse("dungeons2:chest_marker"),
-                ResourceLocation.parse("minecraft:chest"));
+                Identifier.parse("dungeons2:chest_marker"),
+                Identifier.parse("minecraft:chest"));
     }
 
     /** The reported bug in one assertion: the tier's table, not the template's. */
@@ -175,7 +175,7 @@ class ChestMarkerProcessorTest {
     void aMarkersOwnTableIsReadOffItsNbt() {
         CompoundTag nbt = new CompoundTag();
         nbt.putString(ChestMarkerBlockEntity.LOOT_TABLE, "dungeons2:chests/classic_hoard");
-        assertEquals("dungeons2:chests/classic_hoard", nbt.getString(ChestMarkerBlockEntity.LOOT_TABLE));
+        assertEquals("dungeons2:chests/classic_hoard", nbt.getStringOr(ChestMarkerBlockEntity.LOOT_TABLE, ""));
         assertTrue(nbt.contains(ChestMarkerBlockEntity.LOOT_TABLE));
     }
 
@@ -273,9 +273,9 @@ class ChestMarkerProcessorTest {
 
     // ---- Treasure2 rarity tiers (2026-10-05) ----------------------------------------------------
 
-    private static ChestMarkerProcessor withRarities(List<ResourceLocation> rarities) {
+    private static ChestMarkerProcessor withRarities(List<Identifier> rarities) {
         return new ChestMarkerProcessor(List.of(), Optional.empty(),
-                ResourceLocation.parse("dungeons2:chest_marker"), ResourceLocation.parse("minecraft:chest"),
+                Identifier.parse("dungeons2:chest_marker"), Identifier.parse("minecraft:chest"),
                 rarities);
     }
 
@@ -288,10 +288,10 @@ class ChestMarkerProcessorTest {
     /** Both of a tier's rarities come up, and nothing else does. */
     @Test
     void theRarityDrawCoversTheTierAndOnlyTheTier() {
-        List<ResourceLocation> tier = List.of(ResourceLocation.parse("treasure2:legendary"),
-                ResourceLocation.parse("treasure2:mythical"));
+        List<Identifier> tier = List.of(Identifier.parse("treasure2:legendary"),
+                Identifier.parse("treasure2:mythical"));
         ChestMarkerProcessor processor = withRarities(tier);
-        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        java.util.Set<Identifier> seen = new java.util.HashSet<>();
         RandomSource random = RandomSource.create(7L);
         for (int i = 0; i < 100; i++) {
             seen.add(processor.pickTreasureRarity(random));
@@ -314,6 +314,6 @@ class ChestMarkerProcessorTest {
     void theTreasureFlagRoundTripsThroughTheBlockEntityTag() {
         CompoundTag nbt = new CompoundTag();
         nbt.putBoolean(ChestMarkerBlockEntity.TREASURE, true);
-        assertTrue(nbt.getBoolean(ChestMarkerBlockEntity.TREASURE));
+        assertTrue(nbt.getBooleanOr(ChestMarkerBlockEntity.TREASURE, false));
     }
 }

@@ -21,7 +21,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -156,6 +156,8 @@ class ShippedBlockIdsTest {
             // all once the layouts became registry ids; as a bare word it was invisible here.
             "layout",
             // content references
+            // a biome's looping ambient sound
+            "loop",
             "entity", "loot_table", "fine_loot_table", "function", "condition", "random_sequence",
             // ADVANCEMENT ids, on dungeons2:grant_advancement - a lore book marks itself found as it
             // rolls (2026-10-25). BossTierBooksTest checks each one against the entry's own guard.
@@ -264,7 +266,7 @@ class ShippedBlockIdsTest {
             if (!isBlockId(found)) {
                 continue;
             }
-            ResourceLocation id = ResourceLocation.tryParse(found.value());
+            Identifier id = Identifier.tryParse(found.value());
             if (id == null) {
                 bad.add(found + "  (not a valid resource location)");
             } else if (!exists(id)) {
@@ -310,7 +312,7 @@ class ShippedBlockIdsTest {
             if (!isBlockId(found)) {
                 continue;
             }
-            ResourceLocation id = ResourceLocation.tryParse(found.value());
+            Identifier id = Identifier.tryParse(found.value());
             if (id != null && !"minecraft".equals(id.getNamespace())
                     && !hasBlocks(id.getNamespace())) {
                 unverifiable.add(id.getNamespace());
@@ -381,7 +383,7 @@ class ShippedBlockIdsTest {
 
     // ---------- resolution ----------
 
-    private static boolean exists(ResourceLocation id) {
+    private static boolean exists(Identifier id) {
         return BuiltInRegistries.BLOCK.containsKey(id);
     }
 
@@ -392,10 +394,10 @@ class ShippedBlockIdsTest {
     }
 
     /** Nothing clever: the closest few real ids by edit distance, which is enough to spot a typo. */
-    private static String suggestion(ResourceLocation id) {
+    private static String suggestion(Identifier id) {
         List<String> candidates = BuiltInRegistries.BLOCK.keySet().stream()
                 .filter(key -> key.getNamespace().equals(id.getNamespace()))
-                .map(ResourceLocation::getPath)
+                .map(Identifier::getPath)
                 .toList();
         List<String> nearest = candidates.stream()
                 .sorted(Comparator.comparingInt(candidate -> distance(id.getPath(), candidate)))
@@ -473,7 +475,7 @@ class ShippedBlockIdsTest {
         } else if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
             String value = element.getAsString();
             // A MATERIAL ROLE is not an id and is not swept (material roles). The regex below already excludes
-            // it -- `$` is illegal in a ResourceLocation, which is the whole reason that sigil was
+            // it -- `$` is illegal in a Identifier, which is the whole reason that sigil was
             // chosen -- but skipping it by name says so on purpose, so that loosening the regex
             // later cannot quietly start reporting every role as a block that does not exist.
             // What a role resolves TO is checked instead, at its declaration in the palette.
@@ -496,7 +498,7 @@ class ShippedBlockIdsTest {
     }
 
     private static List<Path> jsonFilesUnder(String resourceDir) {
-        URL url = ShippedBlockIdsTest.class.getResource(resourceDir);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resourceDir);
         if (url == null) {
             return fail("no shipped data at " + resourceDir);
         }

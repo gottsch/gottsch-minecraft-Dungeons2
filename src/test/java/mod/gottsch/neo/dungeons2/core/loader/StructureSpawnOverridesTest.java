@@ -25,7 +25,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.MobSpawnSettings;
@@ -88,7 +88,7 @@ class StructureSpawnOverridesTest {
     void everySpawnNamesAnEntityThatExists() {
         List<String> bad = new ArrayList<>();
         for (Spawn spawn : spawns()) {
-            ResourceLocation id = ResourceLocation.tryParse(spawn.type());
+            Identifier id = Identifier.tryParse(spawn.type());
             if (id == null) {
                 bad.add(spawn.type() + "  (not a valid resource location)");
             } else if (!exists(id)) {
@@ -172,7 +172,7 @@ class StructureSpawnOverridesTest {
         int own = 0;
         int vanilla = 0;
         for (Spawn spawn : monsters) {
-            String namespace = ResourceLocation.tryParse(spawn.type()).getNamespace();
+            String namespace = Identifier.tryParse(spawn.type()).getNamespace();
             if ("dungeons2".equals(namespace)) {
                 own += spawn.weight();
                 continue;
@@ -217,7 +217,7 @@ class StructureSpawnOverridesTest {
 
     // ---------- reading ----------
 
-    private static boolean exists(ResourceLocation id) {
+    private static boolean exists(Identifier id) {
         if ("minecraft".equals(id.getNamespace())) {
             return BuiltInRegistries.ENTITY_TYPE.containsKey(id);
         }
@@ -260,7 +260,7 @@ class StructureSpawnOverridesTest {
             for (JsonElement entry : overrides.getAsJsonObject(category).getAsJsonArray("spawns")) {
                 JsonObject spawn = entry.getAsJsonObject().deepCopy();
                 spawn.addProperty("type", "minecraft:zombie");
-                DataResult<?> decoded = MobSpawnSettings.SpawnerData.CODEC
+                DataResult<?> decoded = MobSpawnSettings.SpawnerData.CODEC.codec()
                         .parse(JsonOps.INSTANCE, spawn);
                 assertTrue(decoded.result().isPresent(),
                         () -> "vanilla rejects this spawn entry: "
@@ -299,7 +299,7 @@ class StructureSpawnOverridesTest {
     }
 
     private static JsonObject read(String resource) {
-        URL url = StructureSpawnOverridesTest.class.getResource(resource);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resource);
         if (url == null) {
             return fail("missing " + resource);
         }
