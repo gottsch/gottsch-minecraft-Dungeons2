@@ -17,21 +17,25 @@
  */
 package mod.gottsch.neo.dungeons2.core.world.structure;
 
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.core.Holder;
 import mod.gottsch.neo.gmm.core.entity.monster.mimic.Mimic;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.data.EntityPlacement;
 import mod.gottsch.neo.dungeons2.core.data.PotionEffectSpec;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -75,12 +79,12 @@ public final class EntitySpawner {
             Dungeons.LOGGER.warn("Unknown entity id in placement: {}", placement.getEntityId());
             return false;
         }
-        Entity entity = type.create(level.getLevel());
+        Entity entity = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (entity == null) {
             Dungeons.LOGGER.warn("Entity type {} would not construct", placement.getEntityId());
             return false;
         }
-        entity.moveTo(worldX + placement.getXOffset(), worldY, worldZ + placement.getZOffset(),
+        entity.snapTo(worldX + placement.getXOffset(), worldY, worldZ + placement.getZOffset(),
                 placement.getYRot(), 0.0F);
 
         // A Mob has to be FINALIZED or it arrives half-built, and for a long time nothing here
@@ -106,7 +110,7 @@ public final class EntitySpawner {
             BlockPos pos = BlockPos.containing(mob.getX(), mob.getY(), mob.getZ());
             try {
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos),
-                        MobSpawnType.STRUCTURE, null);
+                        EntitySpawnReason.STRUCTURE, null);
             } catch (Exception e) {
                 // Degrade rather than abort, the same convention an unresolved id gets: a mob with
                 // default attributes is a worse dungeon, an exception here is a dead chunk.
@@ -124,7 +128,7 @@ public final class EntitySpawner {
         // casting to it is fair where casting to dungeonblocks' PotEntity is not: gmm is an API
         // dependency of this mod, not a content one.
         if (entity instanceof Mimic mimic && lootTable != null && !lootTable.isBlank()) {
-            mimic.setLootTable(ResourceLocation.parse(lootTable));
+            mimic.setLootTable(Identifier.parse(lootTable));
             return level.addFreshEntity(entity);
         }
 
@@ -134,66 +138,66 @@ public final class EntitySpawner {
             // ONE round trip for both. Two would be wrong rather than merely wasteful: each starts
             // from saveWithoutId, so the second would be built from the entity as the first left it
             // -- correct today, and quietly dependent on load() having written everything back.
-            CompoundTag tag = new CompoundTag();
-            entity.saveWithoutId(tag);
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            entity.saveWithoutId(out);
+            CompoundTag tag = out.buildResult();
             if (wantsLoot) {
-                tag.putString("LootTable", ResourceLocation.parse(lootTable).toString());
+                tag.putString("LootTable", Identifier.parse(lootTable).toString());
                 tag.putLong("LootTableSeed", placement.getLootTableSeed());
             }
             if (effects != null) {
                 tag.put(EFFECTS_KEY, effects);
             }
-            entity.load(tag);
+            entity.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
         }
         return level.addFreshEntity(entity);
     }
 
     /**
-     * The key {@code dungeonblocks}' {@code PotionEntity} reads its effects from, and the shape it
-     * expects: a compound that {@code PotionUtils.getAllEffects} understands, which is the same
-     * vocabulary a vanilla potion ITEM uses.
+     * The key {@code dungeonblocks}' {@code PotionEntity} reads its effects from, and the one field it
+     * reads inside: a {@code potion_contents}, as a vanilla potion ITEM carries. (Up to 1.20.4 it was
+     * {@code CustomPotionEffects}; written that way, the effects are ignored without a word.)
      */
     private static final String EFFECTS_KEY = "Effects";
-    private static final String CUSTOM_EFFECTS_KEY = "CustomPotionEffects";
+    private static final String POTION_CONTENTS_KEY = "potion_contents";
 
     /**
      * Builds the {@code Effects} compound, or null when this placement authored none.
      *
      * <h2>Serialised by vanilla, not by hand</h2>
-     * <p>Each effect is turned into a real {@link MobEffectInstance} and written with its own
-     * {@code save}. Hand-writing the tag would mean writing the id, and in 1.20.1 that is the
-     * numeric {@code Id} byte, which Forge then extends with a namespaced field for modded effects
-     * &mdash; a detail that has changed between versions and would be wrong here in a way nothing
-     * would report, because an unreadable effect is silently dropped rather than throwing. Asking
-     * vanilla to write it keeps the question vanilla's.</p>
+     * <p>The effects go into a real {@link PotionContents}, written by its own codec: the codec
+     * {@code PotionEntity} reads them back with. The format has changed between versions, and a
+     * hand-written tag that is wrong fails silently, because an unreadable effect is dropped rather
+     * than throwing.</p>
      *
      * <p>An effect id that does not resolve is skipped with a warning rather than aborting: losing
      * one effect off a prop is not worth failing a chunk over, the same degrade-don't-abort rule
      * the unresolved entity id above follows.</p>
      */
-    private static CompoundTag effectsTag(EntityPlacement placement) {
+    static CompoundTag effectsTag(EntityPlacement placement) {
         List<PotionEffectSpec> specs = placement.getEffects();
         if (specs == null || specs.isEmpty()) {
             return null;
         }
-        ListTag list = new ListTag();
+        PotionContents contents = PotionContents.EMPTY;
         for (PotionEffectSpec spec : specs) {
-            ResourceLocation id = ResourceLocation.tryParse(spec.effect());
+            Identifier id = Identifier.tryParse(spec.effect());
             Holder<MobEffect> effect = id == null ? null
-                    : BuiltInRegistries.MOB_EFFECT.getHolder(id).orElse(null);
+                    : BuiltInRegistries.MOB_EFFECT.get(id).orElse(null);
             if (effect == null) {
                 Dungeons.LOGGER.warn("Unknown mob effect '{}' on {} -- skipped", spec.effect(),
                         placement.getEntityId());
                 continue;
             }
-            list.add(new MobEffectInstance(effect, spec.duration(), spec.amplifier())
-                    .save());
+            contents = contents.withEffectAdded(
+                    new MobEffectInstance(effect, spec.duration(), spec.amplifier()));
         }
-        if (list.isEmpty()) {
+        if (!contents.hasEffects()) {
             return null;
         }
         CompoundTag effects = new CompoundTag();
-        effects.put(CUSTOM_EFFECTS_KEY, list);
+        effects.put(POTION_CONTENTS_KEY,
+                PotionContents.CODEC.encodeStart(NbtOps.INSTANCE, contents).getOrThrow());
         return effects;
     }
 }

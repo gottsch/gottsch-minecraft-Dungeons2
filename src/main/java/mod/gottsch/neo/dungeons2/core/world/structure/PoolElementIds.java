@@ -33,7 +33,7 @@ import java.util.Optional;
  *
  * <h2>Why this is not simply a getter</h2>
  * <p>1.20.1's {@code SinglePoolElement} keeps its template as a
- * {@code protected final Either<ResourceLocation, StructureTemplate>} with <strong>no accessor</strong>,
+ * {@code protected final Either<Identifier, StructureTemplate>} with <strong>no accessor</strong>,
  * so the id cannot just be asked for. Three routes exist and two of them are traps:</p>
  * <ul>
  *   <li><strong>Reflection is wrong here, not merely ugly.</strong> The field is
@@ -81,7 +81,7 @@ public final class PoolElementIds {
         if (encoded.isEmpty() || !(encoded.get() instanceof CompoundTag tag)) {
             return Optional.empty();
         }
-        String location = tag.getString(LOCATION);
+        String location = tag.getStringOr(LOCATION, "");
         return location.isEmpty() ? Optional.empty() : Optional.of(location);
     }
 

@@ -17,6 +17,8 @@
  */
 package mod.gottsch.neo.dungeons2.core.world.structure;
 
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.loot.BossTierCondition;
 import mod.gottsch.neo.dungeons2.core.config.TombContents;
@@ -195,14 +197,14 @@ public abstract class DungeonPiece extends StructurePiece implements PieceBeardi
     /** Load constructor. {@code super} restores genDepth / orientation / bounding box. */
     protected DungeonPiece(StructurePieceType type, CompoundTag tag) {
         super(type, tag);
-        this.motifValue = tag.getString("Motif");
-        this.floorY = tag.getInt("FloorY");
+        this.motifValue = tag.getStringOr("Motif", "");
+        this.floorY = tag.getIntOr("FloorY", 0);
         // Absent in a dungeon saved before floorIndex existed; getInt answers 0, which reads that
         // whole dungeon as the entrance floor. Acceptable rather than versioned: the only consumer
         // is content difficulty, and 0 is the safe end of that scale.
-        this.floorIndex = tag.getInt("FloorIndex");
-        this.anchorX = tag.getInt("AnchorX");
-        this.anchorZ = tag.getInt("AnchorZ");
+        this.floorIndex = tag.getIntOr("FloorIndex", 0);
+        this.anchorX = tag.getIntOr("AnchorX", 0);
+        this.anchorZ = tag.getIntOr("AnchorZ", 0);
     }
 
     @Override
@@ -648,7 +650,7 @@ public abstract class DungeonPiece extends StructurePiece implements PieceBeardi
             }
             stampBossTier(tag, data);
             stampFloorMap(tag, data);
-            blockEntity.loadWithComponents(tag, level.registryAccess());
+            blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
             blockEntity.setChanged();
             scheduleLootRoll(level, pos, data);
         } catch (Exception e) {
@@ -679,7 +681,7 @@ public abstract class DungeonPiece extends StructurePiece implements PieceBeardi
         if (stamp == null || !data.getData().containsKey("LootTable")) {
             return;
         }
-        CompoundTag forgeData = tag.getCompound("ForgeData");
+        CompoundTag forgeData = tag.getCompoundOrEmpty("ForgeData");
         forgeData.put(FloorMapStamp.KEY, stamp.save());
         tag.put("ForgeData", forgeData);
     }
@@ -695,7 +697,7 @@ public abstract class DungeonPiece extends StructurePiece implements PieceBeardi
                 || RoomTombGenerator.SARCOPHAGUS_ENTITY.equals(data.getType()))) {
             return;
         }
-        CompoundTag forgeData = tag.getCompound("ForgeData");
+        CompoundTag forgeData = tag.getCompoundOrEmpty("ForgeData");
         forgeData.putString(BossTierCondition.KEY, tier);
         tag.put("ForgeData", forgeData);
     }
@@ -730,7 +732,7 @@ public abstract class DungeonPiece extends StructurePiece implements PieceBeardi
      * scalars alike.</p>
      */
     private static Tag parseNbtValue(String snbt) throws CommandSyntaxException {
-        return TagParser.parseTag("{v:" + snbt + "}").get("v");
+        return TagParser.parseCompoundFully("{v:" + snbt + "}").get("v");
     }
 
     /**

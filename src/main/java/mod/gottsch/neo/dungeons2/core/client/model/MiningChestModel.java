@@ -17,8 +17,6 @@
  */
 package mod.gottsch.neo.dungeons2.core.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -29,10 +27,10 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 
 /**
  * The Mining Chest's model: Treasure2's {@code BandedChestModel} (the ironbound chest), copied.
@@ -43,17 +41,14 @@ import net.neoforged.api.distmarker.OnlyIn;
  *
  * @author Mark Gottschling on Oct 4, 2026
  */
-@OnlyIn(Dist.CLIENT)
-public class MiningChestModel extends Model {
+public class MiningChestModel extends Model<MiningChestModel.State> {
     public static final ModelLayerLocation LAYER_LOCATION =
-            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "mining_chest"), "main");
+            new ModelLayerLocation(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "mining_chest"), "main");
 
-    private final ModelPart main;
     private final ModelPart lid;
 
     public MiningChestModel(ModelPart root) {
-        super(RenderType::entitySolid);
-        this.main = root.getChild("main");
+        super(root, RenderTypes::entitySolid);
         this.lid = root.getChild("lid");
     }
 
@@ -82,14 +77,18 @@ public class MiningChestModel extends Model {
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    public ModelPart getLid() {
-        return lid;
+    /** Vanilla's easing: fast at first, settling as it opens. */
+    @Override
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float openness = 1.0F - state.openness;
+        openness = 1.0F - openness * openness * openness;
+        lid.xRot = -(openness * (float) Math.PI / 2.0F);
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight,
-                               int packedOverlay, int color) {
-        main.render(poseStack, buffer, packedLight, packedOverlay, color);
-        lid.render(poseStack, buffer, packedLight, packedOverlay, color);
+    /** What the renderer read from the chest: which way it faces, and how far open it is (0..1). */
+    public static class State extends BlockEntityRenderState {
+        public Direction facing = Direction.NORTH;
+        public float openness;
     }
 }

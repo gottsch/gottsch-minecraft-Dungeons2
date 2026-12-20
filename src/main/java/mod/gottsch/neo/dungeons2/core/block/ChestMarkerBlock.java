@@ -59,7 +59,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class ChestMarkerBlock extends BaseEntityBlock {
 
-    public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING =
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<net.minecraft.core.Direction> FACING =
             HorizontalDirectionalBlock.FACING;
 
     public static final MapCodec<ChestMarkerBlock> CODEC = simpleCodec(ChestMarkerBlock::new);

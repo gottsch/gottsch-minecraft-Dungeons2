@@ -178,19 +178,19 @@ class MobSpawnExclusionTest {
      *
      * <p>Checked as source text, like {@link #theMiniBossListMatchesTheOneTheModDeclares} above and
      * for the same reason. All three assertions matter: scoped to one hard-coded mob it would leave
-     * the other two to be found the same way later, without the {@code restrictTo} call the class is
-     * an empty listener that still reads as handled, and without the {@code hasRestriction} guard it
+     * the other two to be found the same way later, without the {@code setHomeTo} call the class is
+     * an empty listener that still reads as handled, and without the {@code hasHome} guard it
      * quietly does the wrong thing on every chunk reload rather than nothing at all.</p>
      */
     @Test
     void aMiniBossIsAnchoredWhereItWasPlaced() {
         String source = sourceOf(
                 "src/main/java/mod/gottsch/neo/dungeons2/core/event/MiniBossAnchorEvent.java");
-        assertTrue(source.contains("restrictTo("),
+        assertTrue(source.contains("setHomeTo("),
                 "the mini-boss anchor handler no longer anchors anything -- and since the Monster"
                         + " Manual makes the restriction the despawn guard too, that silently loses"
                         + " BOTH halves at once");
-        assertTrue(source.contains("hasRestriction()"),
+        assertTrue(source.contains("hasHome()"),
                 "re-anchoring an already-anchored boss walks its post to wherever it is standing"
                         + " every time the chunk reloads; the guard against that is gone");
         assertTrue(source.contains("MINI_BOSSES"),
@@ -321,7 +321,7 @@ class MobSpawnExclusionTest {
 
     private static List<Path> mobSetFiles() {
         try {
-            Path dir = Paths.get(MobSpawnExclusionTest.class.getResource(MOB_SETS).toURI());
+            Path dir = Paths.get(mod.gottsch.neo.dungeons2.testutil.TestResources.get(MOB_SETS).toURI());
             try (Stream<Path> files = Files.walk(dir)) {
                 return files.filter(f -> f.toString().endsWith(".json"))
                         .sorted(Comparator.comparing(Path::toString)).toList();

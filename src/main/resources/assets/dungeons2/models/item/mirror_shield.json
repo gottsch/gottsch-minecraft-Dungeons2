@@ -807,13 +807,5 @@
         0.25
       ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "blocking": 1
-      },
-      "model": "dungeons2:item/mirror_shield_blocking"
-    }
-  ]
+  }
 }

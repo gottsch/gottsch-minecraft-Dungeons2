@@ -369,7 +369,7 @@ class CorridorPostProcessTest {
             for (Placed placed : placeAndTrack(seed)) {
                 haunches++;
                 String landed = placed.after().getBlock().builtInRegistryHolder()
-                        .key().location().toString();
+                        .key().identifier().toString();
                 if (holes.contains(landed)) {
                     offenders.add("seed " + seed + " " + placed.pos() + " -> " + landed);
                 }
@@ -395,7 +395,7 @@ class CorridorPostProcessTest {
         boolean sawWeathering = false;
         for (long seed = 0; seed < SEEDS && !sawWeathering; seed++) {
             for (BlockState state : run(seed).blocks().values()) {
-                String id = state.getBlock().builtInRegistryHolder().key().location().toString();
+                String id = state.getBlock().builtInRegistryHolder().key().identifier().toString();
                 if (id.contains("mossy") || id.equals("minecraft:cobblestone")) {
                     sawWeathering = true;
                     break;

@@ -21,12 +21,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.config.registry.PatternTypeRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Set;
 
 /**
- * The open set of {@link FloorPattern} types, keyed by {@link ResourceLocation} so another mod can
+ * The open set of {@link FloorPattern} types, keyed by {@link Identifier} so another mod can
  * add one and a datapack can name it as {@code "type": "yourmod:yourpattern"}.
  *
  * <p>All the machinery &mdash; the {@code type}/{@code config} dispatch, the closed schema on both
@@ -47,16 +47,16 @@ public final class FloorPatternRegistry {
     private FloorPatternRegistry() {}
 
     /** Registers a pattern type. Call from your mod's common setup, before any datapack load. */
-    public static void register(ResourceLocation id, MapCodec<? extends FloorPattern> codec) {
+    public static void register(Identifier id, MapCodec<? extends FloorPattern> codec) {
         TYPES.register(id, codec);
     }
 
     /** Convenience for this mod's own types. */
     static void register(String path, MapCodec<? extends FloorPattern> codec) {
-        register(ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, path), codec);
+        register(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, path), codec);
     }
 
-    public static Set<ResourceLocation> ids() {
+    public static Set<Identifier> ids() {
         return TYPES.ids();
     }
 

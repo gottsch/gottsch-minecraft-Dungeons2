@@ -1,5 +1,6 @@
 package mod.gottsch.neo.dungeons2.core.map;
 
+import mod.gottsch.neo.dungeons2.testutil.TestNbt;
 import mod.gottsch.forge.dungeonblocks.core.block.HiddenDoorBlock;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -52,8 +53,8 @@ class DungeonMapScanTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze();
-        hiddenDoor = new HiddenDoorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS));
+        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze(false);
+        hiddenDoor = new HiddenDoorBlock(TestNbt.withId(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS), "hidden_door"));
     }
 
     @Test
@@ -127,8 +128,10 @@ class DungeonMapScanTest {
         tag.putInt("zCenter", 0);
         tag.putByte("scale", (byte) 1);
         tag.putBoolean("locked", true);
+        tag.putByteArray("colors", new byte[128 * 128]);
         net.minecraft.world.level.saveddata.maps.MapItemSavedData data =
-                net.minecraft.world.level.saveddata.maps.MapItemSavedData.load(tag, net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+                net.minecraft.world.level.saveddata.maps.MapItemSavedData.CODEC
+                        .parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).getOrThrow();
         // pixel (64,64) holds blocks 0..1; its neighbours hold 2..3 and -2..-1
         DungeonMaps.paint(data, 2, 0, DungeonMaps.FLOOR);
         DungeonMaps.paint(data, -2, 0, DungeonMaps.WALL);
@@ -265,7 +268,7 @@ class DungeonMapScanTest {
             }
 
             @Override
-            public int getMinBuildHeight() {
+            public int getMinY() {
                 return -64;
             }
         };

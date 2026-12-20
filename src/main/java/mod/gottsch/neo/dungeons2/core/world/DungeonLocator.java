@@ -24,7 +24,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -64,7 +64,7 @@ import java.util.function.Predicate;
 public final class DungeonLocator {
 
     public static final ResourceKey<StructureSet> DUNGEONS =
-            ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "dungeons"));
+            ResourceKey.create(Registries.STRUCTURE_SET, Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "dungeons"));
 
     private DungeonLocator() {}
 
@@ -85,7 +85,7 @@ public final class DungeonLocator {
      */
     public static Optional<Found> nearest(ServerLevel level, BlockPos from, int maxRings,
                                           @Nullable Predicate<Holder<Biome>> biomes) {
-        Optional<StructureSet> set = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET)
+        Optional<StructureSet> set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
                 .getOptional(DUNGEONS);
         if (set.isEmpty() || !(set.get().placement() instanceof RandomSpreadStructurePlacement placement)) {
             return Optional.empty();
@@ -109,7 +109,7 @@ public final class DungeonLocator {
                         continue; // inner regions were searched by an earlier ring
                     }
                     ChunkPos candidate = placement.getPotentialStructureChunk(seed, cx + spacing * i, cz + spacing * j);
-                    if (!placement.isStructureChunk(state, candidate.x, candidate.z)) {
+                    if (!placement.isStructureChunk(state, candidate.x(), candidate.z())) {
                         continue; // frequency or exclusion zone said no
                     }
                     // the entrance is assembled on the start chunk's middle (DungeonStructure
@@ -154,7 +154,7 @@ public final class DungeonLocator {
                 return true;
             }
             if (result == StructureCheckResult.CHUNK_LOAD_NEEDED) {
-                ChunkAccess access = level.getChunk(chunk.x, chunk.z, ChunkStatus.STRUCTURE_STARTS);
+                ChunkAccess access = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS);
                 StructureStart start = structures.getStartForStructure(SectionPos.bottomOf(access),
                         entry.structure().value(), access);
                 if (start != null && start.isValid()) {

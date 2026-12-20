@@ -20,7 +20,7 @@ package mod.gottsch.neo.dungeons2.core.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.HashSet;
 import java.util.List;
@@ -152,7 +152,7 @@ public record Stratum(int minFloorIndex, Optional<String> name, Optional<WallCon
                       Optional<CorridorConfig> corridor, Optional<FloorConfig> floor,
                       Optional<List<RoomScheme>> schemes,
                       Map<String, String> palette,
-                      Optional<ResourceLocation> biome) {
+                      Optional<Identifier> biome) {
 
     /** The shape before {@code biome}: a band whose mood is the motif's. */
     public Stratum(int minFloorIndex, Optional<String> name, Optional<WallConfig> wall,
@@ -229,7 +229,7 @@ public record Stratum(int minFloorIndex, Optional<String> name, Optional<WallCon
                     .forGetter(Stratum::palette),
             // The mood biome painted over this depth's pieces; absent falls through to the
             // motif's own -- see MotifConfig#biomeFor.
-            Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "biome").forGetter(Stratum::biome)
+            Codecs.strictOptionalFieldOf(Identifier.CODEC, "biome").forGetter(Stratum::biome)
     ).apply(instance, Stratum::new))).flatXmap(Stratum::validateBand, Stratum::validateBand);
 
     /**

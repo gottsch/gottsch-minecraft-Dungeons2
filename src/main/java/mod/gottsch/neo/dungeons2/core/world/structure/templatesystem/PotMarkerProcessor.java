@@ -30,7 +30,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -97,15 +97,15 @@ import java.util.function.Supplier;
  */
 public class PotMarkerProcessor extends StructureProcessor {
 
-    static final ResourceLocation DEFAULT_MARKER_BLOCK =
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "pot_marker");
+    static final Identifier DEFAULT_MARKER_BLOCK =
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "pot_marker");
 
-    private final ResourceLocation markerBlock;
-    private final Optional<ResourceLocation> lootTable;
-    private final Optional<ResourceLocation> defaultVariant;
+    private final Identifier markerBlock;
+    private final Optional<Identifier> lootTable;
+    private final Optional<Identifier> defaultVariant;
 
-    public PotMarkerProcessor(ResourceLocation markerBlock, Optional<ResourceLocation> lootTable,
-                              Optional<ResourceLocation> defaultVariant) {
+    public PotMarkerProcessor(Identifier markerBlock, Optional<Identifier> lootTable,
+                              Optional<Identifier> defaultVariant) {
         this.markerBlock = markerBlock;
         this.lootTable = lootTable;
         this.defaultVariant = defaultVariant;
@@ -125,11 +125,11 @@ public class PotMarkerProcessor extends StructureProcessor {
      */
     public static MapCodec<PotMarkerProcessor> codec(Supplier<StructureProcessorType<?>> type) {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.optionalFieldOf("marker_block", DEFAULT_MARKER_BLOCK)
+                Identifier.CODEC.optionalFieldOf("marker_block", DEFAULT_MARKER_BLOCK)
                         .forGetter(p -> p.markerBlock),
-                ResourceLocation.CODEC.optionalFieldOf("loot_table")
+                Identifier.CODEC.optionalFieldOf("loot_table")
                         .forGetter(p -> p.lootTable),
-                ResourceLocation.CODEC.optionalFieldOf("variant")
+                Identifier.CODEC.optionalFieldOf("variant")
                         .forGetter(p -> p.defaultVariant)
         ).apply(instance, PotMarkerProcessor::new));
     }
@@ -154,7 +154,7 @@ public class PotMarkerProcessor extends StructureProcessor {
             List<StructureTemplate.StructureBlockInfo> processedBlocks,
             StructurePlaceSettings settings) {
 
-        var marker = BuiltInRegistries.BLOCK.get(markerBlock);
+        var marker = BuiltInRegistries.BLOCK.getValue(markerBlock);
         if (marker == null) {
             return super.finalizeProcessing(level, piecePos, originalPos, blocks, processedBlocks,
                     settings);
@@ -219,7 +219,7 @@ public class PotMarkerProcessor extends StructureProcessor {
         RandomSource random = RandomSource.create(seedFor(pos));
 
         float probability = nbt != null && nbt.contains(PotMarkerBlockEntity.PROBABILITY)
-                ? nbt.getFloat(PotMarkerBlockEntity.PROBABILITY) : 1.0F;
+                ? nbt.getFloatOr(PotMarkerBlockEntity.PROBABILITY, 0F) : 1.0F;
         if (random.nextFloat() >= probability) {
             return List.of();
         }
@@ -237,7 +237,7 @@ public class PotMarkerProcessor extends StructureProcessor {
         }
         String table = markerLootTable(nbt);
         if (table == null) {
-            table = lootTable.map(ResourceLocation::toString).orElse(null);
+            table = lootTable.map(Identifier::toString).orElse(null);
         }
         if (table == null && owner) {
             // Not fatal, but it is always a mistake: PotEntity#dropLoot returns early on a null
@@ -249,9 +249,9 @@ public class PotMarkerProcessor extends StructureProcessor {
         List<PotionEffectSpec> effects = effects(nbt);
 
         int min = nbt != null && nbt.contains(PotMarkerBlockEntity.MIN_COUNT)
-                ? Math.max(0, nbt.getInt(PotMarkerBlockEntity.MIN_COUNT)) : 1;
+                ? Math.max(0, nbt.getIntOr(PotMarkerBlockEntity.MIN_COUNT, 0)) : 1;
         int max = nbt != null && nbt.contains(PotMarkerBlockEntity.MAX_COUNT)
-                ? Math.max(0, nbt.getInt(PotMarkerBlockEntity.MAX_COUNT)) : 1;
+                ? Math.max(0, nbt.getIntOr(PotMarkerBlockEntity.MAX_COUNT, 0)) : 1;
         max = Math.max(min, max);
         int count = min == max ? min : min + random.nextInt(max - min + 1);
 
@@ -501,16 +501,16 @@ public class PotMarkerProcessor extends StructureProcessor {
     // where the bugs would be, and these read it. See PotMarkerProcessorTest.
     static List<PotMarkerBlockEntity.Variant> variants(CompoundTag nbt) {
         List<PotMarkerBlockEntity.Variant> out = new ArrayList<>();
-        if (nbt != null && nbt.contains(PotMarkerBlockEntity.VARIANTS, Tag.TAG_LIST)) {
-            ListTag list = nbt.getList(PotMarkerBlockEntity.VARIANTS, Tag.TAG_COMPOUND);
+        if (nbt != null && nbt.contains(PotMarkerBlockEntity.VARIANTS)) {
+            ListTag list = nbt.getListOrEmpty(PotMarkerBlockEntity.VARIANTS);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                String entity = entry.getString(PotMarkerBlockEntity.ENTITY);
+                CompoundTag entry = list.getCompoundOrEmpty(i);
+                String entity = entry.getStringOr(PotMarkerBlockEntity.ENTITY, "");
                 if (entity.isEmpty()) {
                     continue;
                 }
                 int weight = entry.contains(PotMarkerBlockEntity.WEIGHT)
-                        ? Math.max(1, entry.getInt(PotMarkerBlockEntity.WEIGHT)) : 1;
+                        ? Math.max(1, entry.getIntOr(PotMarkerBlockEntity.WEIGHT, 0)) : 1;
                 out.add(new PotMarkerBlockEntity.Variant(entity, weight));
             }
         }
@@ -519,18 +519,18 @@ public class PotMarkerProcessor extends StructureProcessor {
 
     static List<PotionEffectSpec> effects(CompoundTag nbt) {
         List<PotionEffectSpec> out = new ArrayList<>();
-        if (nbt != null && nbt.contains(PotMarkerBlockEntity.EFFECTS, Tag.TAG_LIST)) {
-            ListTag list = nbt.getList(PotMarkerBlockEntity.EFFECTS, Tag.TAG_COMPOUND);
+        if (nbt != null && nbt.contains(PotMarkerBlockEntity.EFFECTS)) {
+            ListTag list = nbt.getListOrEmpty(PotMarkerBlockEntity.EFFECTS);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                String effect = entry.getString(PotMarkerBlockEntity.EFFECT);
+                CompoundTag entry = list.getCompoundOrEmpty(i);
+                String effect = entry.getStringOr(PotMarkerBlockEntity.EFFECT, "");
                 if (effect.isEmpty()) {
                     continue;
                 }
                 out.add(new PotionEffectSpec(effect,
-                        entry.getInt(PotMarkerBlockEntity.AMPLIFIER),
+                        entry.getIntOr(PotMarkerBlockEntity.AMPLIFIER, 0),
                         entry.contains(PotMarkerBlockEntity.DURATION)
-                                ? Math.max(1, entry.getInt(PotMarkerBlockEntity.DURATION)) : 200));
+                                ? Math.max(1, entry.getIntOr(PotMarkerBlockEntity.DURATION, 0)) : 200));
             }
         }
         return out;
@@ -552,7 +552,7 @@ public class PotMarkerProcessor extends StructureProcessor {
         if (nbt == null || !nbt.contains(PotMarkerBlockEntity.LOOT_TABLE)) {
             return null;
         }
-        String table = nbt.getString(PotMarkerBlockEntity.LOOT_TABLE);
+        String table = nbt.getStringOr(PotMarkerBlockEntity.LOOT_TABLE, "");
         return table.isEmpty() ? null : table;
     }
 

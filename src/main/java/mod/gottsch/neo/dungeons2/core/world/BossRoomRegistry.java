@@ -17,6 +17,10 @@
  */
 package mod.gottsch.neo.dungeons2.core.world;
 
+import mod.gottsch.neo.dungeons2.Dungeons;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -63,12 +67,20 @@ import java.util.Optional;
 public class BossRoomRegistry extends SavedData {
 
     private static final String NAME = "dungeons2_boss_rooms";
+
+    /** The saved form: the same compound as 1.21.1 wrote. */
+    private static final Codec<BossRoomRegistry> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, null), data -> data.save(new CompoundTag(), null));
+
+    /** 26.1 keeps it in {@code <dimension>/data/dungeons2/boss_rooms.dat}; NAME is the 1.21.1 file. */
+    private static final SavedDataType<BossRoomRegistry> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "boss_rooms"), BossRoomRegistry::new, CODEC);
     private static final String ROOMS_TAG = "rooms";
 
     private final List<BoundingBox> rooms = new ArrayList<>();
 
     public static BossRoomRegistry get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(BossRoomRegistry::new, BossRoomRegistry::load, null), NAME);
+        return LegacySavedData.getOrImport(level, TYPE, NAME, CODEC);
     }
 
     /**
@@ -127,7 +139,7 @@ public class BossRoomRegistry extends SavedData {
 
     public static BossRoomRegistry load(CompoundTag tag, HolderLookup.Provider registries) {
         BossRoomRegistry data = new BossRoomRegistry();
-        for (Tag entry : tag.getList(ROOMS_TAG, Tag.TAG_INT_ARRAY)) {
+        for (Tag entry : tag.getListOrEmpty(ROOMS_TAG)) {
             int[] b = ((net.minecraft.nbt.IntArrayTag) entry).getAsIntArray();
             if (b.length == 6) {
                 data.rooms.add(new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]));
@@ -136,7 +148,6 @@ public class BossRoomRegistry extends SavedData {
         return data;
     }
 
-    @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (BoundingBox room : this.rooms) {

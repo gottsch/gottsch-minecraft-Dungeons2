@@ -14,7 +14,7 @@ import mod.gottsch.neo.dungeons2.core.data.RoomRole;
 import mod.gottsch.neo.dungeons2.core.generator.dungeon.Coords2D;
 import mod.gottsch.neo.dungeons2.core.generator.dungeon.room.partition.ArcadePartitionShapeProvider;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.BeforeAll;
@@ -338,7 +338,7 @@ class ArcadePartitionTest {
 
     @Test
     void theArcadeIsRegisteredAndDecodesWithItsDefaults() {
-        assertTrue(PartitionShapeRegistry.ids().contains(ResourceLocation.fromNamespaceAndPath("dungeons2", "arcade")));
+        assertTrue(PartitionShapeRegistry.ids().contains(Identifier.fromNamespaceAndPath("dungeons2", "arcade")));
         PartitionPatternEntry entry = parse("{\"type\": \"dungeons2:arcade\", \"block\": \"" + WALL
                 + "\", \"config\": {\"keystone_block\": \"$ornament\"}}").result().orElseThrow();
         ArcadePartitionShape shape = (ArcadePartitionShape) entry.shape();

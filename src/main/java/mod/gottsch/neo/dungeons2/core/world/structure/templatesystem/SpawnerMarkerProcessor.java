@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.world.structure.templatesystem;
 
+import net.minecraft.nbt.NumericTag;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -40,7 +41,7 @@ import mod.gottsch.neo.dungeons2.core.world.BossRoomRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.server.level.ServerLevel;
@@ -107,8 +108,8 @@ import java.util.function.Supplier;
 public class SpawnerMarkerProcessor extends StructureProcessor implements LevelIndependentProcessor {
 
     /** The authoring marker block, as documented in {@code structures/README.md}. */
-    public static final ResourceLocation DEFAULT_MARKER_BLOCK =
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "spawner_marker");
+    public static final Identifier DEFAULT_MARKER_BLOCK =
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "spawner_marker");
 
     /**
      * Certainty. Every marker authored before {@code probability} existed states nothing, and a pool
@@ -122,8 +123,8 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     private static final String MAX_MOBS = "maxMobs";
     private static final String PROXIMITY = "proximity";
 
-    private final ResourceLocation mobSet;
-    private final Optional<ResourceLocation> bossMobSet;
+    private final Identifier mobSet;
+    private final Optional<Identifier> bossMobSet;
     /**
      * Which of {@link #bossMobSet}'s mobs the boss spawner will spawn, when the planner has already
      * decided (2026-09-10). Written into the spawner beside the set, never INSTEAD of it: the set the
@@ -131,10 +132,10 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
      * while that set still offers the mob. Normally injected by {@code DungeonStructure#pinBoss};
      * authoring it in a processor list would pin the same boss into every dungeon of that tier.
      */
-    private final Optional<ResourceLocation> bossMob;
-    private final Optional<ResourceLocation> escortMobSet;
-    private final Optional<ResourceLocation> rangedEscortMobSet;
-    private final ResourceLocation markerBlock;
+    private final Optional<Identifier> bossMob;
+    private final Optional<Identifier> escortMobSet;
+    private final Optional<Identifier> rangedEscortMobSet;
+    private final Identifier markerBlock;
     private final double proximity;
     private final float probability;
     private final SpawnerConfig.Kind kind;
@@ -142,18 +143,18 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     private final boolean ignoreLight;
 
     /** The proximity form, which is what every marker authored before vanilla spawners meant. */
-    public SpawnerMarkerProcessor(ResourceLocation mobSet, ResourceLocation markerBlock, double proximity) {
+    public SpawnerMarkerProcessor(Identifier mobSet, Identifier markerBlock, double proximity) {
         this(mobSet, markerBlock, proximity, SpawnerConfig.Kind.PROXIMITY);
     }
 
-    public SpawnerMarkerProcessor(ResourceLocation mobSet, ResourceLocation markerBlock, double proximity,
+    public SpawnerMarkerProcessor(Identifier mobSet, Identifier markerBlock, double proximity,
                                   SpawnerConfig.Kind kind) {
         this(mobSet, Optional.empty(), Optional.empty(), Optional.empty(),
                 markerBlock, proximity, kind);
     }
 
-    public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
-                                  ResourceLocation markerBlock, double proximity,
+    public SpawnerMarkerProcessor(Identifier mobSet, Optional<Identifier> bossMobSet,
+                                  Identifier markerBlock, double proximity,
                                   SpawnerConfig.Kind kind) {
         this(mobSet, bossMobSet, Optional.empty(), Optional.empty(),
                 markerBlock, proximity, kind);
@@ -164,19 +165,19 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
      * {@link #DEFAULT_PROBABILITY}, so a pool that says nothing converts every marker exactly as
      * before.
      */
-    public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
-                                  Optional<ResourceLocation> escortMobSet,
-                                  Optional<ResourceLocation> rangedEscortMobSet,
-                                  ResourceLocation markerBlock, double proximity,
+    public SpawnerMarkerProcessor(Identifier mobSet, Optional<Identifier> bossMobSet,
+                                  Optional<Identifier> escortMobSet,
+                                  Optional<Identifier> rangedEscortMobSet,
+                                  Identifier markerBlock, double proximity,
                                   SpawnerConfig.Kind kind) {
         this(mobSet, bossMobSet, escortMobSet, rangedEscortMobSet, markerBlock, proximity,
                 DEFAULT_PROBABILITY, kind);
     }
 
-    public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
-                                  Optional<ResourceLocation> escortMobSet,
-                                  Optional<ResourceLocation> rangedEscortMobSet,
-                                  ResourceLocation markerBlock, double proximity,
+    public SpawnerMarkerProcessor(Identifier mobSet, Optional<Identifier> bossMobSet,
+                                  Optional<Identifier> escortMobSet,
+                                  Optional<Identifier> rangedEscortMobSet,
+                                  Identifier markerBlock, double proximity,
                                   float probability,
                                   SpawnerConfig.Kind kind) {
         this(mobSet, bossMobSet, Optional.empty(), escortMobSet, rangedEscortMobSet, markerBlock,
@@ -184,11 +185,11 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     }
 
     /** With a boss already drawn at planning time &mdash; see {@link #bossMob}. Honours light. */
-    public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
-                                  Optional<ResourceLocation> bossMob,
-                                  Optional<ResourceLocation> escortMobSet,
-                                  Optional<ResourceLocation> rangedEscortMobSet,
-                                  ResourceLocation markerBlock, double proximity,
+    public SpawnerMarkerProcessor(Identifier mobSet, Optional<Identifier> bossMobSet,
+                                  Optional<Identifier> bossMob,
+                                  Optional<Identifier> escortMobSet,
+                                  Optional<Identifier> rangedEscortMobSet,
+                                  Identifier markerBlock, double proximity,
                                   float probability,
                                   SpawnerConfig.Kind kind) {
         this(mobSet, bossMobSet, bossMob, escortMobSet, rangedEscortMobSet, markerBlock, proximity,
@@ -196,11 +197,11 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     }
 
     /** The full form, which is what the codec builds. */
-    public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
-                                  Optional<ResourceLocation> bossMob,
-                                  Optional<ResourceLocation> escortMobSet,
-                                  Optional<ResourceLocation> rangedEscortMobSet,
-                                  ResourceLocation markerBlock, double proximity,
+    public SpawnerMarkerProcessor(Identifier mobSet, Optional<Identifier> bossMobSet,
+                                  Optional<Identifier> bossMob,
+                                  Optional<Identifier> escortMobSet,
+                                  Optional<Identifier> rangedEscortMobSet,
+                                  Identifier markerBlock, double proximity,
                                   float probability,
                                   SpawnerConfig.Kind kind, boolean ignoreLight) {
         this.mobSet = mobSet;
@@ -216,12 +217,12 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     }
 
     /** The tier's boss set, if this list names one. Read at planning time to draw the boss. */
-    public Optional<ResourceLocation> bossMobSet() {
+    public Optional<Identifier> bossMobSet() {
         return this.bossMobSet;
     }
 
     /** The pinned boss, if the planner drew one. See {@link #bossMob}. */
-    public Optional<ResourceLocation> bossMob() {
+    public Optional<Identifier> bossMob() {
         return this.bossMob;
     }
 
@@ -230,7 +231,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
      * The boss SET is left exactly as the tier assigned it; everything else is carried over too, so
      * the pinned room weathers and garrisons exactly as the tier's list says.
      */
-    public SpawnerMarkerProcessor withBossMob(ResourceLocation mob) {
+    public SpawnerMarkerProcessor withBossMob(Identifier mob) {
         return new SpawnerMarkerProcessor(this.mobSet, this.bossMobSet, Optional.of(mob),
                 this.escortMobSet, this.rangedEscortMobSet, this.markerBlock, this.proximity,
                 this.probability, this.kind, this.ignoreLight);
@@ -243,27 +244,27 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
      */
     public static MapCodec<SpawnerMarkerProcessor> codec(Supplier<StructureProcessorType<?>> type) {
         MapCodec<SpawnerMarkerProcessor> codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("mob_set").forGetter(p -> p.mobSet),
+                Identifier.CODEC.fieldOf("mob_set").forGetter(p -> p.mobSet),
                 // Strict, unlike its neighbours: a misspelled value here would otherwise decode to
                 // Optional.empty() and the boss marker would quietly take the pool's ordinary set --
                 // a boss room whose boss is a skeleton, reported by nothing. The neighbours predate
                 // the closed-schema rule and are left alone; see ChestMarkerProcessor's codec note.
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "boss_mob_set")
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "boss_mob_set")
                         .forGetter(p -> p.bossMobSet),
                 // In the codec, not merely a field, because the pinned list is written INLINE into
                 // the boss room's pool element and saved with the structure piece. A field the codec
                 // did not carry would survive generation and vanish on the first chunk reload.
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "boss_mob")
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "boss_mob")
                         .forGetter(p -> p.bossMob),
                 // The boss's guard, split by the role the template authored. Strict for the same
                 // reason as boss_mob_set: a misspelling here would silently garrison a large
                 // dungeon's boss room with the small tier's mobs, which is the fault this whole
                 // set of fields exists to remove.
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "escort_mob_set")
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "escort_mob_set")
                         .forGetter(p -> p.escortMobSet),
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "ranged_escort_mob_set")
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "ranged_escort_mob_set")
                         .forGetter(p -> p.rangedEscortMobSet),
-                ResourceLocation.CODEC.optionalFieldOf("marker_block", DEFAULT_MARKER_BLOCK)
+                Identifier.CODEC.optionalFieldOf("marker_block", DEFAULT_MARKER_BLOCK)
                         .forGetter(p -> p.markerBlock),
                 // Required, and deliberately NOT defaulted -- same reasoning as the scheme slot's
                 // (see SpawnerConfig): a default here is a number in Java deciding how far away
@@ -349,7 +350,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
         // The tier's set when this marker declared itself the boss, otherwise the ordinary chain.
         // Resolved once here and passed down, so the log line, the vanilla cage and the proximity
         // block cannot disagree about which set fired -- the same reason Overrides itself exists.
-        ResourceLocation resolvedSet = resolveMobSet(current, overrides);
+        Identifier resolvedSet = resolveMobSet(current, overrides);
         // Diagnostic, because every failure downstream of here is invisible: the block this
         // produces cannot be seen, and a spawner that never fires looks exactly like a spawner
         // that was never placed. One line per conversion, at the position it happened.
@@ -439,7 +440,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
 
     /** The form used in {@code processBlock}, taking the already-resolved set. */
     CompoundTag vanillaSpawnerTag(RandomSource random, Overrides overrides,
-                                  ResourceLocation resolvedSet) {
+                                  Identifier resolvedSet) {
         List<WeightedMob> mobs = MobSetDataRegistry.get(resolvedSet)
                 .map(VanillaSpawnerNbt::usableMobs)
                 .orElseGet(List::of);
@@ -466,11 +467,11 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
             CompoundTag tag = new CompoundTag();
             tag.putString("id", VANILLA_SPAWNER_ENTITY);
             tag.put(VanillaSpawnerNbt.SPAWN_DATA,
-                    TagParser.parseTag(VanillaSpawnerNbt.spawnData(shown, anyLight)));
+                    TagParser.parseCompoundFully(VanillaSpawnerNbt.spawnData(shown, anyLight)));
             // SpawnPotentials is a LIST, and TagParser only parses a compound -- so it is wrapped
             // and unwrapped, the same trick DungeonPiece#parseNbtValue uses for the other route.
             tag.put(VanillaSpawnerNbt.SPAWN_POTENTIALS,
-                    TagParser.parseTag("{v:" + VanillaSpawnerNbt.spawnPotentials(mobs, anyLight) + "}").get("v"));
+                    TagParser.parseCompoundFully("{v:" + VanillaSpawnerNbt.spawnPotentials(mobs, anyLight) + "}").get("v"));
             VanillaSpawnerNbt.tuning(spawnCount).forEach((k, v) -> tag.putInt(k, Integer.parseInt(v)));
             // A cage has no field for depth, so it goes in Forge's persistent data -- the same place
             // RoomSpawnerGenerator puts it, and where EchelonSpawnEvent reads it. Both keys or
@@ -513,7 +514,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
      * which is what lets a boss room be probed by tooling and tests that use an ordinary
      * processor list.</p>
      */
-    private ResourceLocation resolveMobSet(StructureTemplate.StructureBlockInfo current,
+    private Identifier resolveMobSet(StructureTemplate.StructureBlockInfo current,
                                            Overrides overrides) {
         if (bossMobSet.isPresent() && flagged(current, SpawnerMarkerBlockEntity.BOSS)) {
             return bossMobSet.get();
@@ -534,7 +535,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     /** Whether this marker set the given boolean role flag. */
     static boolean flagged(StructureTemplate.StructureBlockInfo current, String flag) {
         CompoundTag nbt = current.nbt();
-        return nbt != null && nbt.getBoolean(flag);
+        return nbt != null && nbt.getBooleanOr(flag, false);
     }
 
     /** Whether this individual marker declared itself the dungeon's boss spawner. */
@@ -603,7 +604,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     }
 
     boolean isSpawnerMarker(StructureTemplate.StructureBlockInfo info) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(info.state().getBlock());
+        Identifier id = BuiltInRegistries.BLOCK.getKey(info.state().getBlock());
         return markerBlock.equals(id);
     }
 
@@ -625,10 +626,10 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
      * again here is the bug that shipped in the first draft of the tier split: a boss marker with a
      * leftover {@code mobSetName} took the template's set back off the tier.</p>
      */
-    CompoundTag spawnerTag(Overrides overrides, ResourceLocation resolvedSet) {
+    CompoundTag spawnerTag(Overrides overrides, Identifier resolvedSet) {
         CompoundTag tag = new CompoundTag();
         // The block-entity type's registry id, which is what vanilla's placeInWorld loads against.
-        tag.putString("id", ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "mob_set_spawner").toString());
+        tag.putString("id", Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "mob_set_spawner").toString());
         tag.putString(MOB_SET_NAME, resolvedSet.toString());
         MobRange range = overrides.mobRange(resolvedSet);
         tag.putInt(MIN_MOBS, range.min());
@@ -667,7 +668,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
             return new Overrides(current.nbt());
         }
 
-        ResourceLocation mobSet(ResourceLocation pooled) {
+        Identifier mobSet(Identifier pooled) {
             String stated = string(SpawnerMarkerBlockEntity.MOB_SET_NAME);
             if (stated == null) {
                 return pooled;
@@ -675,7 +676,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
             // tryParse, not the constructor: a typo in a hand-authored /data merge would otherwise
             // throw out of a worldgen thread, and an unparseable id is exactly the case where
             // falling back to the pool's set leaves a working dungeon and a WARN to read.
-            ResourceLocation parsed = ResourceLocation.tryParse(stated);
+            Identifier parsed = Identifier.tryParse(stated);
             if (parsed == null) {
                 Dungeons.LOGGER.warn("[D2-SPAWNER] marker names an unparseable mob set '{}';"
                         + " using the pool's {} instead", stated, pooled);
@@ -685,15 +686,15 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
         }
 
         double proximity(double pooled) {
-            return nbt != null && nbt.contains(SpawnerMarkerBlockEntity.PROXIMITY, Tag.TAG_ANY_NUMERIC)
-                    ? nbt.getDouble(SpawnerMarkerBlockEntity.PROXIMITY) : pooled;
+            return nbt != null && (nbt.get(SpawnerMarkerBlockEntity.PROXIMITY) instanceof NumericTag)
+                    ? nbt.getDoubleOr(SpawnerMarkerBlockEntity.PROXIMITY, 0D) : pooled;
         }
 
         /**
          * This marker's count: its own {@code minMobs}/{@code maxMobs} where stated, the set's
          * {@code count} where not. No depth bonus &mdash; the marker route has never had the band.
          */
-        MobRange mobRange(ResourceLocation resolvedSet) {
+        MobRange mobRange(Identifier resolvedSet) {
             return MobRange.resolve(integer(SpawnerMarkerBlockEntity.MIN_MOBS),
                     integer(SpawnerMarkerBlockEntity.MAX_MOBS), resolvedSet, 0);
         }
@@ -705,10 +706,10 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
          */
         float probability(float pooled) {
             if (nbt == null
-                    || !nbt.contains(SpawnerMarkerBlockEntity.PROBABILITY, Tag.TAG_ANY_NUMERIC)) {
+                    || !(nbt.get(SpawnerMarkerBlockEntity.PROBABILITY) instanceof NumericTag)) {
                 return pooled;
             }
-            float stated = nbt.getFloat(SpawnerMarkerBlockEntity.PROBABILITY);
+            float stated = nbt.getFloatOr(SpawnerMarkerBlockEntity.PROBABILITY, 0F);
             return Math.max(0.0F, Math.min(1.0F, stated));
         }
 
@@ -739,8 +740,8 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
 
         /** This marker's {@code ignoreLight} where stated, the pool's where not. */
         boolean ignoreLight(boolean pooled) {
-            return nbt != null && nbt.contains(SpawnerMarkerBlockEntity.IGNORE_LIGHT, Tag.TAG_ANY_NUMERIC)
-                    ? nbt.getBoolean(SpawnerMarkerBlockEntity.IGNORE_LIGHT) : pooled;
+            return nbt != null && (nbt.get(SpawnerMarkerBlockEntity.IGNORE_LIGHT) instanceof NumericTag)
+                    ? nbt.getBooleanOr(SpawnerMarkerBlockEntity.IGNORE_LIGHT, false) : pooled;
         }
 
         /** The motif the author stated, if any. */
@@ -749,16 +750,16 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
         }
 
         private String string(String key) {
-            if (nbt == null || !nbt.contains(key, Tag.TAG_STRING)) {
+            if (nbt == null || !nbt.contains(key)) {
                 return null;
             }
-            String value = nbt.getString(key);
+            String value = nbt.getStringOr(key, "");
             return value.isEmpty() ? null : value;
         }
 
         private Optional<Integer> integer(String key) {
-            return nbt != null && nbt.contains(key, Tag.TAG_ANY_NUMERIC)
-                    ? Optional.of(nbt.getInt(key)) : Optional.empty();
+            return nbt != null && (nbt.get(key) instanceof NumericTag)
+                    ? Optional.of(nbt.getIntOr(key, 0)) : Optional.empty();
         }
     }
 

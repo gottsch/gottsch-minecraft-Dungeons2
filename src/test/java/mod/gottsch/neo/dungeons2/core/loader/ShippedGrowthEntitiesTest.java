@@ -186,7 +186,7 @@ class ShippedGrowthEntitiesTest {
 
     private static java.util.List<Path> processorLists() throws IOException {
         try {
-            var url = ShippedGrowthEntitiesTest.class.getResource(PROCESSOR_LISTS);
+            var url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(PROCESSOR_LISTS);
             assertNotNull(url, "missing " + PROCESSOR_LISTS);
             try (Stream<Path> files = Files.walk(Paths.get(url.toURI()))) {
                 return files.filter(f -> f.toString().endsWith(".json")).toList();

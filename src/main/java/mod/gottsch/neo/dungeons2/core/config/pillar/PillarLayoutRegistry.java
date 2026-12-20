@@ -21,12 +21,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.config.registry.PatternTypeRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Set;
 
 /**
- * The open set of {@link PillarLayoutPattern} types, keyed by {@link ResourceLocation} so another
+ * The open set of {@link PillarLayoutPattern} types, keyed by {@link Identifier} so another
  * mod can add one and a datapack can name it as {@code "type": "yourmod:yourlayout"}.
  *
  * <p>Machinery, and the reasoning behind it, live in {@link PatternTypeRegistry}.</p>
@@ -39,15 +39,15 @@ public final class PillarLayoutRegistry {
     private PillarLayoutRegistry() {}
 
     /** Registers a layout type. Call from your mod's common setup, before any datapack load. */
-    public static void register(ResourceLocation id, MapCodec<? extends PillarLayoutPattern> codec) {
+    public static void register(Identifier id, MapCodec<? extends PillarLayoutPattern> codec) {
         TYPES.register(id, codec);
     }
 
     static void register(String path, MapCodec<? extends PillarLayoutPattern> codec) {
-        register(ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, path), codec);
+        register(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, path), codec);
     }
 
-    public static Set<ResourceLocation> ids() {
+    public static Set<Identifier> ids() {
         return TYPES.ids();
     }
 

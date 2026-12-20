@@ -19,7 +19,7 @@ package mod.gottsch.neo.dungeons2.core.config;
 
 import mod.gottsch.neo.dungeons2.Dungeons;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Static lookup helpers for the {@link DungeonGenerationConfigRegistries#GENERATION_CONFIG}
@@ -30,7 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 public class DungeonGenerationConfigHelper {
 
     /** The single shipped entry: {@code data/dungeons2/dungeons2/generation_config/default.json}. */
-    public static final ResourceLocation DEFAULT_ID = ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "default");
+    public static final Identifier DEFAULT_ID = Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "default");
 
     private DungeonGenerationConfigHelper() {}
 
@@ -40,8 +40,8 @@ public class DungeonGenerationConfigHelper {
      * callers never deal with null.
      */
     public static DungeonGenerationConfig get(RegistryAccess registryAccess) {
-        return registryAccess.registry(DungeonGenerationConfigRegistries.GENERATION_CONFIG)
-                .map(registry -> registry.get(DEFAULT_ID))
+        return registryAccess.lookup(DungeonGenerationConfigRegistries.GENERATION_CONFIG)
+                .map(registry -> registry.getValue(DEFAULT_ID))
                 .map(config -> config != null ? config : DungeonGenerationConfig.DEFAULT)
                 .orElse(DungeonGenerationConfig.DEFAULT);
     }

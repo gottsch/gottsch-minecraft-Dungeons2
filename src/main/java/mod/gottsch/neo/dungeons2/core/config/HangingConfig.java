@@ -65,7 +65,7 @@ public record HangingConfig(int minCount, int maxCount, HangingPlacement placeme
                 SizeGate.UNBOUNDED);
     }
 
-    public static final String DEFAULT_CHAIN = "minecraft:chain";
+    public static final String DEFAULT_CHAIN = "minecraft:iron_chain";
 
     /**
      * Which ceiling cells a hanging may hang from. The same kind of closed candidate-set enum as

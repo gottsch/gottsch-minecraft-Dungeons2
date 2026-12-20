@@ -19,7 +19,7 @@ package mod.gottsch.neo.dungeons2.core.config;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -68,8 +68,8 @@ public record MotifConfigFragment(Optional<WallConfig> wall, Optional<CeilingCon
                                   Map<String, String> palette,
                                   Optional<EchelonConfig> echelon,
                                   Optional<List<TombBand>> tombContentsByFloorIndex,
-                                  Optional<ResourceLocation> biome,
-                                  Map<String, ResourceLocation> templateBiomes) {
+                                  Optional<Identifier> biome,
+                                  Map<String, Identifier> templateBiomes) {
 
     /** The shape before {@code template_biomes}. */
     public MotifConfigFragment(Optional<WallConfig> wall, Optional<CeilingConfig> ceiling,
@@ -82,7 +82,7 @@ public record MotifConfigFragment(Optional<WallConfig> wall, Optional<CeilingCon
                                Map<String, String> palette,
                                Optional<EchelonConfig> echelon,
                                Optional<List<TombBand>> tombContentsByFloorIndex,
-                               Optional<ResourceLocation> biome) {
+                               Optional<Identifier> biome) {
         this(wall, ceiling, door, corridor, floor, schemes, mobSetsByFloorIndex,
                 chestLootByFloorIndex, templateLimits, strataByFloorIndex, palette, echelon,
                 tombContentsByFloorIndex, biome, Map.of());
@@ -236,11 +236,11 @@ public record MotifConfigFragment(Optional<WallConfig> wall, Optional<CeilingCon
                             "tomb_contents_by_floor_index")
                     .forGetter(MotifConfigFragment::tombContentsByFloorIndex),
             // One id, replaced by the last fragment that names one, like `echelon`.
-            Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "biome")
+            Codecs.strictOptionalFieldOf(Identifier.CODEC, "biome")
                     .forGetter(MotifConfigFragment::biome),
             // MERGED BY KEY, like template_limits: each entry is one prefab's own mood,
             // so an addon can give its prefab one without restating the shipped entries.
-            Codecs.strictOptionalFieldOf(Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC),
+            Codecs.strictOptionalFieldOf(Codec.unboundedMap(Codec.STRING, Identifier.CODEC),
                             "template_biomes", Map.of())
                     .forGetter(MotifConfigFragment::templateBiomes)
     ).apply(instance, MotifConfigFragment::new));
@@ -297,8 +297,8 @@ public record MotifConfigFragment(Optional<WallConfig> wall, Optional<CeilingCon
         Map<String, RoomScheme> schemes = new LinkedHashMap<>();
         Map<String, String> palette = new LinkedHashMap<>();
         Optional<EchelonConfig> echelon = Optional.empty();
-        Optional<ResourceLocation> biome = Optional.empty();
-        Map<String, ResourceLocation> templateBiomes = new LinkedHashMap<>();
+        Optional<Identifier> biome = Optional.empty();
+        Map<String, Identifier> templateBiomes = new LinkedHashMap<>();
 
         for (MotifConfigFragment fragment : fragments) {
             wall = fragment.wall().orElse(wall);

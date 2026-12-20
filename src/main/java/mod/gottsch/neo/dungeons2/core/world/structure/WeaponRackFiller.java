@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.world.structure;
 
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import mod.gottsch.forge.dungeonblocks.core.block.WeaponRackBlock;
@@ -27,7 +28,7 @@ import mod.gottsch.neo.dungeons2.core.generator.dungeon.room.RoomFurnitureGenera
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.WorldGenLevel;
@@ -111,7 +112,8 @@ public final class WeaponRackFiller {
             if (weapon.isEmpty()) {
                 continue;
             }
-            CompoundTag item = (CompoundTag) weapon.save(server.registryAccess());
+            CompoundTag item = (CompoundTag) ItemStack.CODEC.encodeStart(
+                    server.registryAccess().createSerializationContext(NbtOps.INSTANCE), weapon).getOrThrow();
             item.putByte(SLOT, (byte) slot);
             items.add(item);
         }
@@ -120,7 +122,7 @@ public final class WeaponRackFiller {
 
     /** The first rackable item {@code table} rolls, or {@link ItemStack#EMPTY}. */
     private static ItemStack roll(ServerLevel server, BlockPos pos, String table, long seed) {
-        ResourceLocation id = ResourceLocation.tryParse(table);
+        Identifier id = Identifier.tryParse(table);
         // 1.21 hands back LootTable.EMPTY for a table that does not exist, never null
         Optional<LootTable> lootTable = id == null ? Optional.empty()
                 : Optional.of(server.getServer().reloadableRegistries()

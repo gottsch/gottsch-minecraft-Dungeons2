@@ -20,13 +20,15 @@ package mod.gottsch.neo.dungeons2.core.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import mod.gottsch.neo.dungeons2.core.entity.projectile.Boulder;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
 
 /**
  * Draws a {@link Boulder} as the block it was torn from, tumbling.
@@ -43,39 +45,53 @@ import net.minecraft.resources.ResourceLocation;
  *
  * @author Mark Gottschling on Sep 14, 2026
  */
-public class BoulderRenderer extends EntityRenderer<Boulder> {
+public class BoulderRenderer extends EntityRenderer<Boulder, BoulderRenderer.State> {
 
     /** A little under a block, so it reads as thrown rather than as a placed block drifting past. */
     private static final float SCALE = 0.85F;
 
+    private static final BlockDisplayContext DISPLAY = BlockDisplayContext.create();
+
+    private final BlockModelResolver blockModelResolver;
+
     public BoulderRenderer(EntityRendererProvider.Context context) {
         super(context);
+        this.blockModelResolver = context.getBlockModelResolver();
+    }
+
+    /** The block it was torn from, how far it has turned, and about which axes. */
+    public static class State extends EntityRenderState {
+        final BlockModelRenderState block = new BlockModelRenderState();
+        float spin;
+        int axis;
     }
 
     @Override
-    public void render(Boulder entity, float yaw, float partialTick, PoseStack poseStack,
-                       MultiBufferSource buffer, int packedLight) {
-        float spin = (entity.tickCount + partialTick) * Boulder.SPIN_DEGREES_PER_TICK;
-        int axis = Math.floorMod(entity.getId(), 3);
+    public State createRenderState() {
+        return new State();
+    }
 
+    @Override
+    public void extractRenderState(Boulder entity, State state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.spin = (entity.tickCount + partialTick) * Boulder.SPIN_DEGREES_PER_TICK;
+        state.axis = Math.floorMod(entity.getId(), 3);
+        this.blockModelResolver.update(state.block, entity.getBlockState(), DISPLAY);
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        int axis = state.axis;
         poseStack.pushPose();
         poseStack.scale(SCALE, SCALE, SCALE);
         // Two axes at once, at different rates, so it tumbles rather than spinning like a coin --
         // and which two is picked off the id, so no two rocks in a fight look like the same rock.
-        poseStack.mulPose((axis == 0 ? Axis.XP : axis == 1 ? Axis.YP : Axis.ZP).rotationDegrees(spin));
-        poseStack.mulPose((axis == 2 ? Axis.XP : Axis.ZP).rotationDegrees(spin * 0.6F));
+        poseStack.mulPose((axis == 0 ? Axis.XP : axis == 1 ? Axis.YP : Axis.ZP).rotationDegrees(state.spin));
+        poseStack.mulPose((axis == 2 ? Axis.XP : Axis.ZP).rotationDegrees(state.spin * 0.6F));
         // BlockState models are drawn from a corner, not from the middle.
         poseStack.translate(-0.5D, -0.5D, -0.5D);
-
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                entity.getBlockState(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+        state.block.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
-
-        super.render(entity, yaw, partialTick, poseStack, buffer, packedLight);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(Boulder entity) {
-        return TextureAtlas.LOCATION_BLOCKS;
+        super.submit(state, poseStack, collector, camera);
     }
 }

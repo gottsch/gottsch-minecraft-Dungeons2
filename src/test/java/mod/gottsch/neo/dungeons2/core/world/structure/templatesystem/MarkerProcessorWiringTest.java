@@ -171,7 +171,7 @@ class MarkerProcessorWiringTest {
 
     private static Set<String> listDirectory() {
         try {
-            URL url = MarkerProcessorWiringTest.class.getResource(DIR);
+            URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(DIR);
             assertNotNull(url, "Missing shipped directory " + DIR);
             Path dir = Paths.get(url.toURI());
             try (Stream<Path> files = Files.list(dir)) {

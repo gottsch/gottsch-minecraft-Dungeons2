@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.block;
 
+import net.minecraft.sounds.SoundEvents;
 import mod.gottsch.neo.dungeons2.core.block.entity.DungeonsBlockEntities;
 import mod.gottsch.neo.dungeons2.core.block.entity.MiningChestBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -44,7 +45,7 @@ import org.jetbrains.annotations.Nullable;
 public class MiningChestBlock extends ChestBlock {
 
     public MiningChestBlock(Properties properties) {
-        super(properties, DungeonsBlockEntities::miningChestType);
+        super(DungeonsBlockEntities::miningChestType, SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, properties);
     }
 
     @Override

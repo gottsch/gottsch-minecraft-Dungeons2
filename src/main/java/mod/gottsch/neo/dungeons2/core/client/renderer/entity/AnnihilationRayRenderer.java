@@ -22,13 +22,14 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import mod.gottsch.neo.dungeons2.core.client.renderer.DungeonsRenderTypes;
 import mod.gottsch.neo.dungeons2.core.entity.projectile.BeamMath;
 import mod.gottsch.neo.dungeons2.core.entity.projectile.AnnihilationRay;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -55,7 +56,7 @@ import org.joml.Matrix4f;
  *
  * @author Mark Gottschling on Sep 10, 2026
  */
-public class AnnihilationRayRenderer extends EntityRenderer<AnnihilationRay> {
+public class AnnihilationRayRenderer extends EntityRenderer<AnnihilationRay, AnnihilationRayRenderer.State> {
 
     /** Green, as a beholder's disintegration ray traditionally is. */
     private static final float GLOW_R = 0.35F, GLOW_G = 1.0F, GLOW_B = 0.25F;
@@ -82,61 +83,86 @@ public class AnnihilationRayRenderer extends EntityRenderer<AnnihilationRay> {
         super(context);
     }
 
+    /** The beam's two ends relative to the beam entity, and how it looks this frame. */
+    public static class State extends EntityRenderState {
+        boolean visible;
+        Vec3 origin = Vec3.ZERO;
+        Vec3 from = Vec3.ZERO;
+        Vec3 to = Vec3.ZERO;
+        boolean mirrored;
+    }
+
     @Override
-    public void render(AnnihilationRay beam, float yaw, float partialTick, PoseStack poseStack,
-                       MultiBufferSource buffer, int packedLight) {
+    public State createRenderState() {
+        return new State();
+    }
+
+    /** The whole beam, not the caster's eye: it must not vanish when the eye is off screen. */
+    @Override
+    protected AABB getBoundingBoxForCulling(AnnihilationRay beam) {
+        return beam.beamCullingBox();
+    }
+
+    @Override
+    public void extractRenderState(AnnihilationRay beam, State state, float partialTick) {
+        super.extractRenderState(beam, state, partialTick);
         Entity owner = beam.getOwner();
+        state.visible = owner != null;
         if (owner == null) {
             return;
         }
         Vec3 end = beam.getEnd();
-        Vec3 origin = AnnihilationRay.originToward(owner, end, partialTick);
-        Vec3 axis = end.subtract(origin);
+        state.origin = AnnihilationRay.originToward(owner, end, partialTick);
+        // The pose stack sits at the beam entity's interpolated position; every vertex is written
+        // relative to that.
+        Vec3 base = new Vec3(state.x, state.y, state.z);
+        state.from = state.origin.subtract(base);
+        state.to = end.subtract(base);
+        state.mirrored = beam.isReflecting();
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        super.submit(state, poseStack, collector, camera);
+        Vec3 from = state.from;
+        Vec3 to = state.to;
+        Vec3 axis = to.subtract(from);
         double length = axis.length();
-        if (length < 1.0E-3D) {
+        if (!state.visible || length < 1.0E-3D) {
             return;
         }
         Vec3 dir = axis.scale(1.0D / length);
 
-        // The pose stack sits at the beam entity's interpolated position; every vertex is written
-        // relative to that.
-        Vec3 base = new Vec3(Mth.lerp(partialTick, beam.xOld, beam.getX()),
-                Mth.lerp(partialTick, beam.yOld, beam.getY()),
-                Mth.lerp(partialTick, beam.zOld, beam.getZ()));
-        Vec3 from = origin.subtract(base);
-        Vec3 to = end.subtract(base);
-
-        Vec3 toCamera = this.entityRenderDispatcher.camera.getPosition().subtract(origin.add(axis.scale(0.5D)));
-        Vec3 facing = dir.cross(toCamera);
-        facing = facing.lengthSqr() < 1.0E-6D ? BeamMath.perpendicular(dir) : facing.normalize();
+        Vec3 toCamera = camera.pos.subtract(state.origin.add(axis.scale(0.5D)));
+        Vec3 cross = dir.cross(toCamera);
+        Vec3 facing = cross.lengthSqr() < 1.0E-6D ? BeamMath.perpendicular(dir) : cross.normalize();
         Vec3 side = BeamMath.perpendicular(dir);
         Vec3 otherSide = dir.cross(side);
 
-        float age = beam.tickCount + partialTick;
+        float age = state.ageInTicks;
         float fade = Math.min(1.0F, age / FADE_IN_TICKS)
                 * Mth.clamp((AnnihilationRay.LIFETIME_TICKS - age) / FADE_OUT_TICKS, 0.0F, 1.0F);
         float flicker = 0.85F + 0.15F * Mth.sin(age * 1.7F);
         float a = fade * flicker;
 
-        boolean mirrored = beam.isReflecting();
+        boolean mirrored = state.mirrored;
         float gr = mirrored ? MIRROR_GLOW_R : GLOW_R, gg = mirrored ? MIRROR_GLOW_G : GLOW_G,
                 gb = mirrored ? MIRROR_GLOW_B : GLOW_B;
         float cr = mirrored ? MIRROR_CORE_R : CORE_R, cg = mirrored ? MIRROR_CORE_G : CORE_G,
                 cb = mirrored ? MIRROR_CORE_B : CORE_B;
-
-        VertexConsumer consumer = buffer.getBuffer(DungeonsRenderTypes.BEAM);
-        Matrix4f pose = poseStack.last().pose();
-        ribbon(consumer, pose, from, to, side, GLOW_WIDTH * flicker, gr, gg, gb, 0.28F * a);
-        ribbon(consumer, pose, from, to, otherSide, GLOW_WIDTH * flicker, gr, gg, gb, 0.28F * a);
-        ribbon(consumer, pose, from, to, facing, INNER_WIDTH, gr, gg, gb, 0.7F * a);
-        ribbon(consumer, pose, from, to, facing, CORE_WIDTH, cr, cg, cb, a);
-
-        // The flare at the shield swells while it reflects, so the point of contact reads too.
         Vec3 up = toCamera.lengthSqr() < 1.0E-6D ? otherSide : facing.cross(toCamera.normalize());
-        flare(consumer, pose, to, facing, up, FLARE_SIZE * flicker * (mirrored ? 1.6F : 1.0F),
-                gr, gg, gb, (mirrored ? 0.9F : 0.6F) * a);
 
-        super.render(beam, yaw, partialTick, poseStack, buffer, packedLight);
+        collector.submitCustomGeometry(poseStack, DungeonsRenderTypes.BEAM, (last, consumer) -> {
+            Matrix4f pose = last.pose();
+            ribbon(consumer, pose, from, to, side, GLOW_WIDTH * flicker, gr, gg, gb, 0.28F * a);
+            ribbon(consumer, pose, from, to, otherSide, GLOW_WIDTH * flicker, gr, gg, gb, 0.28F * a);
+            ribbon(consumer, pose, from, to, facing, INNER_WIDTH, gr, gg, gb, 0.7F * a);
+            ribbon(consumer, pose, from, to, facing, CORE_WIDTH, cr, cg, cb, a);
+
+            // The flare at the shield swells while it reflects, so the point of contact reads too.
+            flare(consumer, pose, to, facing, up, FLARE_SIZE * flicker * (mirrored ? 1.6F : 1.0F),
+                    gr, gg, gb, (mirrored ? 0.9F : 0.6F) * a);
+        });
     }
 
     /** A ribbon of half-width {@code width} along {@code side}, opaque on its axis, clear at its edges. */
@@ -177,11 +203,5 @@ public class AnnihilationRayRenderer extends EntityRenderer<AnnihilationRay> {
     private static void vertex(VertexConsumer consumer, Matrix4f pose, Vec3 at,
                                float r, float g, float b, float a) {
         consumer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(r, g, b, a);
-    }
-
-    /** Unused: the beam is untextured. {@code EntityRenderer} requires an answer. */
-    @Override
-    public ResourceLocation getTextureLocation(AnnihilationRay beam) {
-        return TextureAtlas.LOCATION_BLOCKS;
     }
 }

@@ -96,17 +96,17 @@ class BossRoomAuthoringTest {
         List<String> offenders = new ArrayList<>();
         for (Path template : endRooms()) {
             for (CompoundTag marker : markers(template)) {
-                if (!marker.getBoolean("boss")) {
+                if (!marker.getBooleanOr("boss", false)) {
                     continue;
                 }
-                String id = marker.getString("id");
+                String id = marker.getStringOr("id", "");
                 if (CHEST_MARKER.equals(id) && marker.contains(ChestMarkerBlockEntity.LOOT_TABLE)) {
                     offenders.add(template.getFileName() + ": boss chest also names lootTable "
-                            + marker.getString(ChestMarkerBlockEntity.LOOT_TABLE));
+                            + marker.getStringOr(ChestMarkerBlockEntity.LOOT_TABLE, ""));
                 }
                 if (SPAWNER_MARKER.equals(id) && marker.contains(SpawnerMarkerBlockEntity.MOB_SET_NAME)) {
                     offenders.add(template.getFileName() + ": boss spawner also names mobSetName "
-                            + marker.getString(SpawnerMarkerBlockEntity.MOB_SET_NAME));
+                            + marker.getStringOr(SpawnerMarkerBlockEntity.MOB_SET_NAME, ""));
                 }
             }
         }
@@ -140,12 +140,12 @@ class BossRoomAuthoringTest {
             int chests = 0;
             int spawners = 0;
             for (CompoundTag marker : markers(template)) {
-                if (!marker.getBoolean("boss")) {
+                if (!marker.getBooleanOr("boss", false)) {
                     continue;
                 }
-                if (CHEST_MARKER.equals(marker.getString("id"))) {
+                if (CHEST_MARKER.equals(marker.getStringOr("id", ""))) {
                     chests++;
-                } else if (SPAWNER_MARKER.equals(marker.getString("id"))) {
+                } else if (SPAWNER_MARKER.equals(marker.getStringOr("id", ""))) {
                     spawners++;
                 }
             }
@@ -175,11 +175,11 @@ class BossRoomAuthoringTest {
         List<String> unnamed = new ArrayList<>();
         for (Path template : endRooms()) {
             for (CompoundTag marker : markers(template)) {
-                if (!SPAWNER_MARKER.equals(marker.getString("id")) || marker.getBoolean("boss")) {
+                if (!SPAWNER_MARKER.equals(marker.getStringOr("id", "")) || marker.getBooleanOr("boss", false)) {
                     continue;
                 }
-                boolean role = marker.getBoolean(SpawnerMarkerBlockEntity.ESCORT)
-                        || marker.getBoolean(SpawnerMarkerBlockEntity.RANGED_ESCORT);
+                boolean role = marker.getBooleanOr(SpawnerMarkerBlockEntity.ESCORT, false)
+                        || marker.getBooleanOr(SpawnerMarkerBlockEntity.RANGED_ESCORT, false);
                 if (!role && !marker.contains(SpawnerMarkerBlockEntity.MOB_SET_NAME)) {
                     unnamed.add(template.getFileName() + " at " + marker);
                 }
@@ -208,7 +208,7 @@ class BossRoomAuthoringTest {
                 int roles = 0;
                 for (String flag : List.of("boss", SpawnerMarkerBlockEntity.ESCORT,
                         SpawnerMarkerBlockEntity.RANGED_ESCORT)) {
-                    if (marker.getBoolean(flag)) {
+                    if (marker.getBooleanOr(flag, false)) {
                         roles++;
                     }
                 }
@@ -238,13 +238,13 @@ class BossRoomAuthoringTest {
     /** Every block-entity tag in the template that is one of the two marker kinds. */
     private static List<CompoundTag> markers(Path template) {
         List<CompoundTag> found = new ArrayList<>();
-        for (Tag blockTag : read(template).getList("blocks", Tag.TAG_COMPOUND)) {
+        for (Tag blockTag : read(template).getListOrEmpty("blocks")) {
             CompoundTag block = (CompoundTag) blockTag;
             if (!block.contains("nbt")) {
                 continue;
             }
-            CompoundTag data = block.getCompound("nbt");
-            String id = data.getString("id");
+            CompoundTag data = block.getCompoundOrEmpty("nbt");
+            String id = data.getStringOr("id", "");
             if (CHEST_MARKER.equals(id) || SPAWNER_MARKER.equals(id)) {
                 found.add(data);
             }
@@ -282,7 +282,7 @@ class BossRoomAuthoringTest {
     }
 
     private static List<Path> poolFiles() {
-        URL url = BossRoomAuthoringTest.class.getResource(END_ROOM_POOLS);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(END_ROOM_POOLS);
         if (url == null) {
             return fail("no end_rooms pools at " + END_ROOM_POOLS);
         }
@@ -345,15 +345,15 @@ class BossRoomAuthoringTest {
         List<String> offenders = new ArrayList<>();
         for (Path template : endRooms()) {
             for (CompoundTag marker : markers(template)) {
-                String id = marker.getString("id");
+                String id = marker.getStringOr("id", "");
                 String named = null;
                 String field = null;
                 if (CHEST_MARKER.equals(id) && marker.contains(ChestMarkerBlockEntity.LOOT_TABLE)) {
-                    named = marker.getString(ChestMarkerBlockEntity.LOOT_TABLE);
+                    named = marker.getStringOr(ChestMarkerBlockEntity.LOOT_TABLE, "");
                     field = "lootTable";
                 } else if (SPAWNER_MARKER.equals(id)
                         && marker.contains(SpawnerMarkerBlockEntity.MOB_SET_NAME)) {
-                    named = marker.getString(SpawnerMarkerBlockEntity.MOB_SET_NAME);
+                    named = marker.getStringOr(SpawnerMarkerBlockEntity.MOB_SET_NAME, "");
                     field = "mobSetName";
                 }
                 if (named != null && tierScoped.contains(named)) {
@@ -407,7 +407,7 @@ class BossRoomAuthoringTest {
     }
 
     private static List<Path> tierListFiles() {
-        URL url = BossRoomAuthoringTest.class.getResource(PROCESSOR_LISTS);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(PROCESSOR_LISTS);
         if (url == null) {
             return fail("no processor lists at " + PROCESSOR_LISTS);
         }
@@ -442,7 +442,7 @@ class BossRoomAuthoringTest {
     }
 
     private static List<Path> endRooms() {
-        URL url = BossRoomAuthoringTest.class.getResource(END_ROOMS);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(END_ROOMS);
         if (url == null) {
             return fail("no end room content at " + END_ROOMS);
         }

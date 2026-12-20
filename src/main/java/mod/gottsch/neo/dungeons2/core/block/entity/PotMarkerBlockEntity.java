@@ -20,6 +20,9 @@ package mod.gottsch.neo.dungeons2.core.block.entity;
 import mod.gottsch.neo.dungeons2.core.data.PotionEffectSpec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import mod.gottsch.neo.dungeons2.core.util.TagBridge;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.core.BlockPos;
@@ -99,62 +102,70 @@ public class PotMarkerBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = TagBridge.read(input);
+        HolderLookup.Provider registries = input.lookup();
         if (tag.contains(PROBABILITY)) {
-            this.probability = Math.max(0.0F, Math.min(1.0F, tag.getFloat(PROBABILITY)));
+            this.probability = Math.max(0.0F, Math.min(1.0F, tag.getFloatOr(PROBABILITY, 0F)));
         }
         if (tag.contains(MIN_COUNT)) {
-            this.minCount = Math.max(0, tag.getInt(MIN_COUNT));
+            this.minCount = Math.max(0, tag.getIntOr(MIN_COUNT, 0));
         }
         if (tag.contains(MAX_COUNT)) {
-            this.maxCount = Math.max(0, tag.getInt(MAX_COUNT));
+            this.maxCount = Math.max(0, tag.getIntOr(MAX_COUNT, 0));
         }
         // A max under min is an authoring slip, not a reason to place nothing: clamping up reads as
         // "at least this many", which is what someone who typed them the wrong way round meant.
         this.maxCount = Math.max(this.minCount, this.maxCount);
         if (tag.contains(LOOT_TABLE)) {
-            String table = tag.getString(LOOT_TABLE);
+            String table = tag.getStringOr(LOOT_TABLE, "");
             this.lootTable = table.isEmpty() ? null : table;
         }
-        if (tag.contains(VARIANTS, Tag.TAG_LIST)) {
+        if (tag.contains(VARIANTS)) {
             List<Variant> read = new ArrayList<>();
-            ListTag list = tag.getList(VARIANTS, Tag.TAG_COMPOUND);
+            ListTag list = tag.getListOrEmpty(VARIANTS);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                String entity = entry.getString(ENTITY);
+                CompoundTag entry = list.getCompoundOrEmpty(i);
+                String entity = entry.getStringOr(ENTITY, "");
                 if (entity.isEmpty()) {
                     continue;
                 }
                 // A missing or zero weight means 1, not "never drawn". An author writing a bare
                 // entity id means they want it, and a silently undrawable variant is the kind of
                 // thing that is only noticed several dungeons later.
-                int weight = entry.contains(WEIGHT) ? Math.max(1, entry.getInt(WEIGHT)) : 1;
+                int weight = entry.contains(WEIGHT) ? Math.max(1, entry.getIntOr(WEIGHT, 0)) : 1;
                 read.add(new Variant(entity, weight));
             }
             this.variants = List.copyOf(read);
         }
-        if (tag.contains(EFFECTS, Tag.TAG_LIST)) {
+        if (tag.contains(EFFECTS)) {
             List<PotionEffectSpec> read = new ArrayList<>();
-            ListTag list = tag.getList(EFFECTS, Tag.TAG_COMPOUND);
+            ListTag list = tag.getListOrEmpty(EFFECTS);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                String effect = entry.getString(EFFECT);
+                CompoundTag entry = list.getCompoundOrEmpty(i);
+                String effect = entry.getStringOr(EFFECT, "");
                 if (effect.isEmpty()) {
                     continue;
                 }
-                read.add(new PotionEffectSpec(effect, entry.getInt(AMPLIFIER),
+                read.add(new PotionEffectSpec(effect, entry.getIntOr(AMPLIFIER, 0),
                         // 0 ticks is an effect nobody would see. Default to 10 seconds so a marker
                         // that names an effect and nothing else does something visible.
-                        entry.contains(DURATION) ? Math.max(1, entry.getInt(DURATION)) : 200));
+                        entry.contains(DURATION) ? Math.max(1, entry.getIntOr(DURATION, 0)) : 200));
             }
             this.effects = List.copyOf(read);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        CompoundTag tag = new CompoundTag();
+        saveTag(tag, output);
+        TagBridge.write(output, tag);
+    }
+
+    private void saveTag(CompoundTag tag, ValueOutput output) {
+        super.saveAdditional(output);
         // Written back so a marker configured in a dev world survives being saved into a structure
         // .nbt -- the only way these fields are ever authored. Defaults are omitted rather than
         // written, so an unconfigured marker carries no tag at all.

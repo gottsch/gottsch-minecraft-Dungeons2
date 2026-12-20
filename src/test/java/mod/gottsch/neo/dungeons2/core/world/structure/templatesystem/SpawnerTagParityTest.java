@@ -26,7 +26,7 @@ import mod.gottsch.neo.dungeons2.core.data.BlockEntityData;
 import mod.gottsch.neo.dungeons2.core.generator.dungeon.room.RoomSpawnerGenerator;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -69,7 +69,7 @@ class SpawnerTagParityTest {
 
     /** The processor's tag, for a marker configured exactly as the scheme slot below is. */
     private static CompoundTag authoredTag() {
-        return new SpawnerMarkerProcessor(ResourceLocation.parse(MOB_SET),
+        return new SpawnerMarkerProcessor(Identifier.parse(MOB_SET),
                 SpawnerMarkerProcessor.DEFAULT_MARKER_BLOCK, 8.0D).spawnerTag();
     }
 
@@ -81,13 +81,13 @@ class SpawnerTagParityTest {
 
     @Test
     void bothSidesNameTheSameBlockEntityType() {
-        assertEquals(authoredTag().getString("id"), proceduralData().getType());
+        assertEquals(authoredTag().getStringOr("id", ""), proceduralData().getType());
     }
 
     @Test
     void bothSidesWriteTheSameFields() {
         CompoundTag authored = authoredTag();
-        Set<String> authoredFields = new java.util.TreeSet<>(authored.getAllKeys());
+        Set<String> authoredFields = new java.util.TreeSet<>(authored.keySet());
         authoredFields.remove("id"); // carried by BlockEntityData's type, not its data map
 
         Set<String> proceduralFields = new java.util.TreeSet<>(proceduralData().getData().keySet());
@@ -103,10 +103,10 @@ class SpawnerTagParityTest {
     void bothSidesWriteTheSameValues() {
         CompoundTag authored = authoredTag();
         Map<String, String> procedural = proceduralData().getData();
-        assertEquals(authored.getString("mobSetName"), procedural.get("mobSetName"));
-        assertEquals(authored.getInt("minMobs"), Integer.parseInt(procedural.get("minMobs")));
-        assertEquals(authored.getInt("maxMobs"), Integer.parseInt(procedural.get("maxMobs")));
-        assertEquals(authored.getDouble("proximity"),
+        assertEquals(authored.getStringOr("mobSetName", ""), procedural.get("mobSetName"));
+        assertEquals(authored.getIntOr("minMobs", 0), Integer.parseInt(procedural.get("minMobs")));
+        assertEquals(authored.getIntOr("maxMobs", 0), Integer.parseInt(procedural.get("maxMobs")));
+        assertEquals(authored.getDoubleOr("proximity", 0D),
                 Double.parseDouble(procedural.get("proximity")));
     }
 
@@ -160,9 +160,9 @@ class SpawnerTagParityTest {
         // mobRange(), not minMobs(): the record component answers "what did the author write"
         // and is deliberately EMPTY here, because a slot stating no count defers to the set.
         SpawnerConfig defaults = new SpawnerConfig(MOB_SET, 12.0D);
-        MobRange range = defaults.mobRange(ResourceLocation.parse(MOB_SET));
-        assertEquals(authored.getInt("minMobs"), range.min());
-        assertEquals(authored.getInt("maxMobs"), range.max());
+        MobRange range = defaults.mobRange(Identifier.parse(MOB_SET));
+        assertEquals(authored.getIntOr("minMobs", 0), range.min());
+        assertEquals(authored.getIntOr("maxMobs", 0), range.max());
     }
 
     /**

@@ -303,7 +303,7 @@ class StratumWeatheringCoverageTest {
     }
 
     private static List<Path> motifDirectories() {
-        URL url = StratumWeatheringCoverageTest.class.getResource(MOTIF_ROOT);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(MOTIF_ROOT);
         if (url == null) {
             return fail("no motif config at " + MOTIF_ROOT);
         }

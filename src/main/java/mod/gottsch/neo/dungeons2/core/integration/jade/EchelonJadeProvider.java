@@ -20,31 +20,28 @@ package mod.gottsch.neo.dungeons2.core.integration.jade;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.integration.EchelonsIntegration;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
 import snownee.jade.api.EntityAccessor;
-import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.IServerDataProvider;
-import snownee.jade.api.ITooltip;
-import snownee.jade.api.config.IPluginConfig;
 
 import java.util.OptionalInt;
 
 /**
- * Adds an "Echelon: N" line to Jade's tooltip for a mob that Enemy Echelons has given a difficulty,
- * with EE's difficulty name when it has one. The server reads the difficulty through
+ * The server half of the "Echelon: N" line in Jade's tooltip: sends the difficulty Enemy Echelons gave
+ * a mob, and EE's name for it when it has one, to {@link EchelonJadeTooltip}. Jade has not let one
+ * class be both halves since Minecraft 1.21.6. The server reads the difficulty through
  * {@link EchelonsIntegration}, so this shows nothing without EE, and nothing on a mob EE never touched.
  * It reports any EE difficulty, not just the ones Dungeons2 set.
  *
  * @author Mark Gottschling on 11/03/2026
  */
-public enum EchelonJadeProvider implements IEntityComponentProvider, IServerDataProvider<EntityAccessor> {
+public enum EchelonJadeProvider implements IServerDataProvider<EntityAccessor> {
     INSTANCE;
 
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "echelon");
-    private static final String DIFFICULTY = "Difficulty";
-    private static final String NAME = "Name";
+    static final Identifier UID = Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "echelon");
+    static final String DIFFICULTY = "Difficulty";
+    static final String NAME = "Name";
 
     @Override
     public void appendServerData(CompoundTag data, EntityAccessor accessor) {
@@ -60,21 +57,7 @@ public enum EchelonJadeProvider implements IEntityComponentProvider, IServerData
     }
 
     @Override
-    public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-        CompoundTag data = accessor.getServerData();
-        if (!data.contains(DIFFICULTY)) {
-            return;
-        }
-        int difficulty = data.getInt(DIFFICULTY);
-        if (data.contains(NAME)) {
-            tooltip.add(Component.translatable("jade.dungeons2.echelon_named", difficulty, data.getString(NAME)));
-        } else {
-            tooltip.add(Component.translatable("jade.dungeons2.echelon", difficulty));
-        }
-    }
-
-    @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 }

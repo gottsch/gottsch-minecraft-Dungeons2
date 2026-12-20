@@ -301,8 +301,8 @@ class PieceSurfaceTest {
 
     private static List<String> palette(CompoundTag root) {
         List<String> names = new ArrayList<>();
-        for (Tag tag : root.getList("palette", Tag.TAG_COMPOUND)) {
-            names.add(((CompoundTag) tag).getString("Name"));
+        for (Tag tag : root.getListOrEmpty("palette")) {
+            names.add(((CompoundTag) tag).getStringOr("Name", ""));
         }
         return names;
     }
@@ -316,7 +316,7 @@ class PieceSurfaceTest {
     }
 
     private static List<Path> templateFiles() {
-        URL url = PieceSurfaceTest.class.getResource(TEMPLATE_ROOT);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(TEMPLATE_ROOT);
         if (url == null) {
             return fail("no shipped templates at " + TEMPLATE_ROOT);
         }

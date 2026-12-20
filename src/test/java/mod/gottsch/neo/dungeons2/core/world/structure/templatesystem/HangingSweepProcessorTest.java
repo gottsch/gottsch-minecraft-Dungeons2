@@ -87,7 +87,7 @@ class HangingSweepProcessorTest {
     }
 
     private static BlockState chain() {
-        return Blocks.CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
+        return Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
     }
 
     private static BlockState lantern(boolean hanging) {
@@ -97,7 +97,7 @@ class HangingSweepProcessorTest {
     /** What the shipped lists configure: the links and the fixture on the end, judged as one run. */
     private static HangingSweepProcessor sweep() {
         return new HangingSweepProcessor(NO_TYPE,
-                new BlockMatch(List.of(Blocks.CHAIN, Blocks.LANTERN), List.of()));
+                new BlockMatch(List.of(Blocks.IRON_CHAIN, Blocks.LANTERN), List.of()));
     }
 
     /** Runs the sweep over a piece writing {@code pending}, against a level holding {@code world}. */
@@ -153,7 +153,7 @@ class HangingSweepProcessorTest {
     void everythingBelowABrokenLinkGoes() {
         Map<BlockPos, BlockState> placed = run(Map.of(), hallway(8), ROOM);
 
-        assertTrue(placed.get(new BlockPos(0, 9, 0)).is(Blocks.CHAIN),
+        assertTrue(placed.get(new BlockPos(0, 9, 0)).is(Blocks.IRON_CHAIN),
                 "the link still on the ceiling is held and stays");
         assertTrue(placed.get(new BlockPos(0, 7, 0)).isAir(),
                 "the link under the break is hanging from nothing");
@@ -253,7 +253,7 @@ class HangingSweepProcessorTest {
         Map<BlockPos, BlockState> placed =
                 run(Map.of(), pending, new BoundingBox(-32, 5, -32, 32, 6, 32));
 
-        assertTrue(placed.get(new BlockPos(0, 6, 0)).is(Blocks.CHAIN));
+        assertTrue(placed.get(new BlockPos(0, 6, 0)).is(Blocks.IRON_CHAIN));
         assertTrue(placed.get(new BlockPos(0, 5, 0)).is(Blocks.LANTERN));
     }
 
@@ -270,7 +270,7 @@ class HangingSweepProcessorTest {
 
         Map<BlockPos, BlockState> placed = run(world, pending, ROOM);
 
-        assertTrue(placed.get(new BlockPos(0, 9, 0)).is(Blocks.CHAIN));
+        assertTrue(placed.get(new BlockPos(0, 9, 0)).is(Blocks.IRON_CHAIN));
         assertTrue(placed.get(new BlockPos(0, 8, 0)).is(Blocks.LANTERN));
     }
 
@@ -285,7 +285,7 @@ class HangingSweepProcessorTest {
         Map<BlockPos, BlockState> pending = new LinkedHashMap<>();
         for (int x = 0; x <= 2; x++) {
             pending.put(new BlockPos(x, 5, 0),
-                    Blocks.CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+                    Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
             pending.put(new BlockPos(x, 6, 0), air());
             pending.put(new BlockPos(x, 4, 0), air());
         }

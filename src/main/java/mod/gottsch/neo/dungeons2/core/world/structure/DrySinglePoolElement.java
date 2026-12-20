@@ -21,11 +21,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 import java.util.Optional;
 import com.mojang.serialization.MapCodec;
 import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mod.gottsch.neo.dungeons2.core.setup.Registration;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
@@ -33,6 +37,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementTy
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
@@ -55,11 +60,46 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public class DrySinglePoolElement extends SinglePoolElement {
 
+    private static final String OLD_CHAIN = "minecraft:chain";
+    private static final String CHAIN = "minecraft:iron_chain";
+
+    /**
+     * Vanilla's processor list codec, reading {@code minecraft:chain} as {@code minecraft:iron_chain}.
+     *
+     * <p>A dungeon saves its whole processor list inside the chunk it starts in, so a 1.21.1 dungeon
+     * whose outer chunks aren't generated yet finishes on 26.1 from that copy. Minecraft's own world
+     * upgrade doesn't know these rules hold block ids, and an unknown id is read as air.</p>
+     */
+    static final Codec<Holder<StructureProcessorList>> PROCESSORS_CODEC = Codec.of(
+            StructureProcessorType.LIST_CODEC,
+            new Decoder<>() {
+                @Override
+                public <T> DataResult<Pair<Holder<StructureProcessorList>, T>> decode(DynamicOps<T> ops, T input) {
+                    return StructureProcessorType.LIST_CODEC.decode(ops, renameChain(ops, input));
+                }
+            });
+
+    private static <T> T renameChain(DynamicOps<T> ops, T input) {
+        Optional<String> text = ops.getStringValue(input).result();
+        if (text.isPresent()) {
+            return OLD_CHAIN.equals(text.get()) ? ops.createString(CHAIN) : input;
+        }
+        var map = ops.getMapValues(input).result();
+        if (map.isPresent()) {
+            return ops.createMap(map.get().map(entry -> entry.mapSecond(value -> renameChain(ops, value))));
+        }
+        return ops.getStream(input).result()
+                .map(list -> ops.createList(list.map(value -> renameChain(ops, value))))
+                .orElse(input);
+    }
+
     public static final MapCodec<DrySinglePoolElement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            templateCodec(), processorsCodec(), projectionCodec()
+            templateCodec(),
+            PROCESSORS_CODEC.fieldOf("processors").forGetter((DrySinglePoolElement element) -> element.processors),
+            projectionCodec()
     ).apply(instance, DrySinglePoolElement::new));
 
-    protected DrySinglePoolElement(Either<ResourceLocation, StructureTemplate> template,
+    protected DrySinglePoolElement(Either<Identifier, StructureTemplate> template,
                                    Holder<StructureProcessorList> processors,
                                    StructureTemplatePool.Projection projection) {
         super(template, processors, projection, Optional.of(LiquidSettings.IGNORE_WATERLOGGING));

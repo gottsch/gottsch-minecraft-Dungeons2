@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.map;
 
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.item.component.MapItemColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
@@ -142,7 +143,7 @@ public final class DungeonMaps {
     public static ItemStack create(ServerLevel level, FloorMapStamp stamp) {
         MapId id = level.getFreeMapId();
         CompoundTag dataTag = new CompoundTag();
-        dataTag.putString("dimension", level.dimension().location().toString());
+        dataTag.putString("dimension", level.dimension().identifier().toString());
         dataTag.putInt("xCenter", stamp.centerX());
         dataTag.putInt("zCenter", stamp.centerZ());
         dataTag.putByte("scale", stamp.scale());
@@ -151,7 +152,9 @@ public final class DungeonMaps {
         dataTag.putBoolean("locked", true);
         // load() rather than createFresh(): createFresh snaps the centre to vanilla's map grid, which
         // would cut a floor that straddles a grid line in two
-        level.setMapData(id, MapItemSavedData.load(dataTag, level.registryAccess()));
+        // 26.1's codec needs the colours, which load() used to fill in as blank
+        dataTag.putByteArray("colors", new byte[128 * 128]);
+        level.setMapData(id, MapItemSavedData.CODEC.parse(NbtOps.INSTANCE, dataTag).getOrThrow());
 
         ItemStack stack = new ItemStack(Items.FILLED_MAP);
         stack.set(DataComponents.MAP_ID, id);
@@ -171,7 +174,7 @@ public final class DungeonMaps {
     public static FloorMapStamp stampOf(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return stack.is(Items.FILLED_MAP) && data != null && data.contains(TAG)
-                ? FloorMapStamp.load(data.copyTag().getCompound(TAG)) : null;
+                ? FloorMapStamp.load(data.copyTag().getCompoundOrEmpty(TAG)) : null;
     }
 
     /** Draws the floor around a player holding this Dungeon Map. Server side. */

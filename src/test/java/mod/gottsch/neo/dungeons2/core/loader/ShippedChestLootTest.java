@@ -218,7 +218,7 @@ class ShippedChestLootTest {
 
     private static List<Path> chestTables() {
         try {
-            Path dir = Paths.get(ShippedChestLootTest.class.getResource(CHESTS).toURI());
+            Path dir = Paths.get(mod.gottsch.neo.dungeons2.testutil.TestResources.get(CHESTS).toURI());
             try (Stream<Path> files = Files.walk(dir)) {
                 return files.filter(f -> f.toString().endsWith(".json"))
                         .sorted(Comparator.comparing(Path::toString)).toList();

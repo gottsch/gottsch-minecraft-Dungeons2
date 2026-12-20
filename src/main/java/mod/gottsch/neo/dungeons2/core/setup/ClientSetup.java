@@ -95,7 +95,7 @@ import mod.gottsch.neo.gmm.core.client.renderer.entity.TaintedSkeletonRenderer;
 import mod.gottsch.neo.gmm.core.client.renderer.entity.WightRenderer;
 import mod.gottsch.neo.gmm.core.client.renderer.entity.WingedSkeletonRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import mod.gottsch.neo.gmm.core.client.model.RatModel;
 import mod.gottsch.neo.gmm.core.client.model.ShriekerModel;
 import mod.gottsch.neo.gmm.core.client.model.VioletFungusModel;
@@ -103,7 +103,11 @@ import mod.gottsch.neo.gmm.core.client.renderer.entity.RatRenderer;
 import mod.gottsch.neo.gmm.core.client.renderer.entity.ShriekerRenderer;
 import mod.gottsch.neo.gmm.core.client.renderer.entity.VioletFungusRenderer;
 import net.neoforged.api.distmarker.Dist;
+import mod.gottsch.neo.dungeons2.core.client.item.DungeonCompassAngle;
+import mod.gottsch.neo.dungeons2.core.client.item.IsDungeonMap;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 
@@ -114,36 +118,19 @@ import net.neoforged.fml.common.Mod;
  *
  * @author Mark Gottschling on Aug 13, 2026
  */
-@EventBusSubscriber(modid = Dungeons.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dungeons.MOD_ID, value = Dist.CLIENT)
 public class ClientSetup {
 
-    /**
-     * Vanilla registers the {@code blocking} item property for {@code minecraft:shield} only,
-     * so the Mirror Shield's model override would never fire without this.
-     *
-     * <p>The Dungeon Compass's needle is vanilla's, pointed at its own target; the Dungeon Map is a
-     * vanilla {@code filled_map}, told apart by its tag so its model (D2's override of
-     * {@code minecraft:item/filled_map}) can swap in the brown sheet.</p>
-     */
+    /** The needle of the Dungeon Compass; {@code items/dungeon_compass.json} names it. */
     @SubscribeEvent
-    public static void onClientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            net.minecraft.client.renderer.item.ItemProperties.register(
-                    mod.gottsch.neo.dungeons2.core.item.DungeonsItems.MIRROR_SHIELD.get(),
-                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("blocking"),
-                    (stack, level, entity, seed) ->
-                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
-            net.minecraft.client.renderer.item.ItemProperties.register(
-                    mod.gottsch.neo.dungeons2.core.item.DungeonsItems.DUNGEON_COMPASS.get(),
-                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("angle"),
-                    new net.minecraft.client.renderer.item.CompassItemPropertyFunction((level, stack, entity) ->
-                            mod.gottsch.neo.dungeons2.core.item.DungeonCompassItem.target(stack)));
-            net.minecraft.client.renderer.item.ItemProperties.register(
-                    net.minecraft.world.item.Items.FILLED_MAP,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "dungeon_map"),
-                    (stack, level, entity, seed) -> mod.gottsch.neo.dungeons2.core.map.DungeonMaps.stampOf(stack) != null
-                            ? 1.0F : 0.0F);
-        });
+    public static void onRegisterRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "dungeon_compass"), DungeonCompassAngle.MAP_CODEC);
+    }
+
+    /** Whether a filled map is a Dungeon Map; {@code minecraft:items/filled_map.json} names it. */
+    @SubscribeEvent
+    public static void onRegisterConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
+        event.register(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "dungeon_map"), IsDungeonMap.MAP_CODEC);
     }
 
     /**
@@ -269,7 +256,7 @@ public class ClientSetup {
         // GMM's darker giant texture, at 2x -- in step with GIANT_LEECH_ENTITY's sized(...), as the giant rat.
         event.registerEntityRenderer(DungeonsEntities.GIANT_LEECH_ENTITY.get(),
                 context -> new LeechRenderer<>(context,
-                        ResourceLocation.fromNamespaceAndPath(GMM.MOD_ID, "textures/entity/giant_leech.png"), 2.0F));
+                        Identifier.fromNamespaceAndPath(GMM.MOD_ID, "textures/entity/giant_leech.png"), 2.0F));
 
         // The projectiles. The rock and the withering gaze are rendered as a spinning ITEM --
         // GMM's own choice, and the reason each has an `itemSupplier` hook; the second argument

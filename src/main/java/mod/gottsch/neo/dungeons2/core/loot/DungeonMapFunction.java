@@ -28,8 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
@@ -57,18 +56,18 @@ import java.util.Set;
 public class DungeonMapFunction implements LootItemFunction {
 
     @Override
-    public LootItemFunctionType<DungeonMapFunction> getType() {
-        return Registration.DUNGEON_MAP_FUNCTION.get();
+    public MapCodec<DungeonMapFunction> codec() {
+        return CODEC;
     }
 
     @Override
-    public Set<LootContextParam<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.ORIGIN);
     }
 
     @Override
     public ItemStack apply(ItemStack stack, LootContext context) {
-        Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
+        Vec3 origin = context.getOptionalParameter(LootContextParams.ORIGIN);
         if (origin == null) {
             return ItemStack.EMPTY;
         }
@@ -101,7 +100,7 @@ public class DungeonMapFunction implements LootItemFunction {
         if (blockEntity == null || !blockEntity.getPersistentData().contains(FloorMapStamp.KEY)) {
             return null;
         }
-        return FloorMapStamp.load(blockEntity.getPersistentData().getCompound(FloorMapStamp.KEY));
+        return FloorMapStamp.load(blockEntity.getPersistentData().getCompoundOrEmpty(FloorMapStamp.KEY));
     }
 
     /** It has no fields. */

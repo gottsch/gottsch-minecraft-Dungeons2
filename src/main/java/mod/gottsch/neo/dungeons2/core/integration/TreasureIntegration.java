@@ -19,7 +19,7 @@ package mod.gottsch.neo.dungeons2.core.integration;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -86,7 +86,7 @@ public final class TreasureIntegration {
      */
     public static Optional<StructureTemplate.StructureBlockInfo> generateChest(
             LevelReader level, BlockPos pos, Direction facing, RandomSource random,
-            ResourceLocation rarity, ResourceLocation supplementalLootTable) {
+            Identifier rarity, Identifier supplementalLootTable) {
 
         if (!isLoaded() || level == null) {
             return Optional.empty();
@@ -120,7 +120,7 @@ public final class TreasureIntegration {
 
         static Optional<StructureTemplate.StructureBlockInfo> generate(
                 LevelReader level, BlockPos pos, Direction facing, RandomSource random,
-                ResourceLocation rarityId, ResourceLocation supplementalLootTable) {
+                Identifier rarityId, Identifier supplementalLootTable) {
 
             // The rarity is forced only when the pool names one (the boss chest's size tier, Mark
             // 2026-10-05); otherwise Treasure2 draws. A forced rarity does not feed T2's adaptive

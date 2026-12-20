@@ -19,7 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.PlaceCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -58,7 +58,7 @@ import java.util.Locale;
  *       pieces landing in chunks that are already fully generated. The old command wrote blocks
  *       unconditionally and never had this problem.</li>
  *   <li><strong>The seed is no longer the position alone.</strong> {@code DungeonStructure} seeds
- *       from {@code chunkPos.toLong() ^ worldSeed}, so reproducing a dungeon headlessly now needs
+ *       from {@code chunkPos.pack() ^ worldSeed}, so reproducing a dungeon headlessly now needs
  *       the world seed too. The effective seed is printed on success for exactly that reason
  *       &mdash; feed it to {@code ./gradlew floorplan -Pseed=...}.</li>
  * </ul>
@@ -69,7 +69,7 @@ public class SpawnDungeonCommand {
 
     /** The structure this command places. Registered from {@code worldgen/structure/dungeon.json}. */
     private static final ResourceKey<Structure> DUNGEON = ResourceKey.create(
-            Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "dungeon"));
+            Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "dungeon"));
 
     private static final SuggestionProvider<CommandSourceStack> SIZES = (context, builder) ->
             SharedSuggestionProvider.suggest(
@@ -81,7 +81,7 @@ public class SpawnDungeonCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("d2-generate")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(context -> spawn(context, null, null, null))
                         .then(Commands.argument("size", StringArgumentType.word())
@@ -132,18 +132,18 @@ public class SpawnDungeonCommand {
             }
 
             Holder.Reference<Structure> structure = level.registryAccess()
-                    .registryOrThrow(Registries.STRUCTURE)
-                    .getHolder(DUNGEON)
+                    .lookupOrThrow(Registries.STRUCTURE)
+                    .get(DUNGEON)
                     .orElse(null);
             if (structure == null) {
                 source.sendFailure(Component.literal(
-                        "Structure " + DUNGEON.location() + " is not registered -- is the datapack loaded?"));
+                        "Structure " + DUNGEON.identifier() + " is not registered -- is the datapack loaded?"));
                 return 0;
             }
 
             // The seed DungeonStructure will use, computed the same way it does. Printed so a
             // dungeon built here can be reproduced headlessly by the floorplan tool.
-            long seed = new ChunkPos(pos).toLong() ^ level.getSeed();
+            long seed = ChunkPos.containing(pos).pack() ^ level.getSeed();
 
             DungeonStructure.DebugOverrides overrides =
                     (size == null && floors == null && motif == null)

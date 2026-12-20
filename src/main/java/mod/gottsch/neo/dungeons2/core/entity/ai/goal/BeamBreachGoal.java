@@ -26,7 +26,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -102,7 +102,7 @@ public class BeamBreachGoal extends Goal {
     private static final double ESCAPE_PROBE_DISTANCE = 8.0D;
 
     private static final DustParticleOptions TELEGRAPH =
-            new DustParticleOptions(new Vector3f(0.45F, 1.0F, 0.3F), 1.2F);
+            new DustParticleOptions(0x73FF4D, 1.2F);
 
     private final Mob mob;
     private int blockedTicks;
@@ -282,11 +282,11 @@ public class BeamBreachGoal extends Goal {
     private Vec3 findEscapeAim() {
         Direction facing = this.mob.getDirection();
         if (canEscapeAlong(facing)) {
-            return Vec3.atLowerCornerOf(facing.getNormal());
+            return Vec3.atLowerCornerOf(facing.getUnitVec3i());
         }
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             if (direction != facing && canEscapeAlong(direction)) {
-                return Vec3.atLowerCornerOf(direction.getNormal());
+                return Vec3.atLowerCornerOf(direction.getUnitVec3i());
             }
         }
         return null;
@@ -294,7 +294,7 @@ public class BeamBreachGoal extends Goal {
 
     private boolean canEscapeAlong(Direction direction) {
         AnnihilationRay.Obstruction ahead = AnnihilationRay.obstructionAhead(
-                this.mob, Vec3.atLowerCornerOf(direction.getNormal()), ESCAPE_PROBE_DISTANCE);
+                this.mob, Vec3.atLowerCornerOf(direction.getUnitVec3i()), ESCAPE_PROBE_DISTANCE);
         return ahead != null && AnnihilationRay.canBoreThrough(this.mob, ahead.cells(), true);
     }
 
@@ -352,6 +352,6 @@ public class BeamBreachGoal extends Goal {
     }
 
     private boolean griefingAllowed() {
-        return this.mob.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        return ((ServerLevel) this.mob.level()).getGameRules().get(GameRules.MOB_GRIEFING);
     }
 }

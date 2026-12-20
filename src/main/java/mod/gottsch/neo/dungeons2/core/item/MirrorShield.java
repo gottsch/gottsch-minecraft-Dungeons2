@@ -17,6 +17,8 @@
  */
 package mod.gottsch.neo.dungeons2.core.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neo.dungeons2.core.event.MirrorShieldEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -61,24 +63,20 @@ public class MirrorShield extends ShieldItem {
         return toSource.dot(entity.getViewVector(1.0F)) < 0.0D;
     }
 
-    /** Silvered iron, not planks: this is not the wooden shield it is shaped like. */
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
-        return repair.is(Items.IRON_INGOT);
-    }
+    // Silvered iron, not planks: repaired with iron ingots, set by DungeonsItems (REPAIRABLE).
 
     /** No banner patterns: ShieldItem's name lookup reads a banner colour this shield never has. */
     @Override
-    public String getDescriptionId(ItemStack stack) {
-        return this.getDescriptionId();
+    public Component getName(ItemStack stack) {
+        return Component.translatable(this.getDescriptionId());
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip,
-                                TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.dungeons2.mirror_shield")
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("tooltip.dungeons2.mirror_shield")
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.dungeons2.mirror_shield.raise")
+        tooltip.accept(Component.translatable("tooltip.dungeons2.mirror_shield.raise")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

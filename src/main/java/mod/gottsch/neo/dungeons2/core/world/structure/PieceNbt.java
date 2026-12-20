@@ -67,16 +67,16 @@ public final class PieceNbt {
 
     public static RoomData readRoom(CompoundTag tag) {
         RoomData room = new RoomData(
-                tag.getInt("Id"),
-                tag.getInt("OX"),
-                tag.getInt("OZ"),
-                tag.getInt("W"),
-                tag.getInt("D"),
-                tag.getInt("H"),
-                readRole(tag.getString("Role")));
-        room.setDoorways(unflatten(tag.getIntArray("Doorways")));
+                tag.getIntOr("Id", 0),
+                tag.getIntOr("OX", 0),
+                tag.getIntOr("OZ", 0),
+                tag.getIntOr("W", 0),
+                tag.getIntOr("D", 0),
+                tag.getIntOr("H", 0),
+                readRole(tag.getStringOr("Role", "")));
+        room.setDoorways(unflatten(tag.getIntArray("Doorways").orElse(new int[0])));
         if (tag.contains("Template")) {
-            room.setTemplateId(tag.getString("Template"));
+            room.setTemplateId(tag.getStringOr("Template", ""));
         }
         return room;
     }
@@ -116,31 +116,31 @@ public final class PieceNbt {
     }
 
     public static CorridorData readCorridor(CompoundTag tag) {
-        CorridorData corridor = new CorridorData(tag.getInt("Id"));
-        corridor.setCells(unflatten(tag.getIntArray("Cells")));
-        corridor.setWallCells(unflatten(tag.getIntArray("Walls")));
-        corridor.setDoorCells(unflatten(tag.getIntArray("DoorCells")));
+        CorridorData corridor = new CorridorData(tag.getIntOr("Id", 0));
+        corridor.setCells(unflatten(tag.getIntArray("Cells").orElse(new int[0])));
+        corridor.setWallCells(unflatten(tag.getIntArray("Walls").orElse(new int[0])));
+        corridor.setDoorCells(unflatten(tag.getIntArray("DoorCells").orElse(new int[0])));
         // Absent on a save written before corridor height was configurable; the field's
         // own default is the 5 those saves were generated with, so leave it alone.
         if (tag.contains("WallHeight")) {
-            corridor.setWallHeight(tag.getInt("WallHeight"));
+            corridor.setWallHeight(tag.getIntOr("WallHeight", 0));
         }
         // Absent on a save from a motif that authored no styles, and on every pre-styles save.
         // Both mean the same thing -- the motif's baseline geometry -- which is the field's default.
         if (tag.contains("CorridorStyle")) {
-            corridor.setStyleName(tag.getString("CorridorStyle"));
+            corridor.setStyleName(tag.getStringOr("CorridorStyle", ""));
         }
         // Absent = level, which is every save from before corridor descent and every corridor that did not sink.
         if (tag.contains("Depths")) {
-            corridor.setCellDepths(tag.getIntArray("Depths"));
+            corridor.setCellDepths(tag.getIntArray("Depths").orElse(new int[0]));
         }
         if (tag.contains("Trap")) {
-            CompoundTag trap = tag.getCompound("Trap");
-            corridor.setTrap(unflatten(trap.getIntArray("Cells")), trap.getInt("FloorDepth"),
-                    trap.getString("Kind"), trap.getInt("Option"));
+            CompoundTag trap = tag.getCompoundOrEmpty("Trap");
+            corridor.setTrap(unflatten(trap.getIntArray("Cells").orElse(new int[0])), trap.getIntOr("FloorDepth", 0),
+                    trap.getStringOr("Kind", ""), trap.getIntOr("Option", 0));
         }
         if (tag.contains("Template")) {
-            corridor.setTemplateId(tag.getString("Template"));
+            corridor.setTemplateId(tag.getStringOr("Template", ""));
         }
         return corridor;
     }
@@ -159,11 +159,11 @@ public final class PieceNbt {
 
     public static DoorData readDoor(CompoundTag tag) {
         return new DoorData(
-                tag.getInt("X"),
-                tag.getInt("Z"),
-                tag.getInt("A"),
-                tag.getInt("B"),
-                readFacing(tag.getString("Facing")));
+                tag.getIntOr("X", 0),
+                tag.getIntOr("Z", 0),
+                tag.getIntOr("A", 0),
+                tag.getIntOr("B", 0),
+                readFacing(tag.getStringOr("Facing", "")));
     }
 
     // -------- SecretDoorway --------
@@ -184,9 +184,9 @@ public final class PieceNbt {
     }
 
     public static SecretDoorway readSecretDoorway(CompoundTag tag) {
-        return new SecretDoorway(tag.getInt("X"), tag.getInt("Z"),
-                readFacing(tag.getString("Inward")), tag.getInt("LeverSide"),
-                tag.getBoolean("Decoy"));
+        return new SecretDoorway(tag.getIntOr("X", 0), tag.getIntOr("Z", 0),
+                readFacing(tag.getStringOr("Inward", "")), tag.getIntOr("LeverSide", 0),
+                tag.getBooleanOr("Decoy", false));
     }
 
     // -------- MiningHaul --------
@@ -218,10 +218,10 @@ public final class PieceNbt {
 
     public static MiningHaul readMiningHaul(CompoundTag tag) {
         List<MiningHaul.Stack> stacks = new ArrayList<>();
-        ListTag list = tag.getList("Stacks", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("Stacks");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
-            stacks.add(new MiningHaul.Stack(entry.getString("Item"), entry.getInt("Count")));
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            stacks.add(new MiningHaul.Stack(entry.getStringOr("Item", ""), entry.getIntOr("Count", 0)));
         }
         return new MiningHaul(stacks);
     }

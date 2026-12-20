@@ -48,7 +48,7 @@ public final class Codecs {
      * <p>It goes on the <em>existing</em> key rather than a parallel {@code blockRole} one because
      * there are forty-nine block-valued fields across twenty-six records in this package; a parallel
      * key doubles that to ninety-eight, and the pair can disagree. That is only safe because
-     * {@code $} is <strong>illegal in a {@link net.minecraft.resources.ResourceLocation}</strong>
+     * {@code $} is <strong>illegal in a {@link net.minecraft.resources.Identifier}</strong>
      * (namespace and path are {@code [a-z0-9_.-]}), so a leading {@code $} cannot collide with any
      * id a pack could legally write and needs no escape. {@code #} was rejected for the opposite
      * reason: it is legal-looking and reads as a block tag.</p>

@@ -17,13 +17,15 @@
  */
 package mod.gottsch.neo.dungeons2.core.entity.projectile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -74,7 +76,7 @@ public class SmashShard extends AbstractArrow {
     public SmashShard(EntityType<? extends SmashShard> entityType, LivingEntity shooter, Level level) {
         super(entityType, shooter, level, ItemStack.EMPTY, null);
         this.pickup = Pickup.DISALLOWED;
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.setVariant((byte) this.random.nextInt(VARIANTS));
         }
     }
@@ -114,14 +116,14 @@ public class SmashShard extends AbstractArrow {
 
     /** True once the shard has stuck in a block (arrow-style). */
     public boolean isStuck() {
-        return this.inGround;
+        return this.isInGround();
     }
 
     @Override
     public void tick() {
         super.tick();
         // keep tumbling only while actually flying; stops on contact / when velocity dies
-        if (!this.inGround && this.getDeltaMovement().lengthSqr() > 1.0E-6D) {
+        if (!this.isInGround() && this.getDeltaMovement().lengthSqr() > 1.0E-6D) {
             this.spinTicks++;
         }
     }
@@ -138,18 +140,19 @@ public class SmashShard extends AbstractArrow {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putByte(VARIANT_TAG, (byte) this.getVariant());
-        tag.putFloat(SCALE_TAG, this.getScale());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putByte(VARIANT_TAG, (byte) this.getVariant());
+        output.putFloat(SCALE_TAG, this.getScale());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.setVariant(tag.getByte(VARIANT_TAG));
-        if (tag.contains(SCALE_TAG)) {
-            this.setScale(tag.getFloat(SCALE_TAG));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setVariant(input.getByteOr(VARIANT_TAG, (byte) 0));
+        float scale = input.getFloatOr(SCALE_TAG, -1F);
+        if (scale >= 0F) {
+            this.setScale(scale);
         }
     }
 }

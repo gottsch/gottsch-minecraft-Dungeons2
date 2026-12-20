@@ -80,7 +80,7 @@ public class DungeonCorridorPiece extends DungeonPiece {
 
     public DungeonCorridorPiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(StructurePieces.CORRIDOR, tag);
-        this.corridor = PieceNbt.readCorridor(tag.getCompound("Corridor"));
+        this.corridor = PieceNbt.readCorridor(tag.getCompoundOrEmpty("Corridor"));
     }
 
     /**

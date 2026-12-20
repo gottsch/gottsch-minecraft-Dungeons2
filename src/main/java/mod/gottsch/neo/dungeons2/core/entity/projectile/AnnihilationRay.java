@@ -17,6 +17,9 @@
  */
 package mod.gottsch.neo.dungeons2.core.entity.projectile;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.Explosion;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.entity.DungeonsEntities;
@@ -30,7 +33,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -43,7 +46,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -54,6 +57,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -119,7 +123,7 @@ import java.util.List;
 public class AnnihilationRay extends Entity {
 
     public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "annihilation_ray"));
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "annihilation_ray"));
 
     /**
      * What the beam is fired for, which decides how it behaves once lit.
@@ -191,7 +195,7 @@ public class AnnihilationRay extends Entity {
 
     private static final EntityDataAccessor<Integer> DATA_OWNER =
             SynchedEntityData.defineId(AnnihilationRay.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Vector3f> DATA_END =
+    private static final EntityDataAccessor<Vector3fc> DATA_END =
             SynchedEntityData.defineId(AnnihilationRay.class, EntityDataSerializers.VECTOR3);
     /**
      * A Mirror Shield is turning the beam back on its caster. Synced because the reflection is
@@ -221,7 +225,7 @@ public class AnnihilationRay extends Entity {
      * @return false if the caster already has a beam burning; one at a time
      */
     public static boolean fire(Mob caster, Vec3 aim, Mode mode) {
-        if (caster.level().isClientSide || aim.lengthSqr() < 1.0E-4D || hasActiveBeam(caster)) {
+        if (caster.level().isClientSide() || aim.lengthSqr() < 1.0E-4D || hasActiveBeam(caster)) {
             return false;
         }
         AnnihilationRay beam = new AnnihilationRay(
@@ -358,7 +362,7 @@ public class AnnihilationRay extends Entity {
 
     private static boolean withinLeash(Mob mob, BlockPos pos) {
         CompoundTag data = mob.getPersistentData();
-        BlockPos home = data.contains(HOME_TAG) ? BlockPos.of(data.getLong(HOME_TAG)) : mob.blockPosition();
+        BlockPos home = data.contains(HOME_TAG) ? BlockPos.of(data.getLongOr(HOME_TAG, 0L)) : mob.blockPosition();
         return pos.distSqr(home) <= LEASH_RADIUS * LEASH_RADIUS;
     }
 
@@ -396,7 +400,7 @@ public class AnnihilationRay extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             sparkAtEnd();
             return;
         }
@@ -434,7 +438,7 @@ public class AnnihilationRay extends Entity {
         }
 
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(this.level(), this, origin, end,
-                new AABB(origin, end).inflate(1.0D), entity -> canHurt(caster, entity));
+                new AABB(origin, end).inflate(1.0D), entity -> canHurt(caster, entity), 0.3F);
         // Judged every tick, not only on a damage tick, so the beam's colour tracks the shield
         // being raised and lowered rather than lagging a pulse behind it.
         LivingEntity shieldBearer = entityHit != null && entityHit.getEntity() instanceof LivingEntity bearer
@@ -451,7 +455,7 @@ public class AnnihilationRay extends Entity {
                 // to the player. The beam still stops on the shield -- it is a mirror, not a window.
                 if (shieldBearer != null) {
                     caster.hurt(new DamageSource(this.level().registryAccess()
-                            .registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DAMAGE_TYPE),
+                            .lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE_TYPE),
                             this, shieldBearer), DAMAGE);
                     MirrorShieldEvent.wear(shieldBearer);
                     // The audible half of the cue: a shield block, pitched up so it rings rather
@@ -517,7 +521,7 @@ public class AnnihilationRay extends Entity {
     }
 
     private boolean mayBurn() {
-        return this.power > 0.0F && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        return this.power > 0.0F && ((ServerLevel) this.level()).getGameRules().get(GameRules.MOB_GRIEFING);
     }
 
     private boolean annihilate(Mob caster, BlockPos pos) {
@@ -553,8 +557,8 @@ public class AnnihilationRay extends Entity {
     }
 
     private DamageSource damageSource(Mob caster) {
-        return new DamageSource(this.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                .getHolderOrThrow(DAMAGE_TYPE), this, caster);
+        return new DamageSource(this.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+                .getOrThrow(DAMAGE_TYPE), this, caster);
     }
 
     /** Client only: the burn point spits sparks and smoke. Nothing is sent for this. */
@@ -613,8 +617,8 @@ public class AnnihilationRay extends Entity {
     }
 
     public Vec3 getEnd() {
-        Vector3f end = this.entityData.get(DATA_END);
-        return new Vec3(end.x, end.y, end.z);
+        Vector3fc end = this.entityData.get(DATA_END);
+        return new Vec3(end.x(), end.y(), end.z());
     }
 
     private void setEnd(Vec3 end) {
@@ -623,10 +627,10 @@ public class AnnihilationRay extends Entity {
 
     /**
      * The whole beam, not the speck of an entity at its origin. Without this the beam vanishes the
-     * moment the caster's eye leaves the screen, however much of it is still in view.
+     * moment the caster's eye leaves the screen, however much of it is still in view. 26.1 asks the
+     * renderer, which calls this.
      */
-    @Override
-    public AABB getBoundingBoxForCulling() {
+    public AABB beamCullingBox() {
         Vec3 end = getEnd();
         return new AABB(getX(), getY(), getZ(), end.x, end.y, end.z).inflate(1.0D);
     }
@@ -655,16 +659,22 @@ public class AnnihilationRay extends Entity {
         return false;
     }
 
+    /** Nothing hurts a beam. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
+
     @Override
     public boolean ignoreExplosion(Explosion explosion) {
         return true;
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput input) {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

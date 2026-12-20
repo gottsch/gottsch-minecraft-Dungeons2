@@ -22,7 +22,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 
 import java.util.ArrayList;
@@ -231,8 +231,8 @@ public record PropConfig(int minCount, int maxCount, PropPlacement placement,
                         .forGetter(PropVariant::properties),
                 Codecs.strictOptionalFieldOf(Codec.BOOL, "tall", false)
                         .forGetter(PropVariant::tall),
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC.<String>xmap(ResourceLocation::toString,
-                                id -> ResourceLocation.parse(id)), "loot_table")
+                Codecs.strictOptionalFieldOf(Identifier.CODEC.<String>xmap(Identifier::toString,
+                                id -> Identifier.parse(id)), "loot_table")
                         .forGetter(PropVariant::lootTable)
         ).apply(instance, PropVariant::new)).flatXmap(PropVariant::validate, PropVariant::validate));
 

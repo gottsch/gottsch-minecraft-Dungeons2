@@ -813,7 +813,7 @@
         // Chains: ageing these and carrying dungeons2:hanging_sweep are one feature.
         {
           "surface": "any",
-          "block": "minecraft:chain",
+          "block": "minecraft:iron_chain",
           "output_blocks": [
             { "block": "minecraft:air", "probability": 0.1 }
           ]
@@ -1155,7 +1155,7 @@
       "processor_type": "dungeons2:hanging_sweep",
       "hanging": {
         "blocks": [
-          "minecraft:chain",
+          "minecraft:iron_chain",
           "dungeonblocks:swinging_chain",
           "dungeonblocks:dungeon_lantern",
           "minecraft:lantern",

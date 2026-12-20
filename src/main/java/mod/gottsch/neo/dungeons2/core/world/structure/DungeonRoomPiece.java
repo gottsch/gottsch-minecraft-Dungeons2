@@ -105,24 +105,24 @@ public class DungeonRoomPiece extends DungeonPiece {
 
     public DungeonRoomPiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(StructurePieces.ROOM, tag);
-        this.room = PieceNbt.readRoom(tag.getCompound("Room"));
+        this.room = PieceNbt.readRoom(tag.getCompoundOrEmpty("Room"));
         if (tag.contains("MiningHaul")) {
-            this.miningHaul = PieceNbt.readMiningHaul(tag.getCompound("MiningHaul"));
+            this.miningHaul = PieceNbt.readMiningHaul(tag.getCompoundOrEmpty("MiningHaul"));
         }
         if (tag.contains("CounterLootTable")) {
-            this.counterLootTable = tag.getString("CounterLootTable");
+            this.counterLootTable = tag.getStringOr("CounterLootTable", "");
         }
         if (tag.contains("BossTier")) {
-            this.bossTier = tag.getString("BossTier");
+            this.bossTier = tag.getStringOr("BossTier", "");
         }
         if (tag.contains("FloorMap")) {
-            this.floorMap = FloorMapStamp.load(tag.getCompound("FloorMap"));
+            this.floorMap = FloorMapStamp.load(tag.getCompoundOrEmpty("FloorMap"));
         }
         if (tag.contains("SecretDoorway")) {
-            this.secretDoorway = PieceNbt.readSecretDoorway(tag.getCompound("SecretDoorway"));
+            this.secretDoorway = PieceNbt.readSecretDoorway(tag.getCompoundOrEmpty("SecretDoorway"));
         }
         if (tag.contains("CounterItem")) {
-            this.counterItem = tag.getString("CounterItem");
+            this.counterItem = tag.getStringOr("CounterItem", "");
         }
     }
 

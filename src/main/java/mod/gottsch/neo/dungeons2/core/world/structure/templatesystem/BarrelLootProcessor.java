@@ -24,7 +24,7 @@ import mod.gottsch.neo.gottschcore.world.gen.structure.templatesystem.LevelIndep
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -51,17 +51,17 @@ import java.util.function.Supplier;
  */
 public class BarrelLootProcessor extends StructureProcessor implements LevelIndependentProcessor {
 
-    private final ResourceLocation lootTable;
+    private final Identifier lootTable;
     private final Supplier<StructureProcessorType<?>> type;
 
-    public BarrelLootProcessor(ResourceLocation lootTable, Supplier<StructureProcessorType<?>> type) {
+    public BarrelLootProcessor(Identifier lootTable, Supplier<StructureProcessorType<?>> type) {
         this.lootTable = lootTable;
         this.type = type;
     }
 
     public static MapCodec<BarrelLootProcessor> codec(Supplier<StructureProcessorType<?>> type) {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("loot_table").forGetter(p -> p.lootTable)
+                Identifier.CODEC.fieldOf("loot_table").forGetter(p -> p.lootTable)
         ).apply(instance, table -> new BarrelLootProcessor(table, type)));
     }
 
@@ -75,13 +75,13 @@ public class BarrelLootProcessor extends StructureProcessor implements LevelInde
     }
 
     /** The barrel's NBT with the table and a seed added, or null when this is not an unstocked barrel. */
-    static CompoundTag stocked(StructureTemplate.StructureBlockInfo info, ResourceLocation lootTable) {
+    static CompoundTag stocked(StructureTemplate.StructureBlockInfo info, Identifier lootTable) {
         if (!info.state().is(Blocks.BARREL)) {
             return null;
         }
         CompoundTag nbt = info.nbt() == null ? new CompoundTag() : info.nbt().copy();
-        if (nbt.contains("LootTable", Tag.TAG_STRING)
-                || !nbt.getList("Items", Tag.TAG_COMPOUND).isEmpty()) {
+        if (nbt.contains("LootTable")
+                || !nbt.getListOrEmpty("Items").isEmpty()) {
             return null;
         }
         long seed = SarcophagusMarkerProcessor.randomFor(info.pos()).nextLong();

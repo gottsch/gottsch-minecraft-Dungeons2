@@ -316,9 +316,9 @@ public class HangingSweepProcessor extends StructureProcessor {
      * its own axis or it is not judged.</p>
      */
     private static boolean hangs(BlockState state) {
-        for (Map.Entry<Property<?>, Comparable<?>> entry : state.getValues().entrySet()) {
-            if (entry.getKey().getName().equals(AXIS)) {
-                return entry.getValue() == Direction.Axis.Y;
+        for (Property<?> property : state.getProperties()) {
+            if (property.getName().equals(AXIS)) {
+                return state.getValue(property) == Direction.Axis.Y;
             }
         }
         return true; // no axis to state: swinging_chain, the lanterns, anything hung by design

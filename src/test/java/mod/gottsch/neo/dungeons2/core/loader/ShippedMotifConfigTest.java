@@ -154,7 +154,7 @@ class ShippedMotifConfigTest {
     }
 
     private static List<Path> fragments() {
-        URL url = ShippedMotifConfigTest.class.getResource(CONFIG_ROOT);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(CONFIG_ROOT);
         if (url == null) {
             return fail("no shipped motif configs at " + CONFIG_ROOT);
         }

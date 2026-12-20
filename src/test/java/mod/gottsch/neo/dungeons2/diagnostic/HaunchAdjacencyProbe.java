@@ -78,12 +78,12 @@ class HaunchAdjacencyProbe {
                         if (!state.getBlock().getDescriptionId().contains("stairs")) {
                             continue;
                         }
-                        String facing = String.valueOf(state.getValues().entrySet().stream()
-                                .filter(e -> e.getKey().getName().equals("facing"))
-                                .map(e -> e.getValue().toString()).findFirst().orElse("?"));
-                        String shape = String.valueOf(state.getValues().entrySet().stream()
-                                .filter(e -> e.getKey().getName().equals("shape"))
-                                .map(e -> e.getValue().toString()).findFirst().orElse("?"));
+                        String facing = String.valueOf(state.getProperties().stream()
+                                .filter(p -> p.getName().equals("facing"))
+                                .map(p -> state.getValue(p).toString()).findFirst().orElse("?"));
+                        String shape = String.valueOf(state.getProperties().stream()
+                                .filter(p -> p.getName().equals("shape"))
+                                .map(p -> state.getValue(p).toString()).findFirst().orElse("?"));
                         byPos.put(key(bp.getX(), bp.getY(), bp.getZ()),
                                 new Haunch(bp.getX(), bp.getY(), bp.getZ(), facing, shape));
                     }

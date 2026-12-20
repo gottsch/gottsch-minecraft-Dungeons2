@@ -29,7 +29,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
@@ -87,7 +87,7 @@ class ShippedMoodBiomesTest {
         // Sounds are registry references, so the ops need the sound registry to resolve them; a
         // misspelled sound id fails here. Features and carvers are empty and need no lookup.
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE,
-                HolderLookup.Provider.create(Stream.of(BuiltInRegistries.SOUND_EVENT.asLookup())));
+                HolderLookup.Provider.create(Stream.of(BuiltInRegistries.SOUND_EVENT)));
         List<Path> biomes = files(BIOME_ROOT);
         assertTrue(biomes.size() >= 3, "expected the three depth-band biomes, found " + biomes.size());
         List<String> failures = new ArrayList<>();
@@ -159,9 +159,9 @@ class ShippedMoodBiomesTest {
             }
             for (var entry : json.getAsJsonObject().getAsJsonObject("template_biomes").entrySet()) {
                 mapped++;
-                ResourceLocation template = ResourceLocation.parse(entry.getKey());
+                Identifier template = Identifier.parse(entry.getKey());
                 String nbt = "/data/" + template.getNamespace() + "/structure/" + template.getPath() + ".nbt";
-                if (ShippedMoodBiomesTest.class.getResource(nbt) == null) {
+                if (mod.gottsch.neo.dungeons2.testutil.TestResources.get(nbt) == null) {
                     bad.add(file.getFileName() + ": no template " + entry.getKey());
                 }
                 if (!shipped.contains(entry.getValue().getAsString())) {
@@ -185,12 +185,12 @@ class ShippedMoodBiomesTest {
                     .getOrThrow(message -> new AssertionError(file.getFileName() + ": " + message)));
         }
         MotifConfig classic = MotifConfigFragment.resolve(fragments);
-        assertEquals(Optional.of(ResourceLocation.parse("dungeons2:mud_crypts")), classic.biomeFor(0));
+        assertEquals(Optional.of(Identifier.parse("dungeons2:mud_crypts")), classic.biomeFor(0));
         for (int floor = 1; floor <= 3; floor++) {
-            assertEquals(Optional.of(ResourceLocation.parse("dungeons2:stone_halls")), classic.biomeFor(floor),
+            assertEquals(Optional.of(Identifier.parse("dungeons2:stone_halls")), classic.biomeFor(floor),
                     "floor " + floor);
         }
-        assertEquals(Optional.of(ResourceLocation.parse("dungeons2:deep_vaults")), classic.biomeFor(4));
+        assertEquals(Optional.of(Identifier.parse("dungeons2:deep_vaults")), classic.biomeFor(4));
     }
 
     @Test
@@ -214,7 +214,7 @@ class ShippedMoodBiomesTest {
     }
 
     private static java.net.URI resource(String root) {
-        URL url = ShippedMoodBiomesTest.class.getResource(root);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(root);
         if (url == null) {
             return fail("nothing shipped at " + root);
         }

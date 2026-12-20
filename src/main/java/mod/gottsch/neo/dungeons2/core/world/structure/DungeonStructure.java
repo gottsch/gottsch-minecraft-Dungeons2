@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.world.structure;
 
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
@@ -65,7 +66,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -111,7 +112,7 @@ import java.util.Set;
  *
  * <h2>Determinism</h2>
  * <p>The only randomness is the planner's (seeded from
- * {@code chunkPos.toLong() ^ worldSeed}) and vanilla {@link JigsawPlacement}'s
+ * {@code chunkPos.pack() ^ worldSeed}) and vanilla {@link JigsawPlacement}'s
  * own chunk-seeded assembly. Same chunk + same world seed &rArr; identical
  * piece list.</p>
  *
@@ -164,8 +165,8 @@ public class DungeonStructure extends Structure {
      * {@code structures/README.md}. {@code PoolWiringTest} is what catches
      * it having happened.</p>
      */
-    private static ResourceLocation entranceStartPool(String motifValue) {
-        return ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "entrance/" + motifValue + "/surface_entrance");
+    private static Identifier entranceStartPool(String motifValue) {
+        return Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "entrance/" + motifValue + "/surface_entrance");
     }
     private static final int ENTRANCE_MAX_DEPTH = 5;
     private static final int ENTRANCE_MAX_DISTANCE = 116;
@@ -210,8 +211,8 @@ public class DungeonStructure extends Structure {
      * purpose: it genuinely is the generic start pool, and unrelated transitions
      * coexisting there as weighted alternatives is the design.</p>
      */
-    private static ResourceLocation transitionStartPool(String motifValue) {
-        return ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "transitions/" + motifValue + "/shaft_bottom");
+    private static Identifier transitionStartPool(String motifValue) {
+        return Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "transitions/" + motifValue + "/shaft_bottom");
     }
     private static final int TRANSITION_MAX_DEPTH = 6;
     /**
@@ -230,8 +231,8 @@ public class DungeonStructure extends Structure {
      * <p>Motif-parametrized, which is safe across pools because a room chain only ever names its
      * own sub-pool under the same motif folder.</p>
      */
-    private static ResourceLocation roomStartPool(String motifValue) {
-        return ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "rooms/" + motifValue + "/normal");
+    private static Identifier roomStartPool(String motifValue) {
+        return Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "rooms/" + motifValue + "/normal");
     }
 
     /**
@@ -242,8 +243,8 @@ public class DungeonStructure extends Structure {
      * in a cobblestone floor 0 &mdash; the pool fallback's weak case in new
      * clothes, except here the mismatch is guaranteed rather than merely possible.</p>
      */
-    private static ResourceLocation roomStartPool(String motifValue, String stratum) {
-        return ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "rooms/" + motifValue + "/" + stratum + "/normal");
+    private static Identifier roomStartPool(String motifValue, String stratum) {
+        return Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "rooms/" + motifValue + "/" + stratum + "/normal");
     }
     /**
      * How far a room prefab may CHAIN, and how far from its anchor the chain may reach.
@@ -285,8 +286,8 @@ public class DungeonStructure extends Structure {
      * exactly one stratum a boss room can ever be authored for. Stated here so nobody adds the
      * folder level for symmetry.</p>
      */
-    private static ResourceLocation bossRoomStartPool(String motifValue) {
-        return ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "end_rooms/" + motifValue + "/normal");
+    private static Identifier bossRoomStartPool(String motifValue) {
+        return Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "end_rooms/" + motifValue + "/normal");
     }
 
     /**
@@ -309,8 +310,8 @@ public class DungeonStructure extends Structure {
      * processor list, the templates carry only {@code boss: true} markers, and the same geometry can
      * be drawn at any size and pay out correctly.</p>
      */
-    static ResourceLocation bossRoomStartPool(String motifValue, DungeonSize size) {
-        return ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "end_rooms/" + motifValue + "/" + size.name().toLowerCase(Locale.ROOT) + "/normal");
+    static Identifier bossRoomStartPool(String motifValue, DungeonSize size) {
+        return Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "end_rooms/" + motifValue + "/" + size.name().toLowerCase(Locale.ROOT) + "/normal");
     }
 
     /**
@@ -320,8 +321,8 @@ public class DungeonStructure extends Structure {
      * <p>Only consulted on the BORROW path below. A tier that authors its own pool names its own
      * processors in that pool's JSON like any other, and this is not involved.</p>
      */
-    private static ResourceLocation bossProcessorList(String motifValue, DungeonSize size) {
-        return ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, motifValue + "_boss_weathering_" + size.name().toLowerCase(Locale.ROOT));
+    private static Identifier bossProcessorList(String motifValue, DungeonSize size) {
+        return Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, motifValue + "_boss_weathering_" + size.name().toLowerCase(Locale.ROOT));
     }
 
     /**
@@ -359,7 +360,7 @@ public class DungeonStructure extends Structure {
      * Pool ids already warned about, so a borrowed pool is reported once per session rather than
      * once per dungeon. Same reasoning as {@code MotifConfigHelper}'s static set.
      */
-    private static final Set<ResourceLocation> BORROWED_POOLS = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> BORROWED_POOLS = ConcurrentHashMap.newKeySet();
 
     /**
      * Which pool id to actually use for {@code motifValue}: its own if that ships, otherwise
@@ -368,10 +369,10 @@ public class DungeonStructure extends Structure {
      * <p>Separated from the registry lookup so the decision is testable without a loaded registry
      * &mdash; {@code exists} is the only thing Minecraft has to answer.</p>
      */
-    static ResourceLocation chooseStartPool(String motifValue,
-                                            Function<String, ResourceLocation> poolFor,
-                                            Predicate<ResourceLocation> exists) {
-        ResourceLocation own = poolFor.apply(motifValue);
+    static Identifier chooseStartPool(String motifValue,
+                                            Function<String, Identifier> poolFor,
+                                            Predicate<Identifier> exists) {
+        Identifier own = poolFor.apply(motifValue);
         if (exists.test(own)) {
             return own;
         }
@@ -380,7 +381,7 @@ public class DungeonStructure extends Structure {
             // and reporting it as "borrowed" would be nonsense.
             return null;
         }
-        ResourceLocation borrowed = poolFor.apply(FALLBACK_MOTIF);
+        Identifier borrowed = poolFor.apply(FALLBACK_MOTIF);
         return exists.test(borrowed) ? borrowed : null;
     }
 
@@ -401,10 +402,10 @@ public class DungeonStructure extends Structure {
      * <p>Missing the stratum tier is <strong>silent</strong>, unlike missing the motif tier: a
      * stratum that does not author rooms is the ordinary case, not a half-authored pack.
      */
-    static ResourceLocation chooseRoomStartPool(String motifValue, Optional<String> stratum,
-                                                Predicate<ResourceLocation> exists) {
+    static Identifier chooseRoomStartPool(String motifValue, Optional<String> stratum,
+                                                Predicate<Identifier> exists) {
         if (stratum.isPresent()) {
-            ResourceLocation banded = roomStartPool(motifValue, stratum.get());
+            Identifier banded = roomStartPool(motifValue, stratum.get());
             if (exists.test(banded)) {
                 return banded;
             }
@@ -420,10 +421,10 @@ public class DungeonStructure extends Structure {
             return resolveStartPool(context, motifValue, DungeonStructure::roomStartPool);
         }
         Registry<StructureTemplatePool> poolRegistry =
-                context.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
-        ResourceLocation banded = roomStartPool(motifValue, stratum.get());
+                context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        Identifier banded = roomStartPool(motifValue, stratum.get());
         if (poolRegistry.containsKey(banded)) {
-            return poolRegistry.getHolder(ResourceKey.create(Registries.TEMPLATE_POOL, banded));
+            return poolRegistry.get(ResourceKey.create(Registries.TEMPLATE_POOL, banded));
         }
         return resolveStartPool(context, motifValue, DungeonStructure::roomStartPool);
     }
@@ -464,22 +465,22 @@ public class DungeonStructure extends Structure {
     static Optional<? extends Holder<StructureTemplatePool>> resolveBossRoomStartPool(
             GenerationContext context, String motifValue, DungeonSize size) {
         Registry<StructureTemplatePool> poolRegistry =
-                context.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
-        ResourceLocation own = bossRoomStartPool(motifValue, size);
+                context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        Identifier own = bossRoomStartPool(motifValue, size);
         if (poolRegistry.containsKey(own)) {
-            return poolRegistry.getHolder(ResourceKey.create(Registries.TEMPLATE_POOL, own));
+            return poolRegistry.get(ResourceKey.create(Registries.TEMPLATE_POOL, own));
         }
-        for (ResourceLocation donorId : bossBorrowOrder(motifValue, size)) {
+        for (Identifier donorId : bossBorrowOrder(motifValue, size)) {
             if (!poolRegistry.containsKey(donorId)) {
                 continue;
             }
             Optional<Holder.Reference<StructureTemplatePool>> donor =
-                    poolRegistry.getHolder(ResourceKey.create(Registries.TEMPLATE_POOL, donorId));
+                    poolRegistry.get(ResourceKey.create(Registries.TEMPLATE_POOL, donorId));
             if (donor.isEmpty() || donor.get().value().size() == 0) {
                 continue;
             }
-            ResourceLocation processors = bossProcessorList(motifValue, size);
-            if (!context.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST)
+            Identifier processors = bossProcessorList(motifValue, size);
+            if (!context.registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST)
                     .containsKey(processors)) {
                 // No tier processor list to re-tag WITH, so borrowing here would hand back the
                 // donor's own tier -- the bug, not the fix. Fall through to the motif fallback,
@@ -516,15 +517,15 @@ public class DungeonStructure extends Structure {
      */
     private static boolean hasAnyBossPool(GenerationContext context, String motifValue) {
         Registry<StructureTemplatePool> poolRegistry =
-                context.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
-        List<ResourceLocation> candidates = new ArrayList<>();
+                context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        List<Identifier> candidates = new ArrayList<>();
         for (String motif : List.of(motifValue, FALLBACK_MOTIF)) {
             for (DungeonSize size : DungeonSize.values()) {
                 candidates.add(bossRoomStartPool(motif, size));
             }
             candidates.add(bossRoomStartPool(motif));
         }
-        for (ResourceLocation id : candidates) {
+        for (Identifier id : candidates) {
             if (poolRegistry.getOptional(id).map(pool -> pool.size() > 0).orElse(false)) {
                 return true;
             }
@@ -533,8 +534,8 @@ public class DungeonStructure extends Structure {
     }
 
     /** Tiers this one may borrow templates from, nearest first, then the untiered id. */
-    static List<ResourceLocation> bossBorrowOrder(String motifValue, DungeonSize size) {
-        List<ResourceLocation> order = new ArrayList<>(DungeonSize.values().length);
+    static List<Identifier> bossBorrowOrder(String motifValue, DungeonSize size) {
+        List<Identifier> order = new ArrayList<>(DungeonSize.values().length);
         for (int i = size.ordinal() - 1; i >= 0; i--) {
             order.add(bossRoomStartPool(motifValue, DungeonSize.values()[i]));
         }
@@ -552,9 +553,9 @@ public class DungeonStructure extends Structure {
      * stays loaded.</p>
      */
     private static StructureTemplatePool retagged(GenerationContext context,
-                                                  ResourceLocation donorId,
+                                                  Identifier donorId,
                                                   StructureTemplatePool donor,
-                                                  ResourceLocation processors) {
+                                                  Identifier processors) {
         return RETAGGED_POOLS.computeIfAbsent(new RetagKey(donorId, processors), key -> {
             RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, context.registryAccess());
             Tag encoded = StructureTemplatePool.DIRECT_CODEC.encodeStart(ops, donor)
@@ -581,7 +582,7 @@ public class DungeonStructure extends Structure {
     }
 
     /** Identity of a re-tag, so the round-trip happens once per (donor pool, processor list). */
-    private record RetagKey(ResourceLocation donor, ResourceLocation processors) {}
+    private record RetagKey(Identifier donor, Identifier processors) {}
 
     private static final Map<RetagKey, StructureTemplatePool> RETAGGED_POOLS =
             new ConcurrentHashMap<>();
@@ -606,7 +607,7 @@ public class DungeonStructure extends Structure {
      */
     private static String pickBoss(GenerationContext context, String motifValue, DungeonSize size,
                                    Random random) {
-        Optional<ResourceLocation> tierSet = tierBossMobSet(context, motifValue, size);
+        Optional<Identifier> tierSet = tierBossMobSet(context, motifValue, size);
         Optional<MobSetData> menu = tierSet.flatMap(MobSetDataRegistry::get);
         if (menu.isEmpty()) {
             return null;
@@ -627,10 +628,10 @@ public class DungeonStructure extends Structure {
     }
 
     /** The {@code boss_mob_set} the tier's processor list names &mdash; this motif's, else classic's. */
-    private static Optional<ResourceLocation> tierBossMobSet(GenerationContext context, String motifValue,
+    private static Optional<Identifier> tierBossMobSet(GenerationContext context, String motifValue,
                                                              DungeonSize size) {
         Registry<StructureProcessorList> lists =
-                context.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST);
+                context.registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST);
         for (String motif : List.of(motifValue, FALLBACK_MOTIF)) {
             Optional<StructureProcessorList> list = lists.getOptional(bossProcessorList(motif, size));
             if (list.isEmpty()) {
@@ -665,14 +666,14 @@ public class DungeonStructure extends Structure {
         if (boss == null || pool.isEmpty()) {
             return pool;
         }
-        ResourceLocation mob = ResourceLocation.parse(boss);
+        Identifier mob = Identifier.parse(boss);
         StructureTemplatePool pinned = PINNED_POOLS.computeIfAbsent(
                 new PinKey(pool.get().value(), mob), key -> pinned(context, key.pool(), key.mob()));
         return Optional.of(Holder.direct(pinned));
     }
 
     private static StructureTemplatePool pinned(GenerationContext context, StructureTemplatePool pool,
-                                                ResourceLocation mob) {
+                                                Identifier mob) {
         RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, context.registryAccess());
         Tag encoded = StructureTemplatePool.DIRECT_CODEC.encodeStart(ops, pool)
                 .getOrThrow(err -> {
@@ -712,27 +713,27 @@ public class DungeonStructure extends Structure {
      * Identity of a pin. The pool by INSTANCE: registry pools and {@link #RETAGGED_POOLS}' values are
      * both stable for as long as a pack is loaded, which is exactly as long as a pin is valid.
      */
-    private record PinKey(StructureTemplatePool pool, ResourceLocation mob) {}
+    private record PinKey(StructureTemplatePool pool, Identifier mob) {}
 
     private static final Map<PinKey, StructureTemplatePool> PINNED_POOLS = new ConcurrentHashMap<>();
 
     /** {@link #chooseStartPool} against the live registry, warning once per borrowed pool. */
     private static Optional<Holder.Reference<StructureTemplatePool>> resolveStartPool(
-            GenerationContext context, String motifValue, Function<String, ResourceLocation> poolFor) {
+            GenerationContext context, String motifValue, Function<String, Identifier> poolFor) {
         Registry<StructureTemplatePool> poolRegistry =
-                context.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
-        ResourceLocation chosen = chooseStartPool(motifValue, poolFor, poolRegistry::containsKey);
+                context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        Identifier chosen = chooseStartPool(motifValue, poolFor, poolRegistry::containsKey);
         if (chosen == null) {
             return Optional.empty();
         }
-        ResourceLocation own = poolFor.apply(motifValue);
+        Identifier own = poolFor.apply(motifValue);
         if (!chosen.equals(own) && BORROWED_POOLS.add(own)) {
             Dungeons.LOGGER.warn("motif '{}' ships no {} -- borrowing {} from the '{}' motif."
                     + " Author that pool to silence this; without the fallback the dungeon would"
                     + " generate with that piece missing entirely.", motifValue, own, chosen,
                     FALLBACK_MOTIF);
         }
-        return poolRegistry.getHolder(ResourceKey.create(Registries.TEMPLATE_POOL, chosen));
+        return poolRegistry.get(ResourceKey.create(Registries.TEMPLATE_POOL, chosen));
     }
 
     /**
@@ -814,7 +815,7 @@ public class DungeonStructure extends Structure {
                 chunkCenterX, chunkCenterZ, Heightmap.Types.WORLD_SURFACE_WG,
                 context.heightAccessor(), context.randomState());
 
-        long seed = chunkPos.toLong() ^ context.seed();
+        long seed = chunkPos.pack() ^ context.seed();
         // Motif is fixed for now (CLASSIC is the only authored motif); size and
         // floor count are rolled deterministically inside the planner from seed.
         // /d2-generate can force any of the three -- see DebugOverrides.
@@ -1013,7 +1014,7 @@ public class DungeonStructure extends Structure {
         planner.withRoomHeightBands(
                 RoomHeightBand.clampToBudget(generationConfig.roomHeightBands(),
                         generationConfig.floorHeight()));
-        planner.withMinBuildY(context.heightAccessor().getMinBuildHeight());
+        planner.withMinBuildY(context.heightAccessor().getMinY());
         planner.withCorridorStyles(corridorStyleWeights(motifConfig.corridor()));
         // How often an authored template may repeat. Same resolved-motif source as the
         // corridor styles above, so an addon's own limits arrive through its own fragment.
@@ -1242,14 +1243,15 @@ public class DungeonStructure extends Structure {
                 continue;
             }
             List<StructureTemplate.StructureBlockInfo> jigsaws = pool.getElement()
-                    .getShuffledJigsawBlocks(templateManager, pool.getPosition(), pool.getRotation(), random);
+                    .getShuffledJigsawBlocks(templateManager, pool.getPosition(), pool.getRotation(), random)
+                    .stream().map(StructureTemplate.JigsawBlockInfo::info).toList();
             boolean carriesMarker = false;
             for (StructureTemplate.StructureBlockInfo info : jigsaws) {
                 CompoundTag nbt = info.nbt();
                 if (nbt == null) {
                     continue;
                 }
-                String name = nbt.getString("name");
+                String name = nbt.getStringOr("name", "");
                 BlockPos p = info.pos();
                 if (DOOR_JIGSAW_NAME.equals(name)) {
                     doorsX.add(p.getX());
@@ -1305,7 +1307,7 @@ public class DungeonStructure extends Structure {
                 position,
                 false,                     // useExpansionHack
                 Optional.empty(),          // projectStartToHeightmap: Y controlled via position
-                ENTRANCE_MAX_DISTANCE,
+                new JigsawStructure.MaxDistance(ENTRANCE_MAX_DISTANCE, ENTRANCE_MAX_DISTANCE),
                 PoolAliasLookup.EMPTY, DimensionPadding.ZERO, LiquidSettings.APPLY_WATERLOGGING);
 
         return stub.map(s -> s.getPiecesBuilder().build().pieces()).orElse(List.of());
@@ -1333,7 +1335,7 @@ public class DungeonStructure extends Structure {
                 position,
                 false,
                 Optional.empty(),
-                TRANSITION_MAX_DISTANCE,
+                new JigsawStructure.MaxDistance(TRANSITION_MAX_DISTANCE, TRANSITION_MAX_DISTANCE),
                 PoolAliasLookup.EMPTY, DimensionPadding.ZERO, LiquidSettings.APPLY_WATERLOGGING);
 
         return stub.map(s -> s.getPiecesBuilder().build().pieces()).orElse(List.of());
@@ -1411,13 +1413,14 @@ public class DungeonStructure extends Structure {
             maxZ = Math.max(maxZ, bb.maxZ());
 
             List<StructureTemplate.StructureBlockInfo> jigsaws = pool.getElement()
-                    .getShuffledJigsawBlocks(templateManager, pool.getPosition(), pool.getRotation(), random);
+                    .getShuffledJigsawBlocks(templateManager, pool.getPosition(), pool.getRotation(), random)
+                    .stream().map(StructureTemplate.JigsawBlockInfo::info).toList();
             for (StructureTemplate.StructureBlockInfo info : jigsaws) {
                 CompoundTag nbt = info.nbt();
                 if (nbt == null) {
                     continue;
                 }
-                String name = nbt.getString("name");
+                String name = nbt.getStringOr("name", "");
                 if (DOOR_JIGSAW_NAME.equals(name)) {
                     doorPositions.add(info.pos());
                 } else if (CONNECTOR_JIGSAW_NAME.equals(name)) {
@@ -1691,7 +1694,7 @@ public class DungeonStructure extends Structure {
      */
     private static List<StructurePiece> assembleRoom(GenerationContext context, BlockPos position,
                                                      String motifValue,
-                                                     java.util.function.Function<String, ResourceLocation> poolFor) {
+                                                     java.util.function.Function<String, Identifier> poolFor) {
         return assembleFrom(context, position, resolveStartPool(context, motifValue, poolFor));
     }
 
@@ -1724,7 +1727,7 @@ public class DungeonStructure extends Structure {
                 position,
                 false,
                 Optional.empty(),
-                ROOM_MAX_DISTANCE,
+                new JigsawStructure.MaxDistance(ROOM_MAX_DISTANCE, ROOM_MAX_DISTANCE),
                 PoolAliasLookup.EMPTY, DimensionPadding.ZERO, LiquidSettings.APPLY_WATERLOGGING);
 
         return stub.map(s -> s.getPiecesBuilder().build().pieces()).orElse(List.of());
@@ -1776,13 +1779,14 @@ public class DungeonStructure extends Structure {
             maxZ = Math.max(maxZ, bb.maxZ());
 
             List<StructureTemplate.StructureBlockInfo> jigsaws = pool.getElement()
-                    .getShuffledJigsawBlocks(templateManager, pool.getPosition(), pool.getRotation(), random);
+                    .getShuffledJigsawBlocks(templateManager, pool.getPosition(), pool.getRotation(), random)
+                    .stream().map(StructureTemplate.JigsawBlockInfo::info).toList();
             for (StructureTemplate.StructureBlockInfo info : jigsaws) {
                 CompoundTag nbt = info.nbt();
                 if (nbt == null) {
                     continue;
                 }
-                String name = nbt.getString("name");
+                String name = nbt.getStringOr("name", "");
                 BlockPos p = info.pos();
                 if (DOOR_JIGSAW_NAME.equals(name)) {
                     doorCells.add(new Coords2D(p.getX(), p.getZ()));

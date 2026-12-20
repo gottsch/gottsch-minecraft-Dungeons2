@@ -43,11 +43,10 @@ public class DungeonsBlockEntities {
 	 */
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DungeonSpawnerBlockEntity>> MOB_SET_SPAWNER =
 			Registration.BLOCK_ENTITIES.register("mob_set_spawner",
-					() -> BlockEntityType.Builder.of(
-									(pos, state) -> new DungeonSpawnerBlockEntity(
-											DungeonsBlockEntities::mobSetSpawnerType, pos, state),
-									DungeonsBlocks.MOB_SET_SPAWNER.get())
-							.build(null));
+					() -> new BlockEntityType<>(
+							(pos, state) -> new DungeonSpawnerBlockEntity(
+									DungeonsBlockEntities::mobSetSpawnerType, pos, state),
+							DungeonsBlocks.MOB_SET_SPAWNER.get()));
 
 	/**
 	 * Indirection so {@link mod.gottsch.neo.dungeons2.core.block.MobSetSpawnerBlock} and the
@@ -63,8 +62,8 @@ public class DungeonsBlockEntities {
 	 */
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChestMarkerBlockEntity>> CHEST_MARKER =
 			Registration.BLOCK_ENTITIES.register("chest_marker",
-					() -> BlockEntityType.Builder.of(ChestMarkerBlockEntity::new,
-							DungeonsBlocks.CHEST_MARKER.get()).build(null));
+					() -> new BlockEntityType<>(ChestMarkerBlockEntity::new,
+							DungeonsBlocks.CHEST_MARKER.get()));
 
 	/**
 	 * The spawner authoring marker's per-cell data. Registered last of the three markers and for the
@@ -73,8 +72,8 @@ public class DungeonsBlockEntities {
 	 */
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SpawnerMarkerBlockEntity>> SPAWNER_MARKER =
 			Registration.BLOCK_ENTITIES.register("spawner_marker",
-					() -> BlockEntityType.Builder.of(SpawnerMarkerBlockEntity::new,
-							DungeonsBlocks.SPAWNER_MARKER.get()).build(null));
+					() -> new BlockEntityType<>(SpawnerMarkerBlockEntity::new,
+							DungeonsBlocks.SPAWNER_MARKER.get()));
 
 	/**
 	 * Like {@link #CHEST_MARKER} it carries no behaviour: it exists so a template can
@@ -82,8 +81,8 @@ public class DungeonsBlockEntities {
 	 */
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PotMarkerBlockEntity>> POT_MARKER =
 			Registration.BLOCK_ENTITIES.register("pot_marker",
-					() -> BlockEntityType.Builder.of(PotMarkerBlockEntity::new,
-							DungeonsBlocks.POT_MARKER.get()).build(null));
+					() -> new BlockEntityType<>(PotMarkerBlockEntity::new,
+							DungeonsBlocks.POT_MARKER.get()));
 
 	/**
 	 * Like the other three it carries no behaviour: it exists so a template can store a
@@ -91,14 +90,14 @@ public class DungeonsBlockEntities {
 	 */
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SarcophagusMarkerBlockEntity>> SARCOPHAGUS_MARKER =
 			Registration.BLOCK_ENTITIES.register("sarcophagus_marker",
-					() -> BlockEntityType.Builder.of(SarcophagusMarkerBlockEntity::new,
-							DungeonsBlocks.SARCOPHAGUS_MARKER.get()).build(null));
+					() -> new BlockEntityType<>(SarcophagusMarkerBlockEntity::new,
+							DungeonsBlocks.SARCOPHAGUS_MARKER.get()));
 
 	/** The Mining Chest. A vanilla chest entity under its own type, for its own renderer. */
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MiningChestBlockEntity>> MINING_CHEST =
 			Registration.BLOCK_ENTITIES.register("mining_chest",
-					() -> BlockEntityType.Builder.of(MiningChestBlockEntity::new,
-							DungeonsBlocks.MINING_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(MiningChestBlockEntity::new,
+							DungeonsBlocks.MINING_CHEST.get()));
 
 	/** Same indirection as {@link #mobSetSpawnerType()}: {@code ChestBlock} takes a supplier. */
 	public static BlockEntityType<MiningChestBlockEntity> miningChestType() {

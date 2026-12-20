@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.78'
+    id 'net.neoforged.moddev' version '2.0.150'
     id 'idea'
     id 'eclipse'
 }
@@ -14,16 +14,27 @@ version = "${minecraft_version}-${mod_version}"
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-neoforge"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     mavenLocal()
+    // local file maven (shared with the other gottsch mods)
     maven {
-        name = "CurseMaven"
-        url = "https://www.cursemaven.com"
+        name = "localMaven"
+        url = uri("${projectDir}/../maven")
+    }
+    // Jade (optional, dev only) from Modrinth's maven
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter { includeGroup "maven.modrinth" }
     }
 }
 
@@ -38,15 +49,16 @@ sourceSets {
 neoForge {
     version = project.neo_version
 
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
-
     runs {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // gradlew runClient -Pclientcheck=true: screenshots of everything drawn, then quit (see ClientCheck)
+            systemProperty 'dungeons2.clientcheck', providers.gradleProperty('clientcheck').getOrElse('false')
+            systemProperty 'dungeons2.clientcheck.only', providers.gradleProperty('clientcheckOnly').getOrElse('')
+            // gradlew runClient -Pworldcheck=<folder in run/saves>: open a saved world, report its dungeons, quit
+            systemProperty 'dungeons2.worldcheck', providers.gradleProperty('worldcheck').getOrElse('')
+            systemProperty 'dungeons2.worldcheck.generate', providers.gradleProperty('worldcheckGenerate').getOrElse('false')
         }
         server {
             server()
@@ -59,7 +71,7 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
         data {
-            data()
+            clientData()
             programArguments.addAll '--mod', project.mod_id, '--all',
                     '--output', file('src/generated/resources/').getAbsolutePath(),
                     '--existing', file('src/main/resources/').getAbsolutePath()
@@ -83,7 +95,10 @@ neoForge {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+}
 neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 configurations {
@@ -111,13 +126,13 @@ dependencies {
 
     // Jade - OPTIONAL. integration/jade/DungeonsJadePlugin adds an "Echelon: N" line to a mob's
     // tooltip. Only Jade loads that class (by its @WailaPlugin annotation), so compileOnly is enough.
-    compileOnly "curse.maven:jade-324717:7545219"
+    compileOnly "maven.modrinth:jade:${jade_version}"
 
     // DEV ONLY: EE and Jade in runClient, to check that spawner mobs get scaled (Jade shows their
     // echelon, hearts and armor). localRuntime feeds runtimeClasspath only, so the unit tests still
     // see EE absent. Comment both out to check the EE-absent case in game.
     localRuntime "gottsch:eechelonsapi-neoforge-${minecraft_version}:${eechelonsapi_version}"
-    localRuntime "curse.maven:jade-324717:7545219"
+    localRuntime "maven.modrinth:jade:${jade_version}"
 
     // Treasure2 - OPTIONAL soft dependency. compileOnly: every Treasure2 reference lives in
     // TreasureIntegration's nested Delegate, reached only once ModList says `treasure2` is loaded.
@@ -260,13 +275,25 @@ tasks.register('floorplan', JavaExec) {
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 // When "copyIdeResources" is enabled, this will also run before the game launches in IDE environments.
 // See https://docs.gradle.org/current/dsl/org.gradle.language.jvm.tasks.ProcessResources.html
+// 26.1 reads registry JSON (processor lists, template pools, motif configs) with a strict
+// parser, so the // comment lines that document those files stop them loading. The source
+// keeps its comments; the copy that ships has the whole-line comments taken out.
+tasks.named('processResources', ProcessResources) {
+    // the filter closure is not an input Gradle sees; this makes changing it rerun the task
+    inputs.property('stripJsonComments', 1)
+    filesMatching([
+            'data/dungeons2/worldgen/**/*.json',
+            'data/dungeons2/dungeons2/**/*.json']) {
+        filter { String line -> line ==~ /^\s*\/\/.*/ ? null : line }
+    }
+}
+
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
             minecraft_version          : minecraft_version,
             minecraft_version_range    : minecraft_version_range,
             neo_version                : neo_version,
             neo_version_range          : neo_version_range,
-            loader_version_range       : loader_version_range,
             mod_id                     : mod_id,
             mod_name                   : mod_name,
             mod_license                : mod_license,
@@ -287,6 +314,24 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            // gottsch:dungeons2-neoforge-26.1.2:3.0.2, the same shape as the libraries
+            groupId = 'gottsch'
+            artifactId = "${mod_id}-neoforge-${minecraft_version}"
+            version = mod_version
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            name = "localMaven"
+            url = uri("${projectDir}/../maven")
+        }
+    }
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

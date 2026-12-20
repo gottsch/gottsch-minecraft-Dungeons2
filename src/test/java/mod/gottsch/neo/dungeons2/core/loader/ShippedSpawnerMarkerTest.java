@@ -91,15 +91,15 @@ class ShippedSpawnerMarkerTest {
         List<String> offenders = new ArrayList<>();
         for (Path template : templates()) {
             CompoundTag root = read(template);
-            for (Tag blockTag : root.getList("blocks", Tag.TAG_COMPOUND)) {
+            for (Tag blockTag : root.getListOrEmpty("blocks")) {
                 CompoundTag block = (CompoundTag) blockTag;
                 if (!block.contains("nbt")) {
                     continue;
                 }
-                CompoundTag data = block.getCompound("nbt");
-                if (STRUCTURE_BLOCK.equals(data.getString("id"))) {
-                    offenders.add(template.getFileName() + " mode=" + data.getString("mode")
-                            + " metadata='" + data.getString("metadata") + "'");
+                CompoundTag data = block.getCompoundOrEmpty("nbt");
+                if (STRUCTURE_BLOCK.equals(data.getStringOr("id", ""))) {
+                    offenders.add(template.getFileName() + " mode=" + data.getStringOr("mode", "")
+                            + " metadata='" + data.getStringOr("metadata", "") + "'");
                 }
             }
         }
@@ -122,8 +122,8 @@ class ShippedSpawnerMarkerTest {
     private static Set<String> palette(Path template) {
         Set<String> names = new LinkedHashSet<>();
         CompoundTag root = read(template);
-        for (Tag entry : root.getList("palette", Tag.TAG_COMPOUND)) {
-            names.add(((CompoundTag) entry).getString("Name"));
+        for (Tag entry : root.getListOrEmpty("palette")) {
+            names.add(((CompoundTag) entry).getStringOr("Name", ""));
         }
         return names;
     }
@@ -137,7 +137,7 @@ class ShippedSpawnerMarkerTest {
     }
 
     private static List<Path> templates() {
-        URL url = ShippedSpawnerMarkerTest.class.getResource(STRUCTURES);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(STRUCTURES);
         if (url == null) {
             return fail("no shipped content at " + STRUCTURES);
         }

@@ -17,6 +17,9 @@
  */
 package mod.gottsch.neo.dungeons2.core.block;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+
 import mod.gottsch.neo.dungeons2.core.setup.Registration;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -61,7 +64,8 @@ public class DungeonsBlocks {
      */
     public static final DeferredHolder<Block, Block> MOB_SET_SPAWNER = Registration.BLOCKS.register(
             "mob_set_spawner",
-            () -> new MobSetSpawnerBlock(MobSetSpawnerBlock.defaultProperties()));
+            id -> new MobSetSpawnerBlock(MobSetSpawnerBlock.defaultProperties()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))));
 
     /**
      * The <strong>authoring</strong> marker. A template author places one of these; the
@@ -88,7 +92,8 @@ public class DungeonsBlocks {
      */
     public static final DeferredHolder<Block, Block> SPAWNER_MARKER = Registration.BLOCKS.register(
             "spawner_marker",
-            () -> new SpawnerMarkerBlock(BlockBehaviour.Properties.of()
+            id -> new SpawnerMarkerBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.STONE).strength(3.0F).sound(SoundType.STONE).noLootTable()));
 
     /**
@@ -101,7 +106,8 @@ public class DungeonsBlocks {
      */
     public static final DeferredHolder<Block, Block> CHEST_MARKER = Registration.BLOCKS.register(
             "chest_marker",
-            () -> new ChestMarkerBlock(BlockBehaviour.Properties.of()
+            id -> new ChestMarkerBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).noLootTable()));
 
     /**
@@ -116,7 +122,8 @@ public class DungeonsBlocks {
      */
     public static final DeferredHolder<Block, Block> POT_MARKER = Registration.BLOCKS.register(
             "pot_marker",
-            () -> new PotMarkerBlock(BlockBehaviour.Properties.of()
+            id -> new PotMarkerBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F)
                     .sound(SoundType.STONE).noLootTable()));
 
@@ -127,7 +134,8 @@ public class DungeonsBlocks {
      */
     public static final DeferredHolder<Block, Block> SARCOPHAGUS_MARKER = Registration.BLOCKS.register(
             "sarcophagus_marker",
-            () -> new SarcophagusMarkerBlock(BlockBehaviour.Properties.of()
+            id -> new SarcophagusMarkerBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.STONE).strength(2.5F)
                     .sound(SoundType.STONE).noLootTable()));
 
@@ -138,7 +146,8 @@ public class DungeonsBlocks {
      */
     public static final DeferredHolder<Block, Block> MINING_CHEST = Registration.BLOCKS.register(
             "mining_chest",
-            () -> new MiningChestBlock(BlockBehaviour.Properties.of()
+            id -> new MiningChestBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL)));
 
     /**

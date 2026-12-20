@@ -17,6 +17,8 @@
  */
 package mod.gottsch.neo.dungeons2.core.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neo.dungeons2.core.map.DungeonMaps;
 import mod.gottsch.neo.dungeons2.core.map.FloorMapStamp;
 import mod.gottsch.neo.dungeons2.core.world.DungeonFloorIndex;
@@ -27,7 +29,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -61,20 +63,21 @@ public class BlankDungeonMapItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.dungeons2.blank_dungeon_map").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("tooltip.dungeons2.blank_dungeon_map").withStyle(ChatFormatting.GRAY));
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack blank = player.getItemInHand(hand);
         if (!(level instanceof ServerLevel serverLevel)) {
-            return InteractionResultHolder.sidedSuccess(blank, true);
+            return InteractionResult.SUCCESS;
         }
         Optional<FloorMapStamp> floor = DungeonFloorIndex.get(serverLevel).floorAt(player.blockPosition());
         if (floor.isEmpty()) {
-            player.displayClientMessage(Component.translatable("message.dungeons2.dungeon_map.no_floor"), true);
-            return InteractionResultHolder.fail(blank);
+            player.sendOverlayMessage(Component.translatable("message.dungeons2.dungeon_map.no_floor"));
+            return InteractionResult.FAIL;
         }
         ItemStack map = DungeonMaps.create(serverLevel, floor.get());
         if (!player.getAbilities().instabuild) {
@@ -89,6 +92,6 @@ public class BlankDungeonMapItem extends Item {
         if (!rest.isEmpty() && !player.getInventory().add(rest)) {
             player.drop(rest, false);
         }
-        return InteractionResultHolder.consume(map);
+        return InteractionResult.CONSUME;
     }
 }

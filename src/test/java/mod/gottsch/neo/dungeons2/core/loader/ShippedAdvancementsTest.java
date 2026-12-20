@@ -170,13 +170,13 @@ class ShippedAdvancementsTest {
         }
         String id = location.get(field).getAsString();
         if (id.startsWith("dungeons2:")
-                && ShippedAdvancementsTest.class.getResource(dir + id.substring("dungeons2:".length()) + ".json") == null) {
+                && mod.gottsch.neo.dungeons2.testutil.TestResources.get(dir + id.substring("dungeons2:".length()) + ".json") == null) {
             bad.add(name + ": " + field + " " + id + " does not ship");
         }
     }
 
     private static Path path(String resource) {
-        URL url = ShippedAdvancementsTest.class.getResource(resource);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resource);
         if (url == null) {
             return fail("nothing at " + resource);
         }

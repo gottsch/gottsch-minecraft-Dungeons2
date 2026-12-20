@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.world.structure.templatesystem;
 
+import net.minecraft.nbt.NumericTag;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -33,7 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -115,18 +116,18 @@ import java.util.function.Supplier;
  */
 public class SarcophagusMarkerProcessor extends StructureProcessor implements LevelIndependentProcessor {
 
-    static final ResourceLocation DEFAULT_MARKER_BLOCK =
-            ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "sarcophagus_marker");
-    static final ResourceLocation DEFAULT_SARCOPHAGUS_BLOCK =
-            ResourceLocation.fromNamespaceAndPath("dungeonblocks", "stone_sarcophagus");
+    static final Identifier DEFAULT_MARKER_BLOCK =
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "sarcophagus_marker");
+    static final Identifier DEFAULT_SARCOPHAGUS_BLOCK =
+            Identifier.fromNamespaceAndPath("dungeonblocks", "stone_sarcophagus");
     /** Forge's persistent-data key on any block entity; see {@link EchelonSpawnEvent}. */
     static final String FORGE_DATA = "ForgeData";
 
-    private final ResourceLocation markerBlock;
-    private final ResourceLocation sarcophagusBlock;
+    private final Identifier markerBlock;
+    private final Identifier sarcophagusBlock;
     private final TombContents contents;
 
-    public SarcophagusMarkerProcessor(ResourceLocation markerBlock, ResourceLocation sarcophagusBlock,
+    public SarcophagusMarkerProcessor(Identifier markerBlock, Identifier sarcophagusBlock,
                                       TombContents contents) {
         this.markerBlock = markerBlock;
         this.sarcophagusBlock = sarcophagusBlock;
@@ -139,9 +140,9 @@ public class SarcophagusMarkerProcessor extends StructureProcessor implements Le
      */
     public static MapCodec<SarcophagusMarkerProcessor> codec(Supplier<StructureProcessorType<?>> type) {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "marker_block",
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "marker_block",
                         DEFAULT_MARKER_BLOCK).forGetter(p -> p.markerBlock),
-                Codecs.strictOptionalFieldOf(ResourceLocation.CODEC, "sarcophagus_block",
+                Codecs.strictOptionalFieldOf(Identifier.CODEC, "sarcophagus_block",
                         DEFAULT_SARCOPHAGUS_BLOCK).forGetter(p -> p.sarcophagusBlock),
                 TombContents.MAP_CODEC.forGetter(p -> p.contents)
         ).apply(instance, SarcophagusMarkerProcessor::new));
@@ -164,13 +165,13 @@ public class SarcophagusMarkerProcessor extends StructureProcessor implements Le
             List<StructureTemplate.StructureBlockInfo> processedBlocks,
             StructurePlaceSettings settings) {
 
-        Block marker = BuiltInRegistries.BLOCK.get(markerBlock);
+        Block marker = BuiltInRegistries.BLOCK.getValue(markerBlock);
         if (marker == null || marker == Blocks.AIR
                 || processedBlocks.stream().noneMatch(info -> info.state().is(marker))) {
             return super.finalizeProcessing(level, piecePos, originalPos, blocks, processedBlocks,
                     settings);
         }
-        Block tomb = BuiltInRegistries.BLOCK.get(sarcophagusBlock);
+        Block tomb = BuiltInRegistries.BLOCK.getValue(sarcophagusBlock);
         BlockState tombState = tomb == null ? null : tomb.defaultBlockState();
         if (tomb == null || tomb == Blocks.AIR || !isTombShaped(tombState)) {
             // A pack pointing at a block that is not a two-block tomb gets markers, not half-tombs.
@@ -247,7 +248,7 @@ public class SarcophagusMarkerProcessor extends StructureProcessor implements Le
                                 + " {}, rot {}; {}{})", tombName, info.pos().toShortString(),
                         headPos.toShortString(), facing, rotation, drawn.describe(),
                         origin == null ? "" : ", scaled as floor "
-                                + origin.getInt(EchelonSpawnEvent.FLOOR_INDEX));
+                                + origin.getIntOr(EchelonSpawnEvent.FLOOR_INDEX, 0));
             }
         }
         return out;
@@ -289,9 +290,9 @@ public class SarcophagusMarkerProcessor extends StructureProcessor implements Le
         if (nbt == null) {
             return TombContents.NONE;
         }
-        String table = nbt.getString(SarcophagusMarkerBlockEntity.LOOT_TABLE);
-        String guardian = nbt.getString(SarcophagusMarkerBlockEntity.GUARDIAN);
-        String mobSet = nbt.getString(SarcophagusMarkerBlockEntity.GUARDIAN_MOB_SET);
+        String table = nbt.getStringOr(SarcophagusMarkerBlockEntity.LOOT_TABLE, "");
+        String guardian = nbt.getStringOr(SarcophagusMarkerBlockEntity.GUARDIAN, "");
+        String mobSet = nbt.getStringOr(SarcophagusMarkerBlockEntity.GUARDIAN_MOB_SET, "");
         Optional<List<TombContents.GuardianEntry>> guardians = !guardian.isEmpty()
                 ? Optional.of(List.of(new TombContents.GuardianEntry(guardian, 1)))
                 : mobSet.isEmpty() ? Optional.empty()
@@ -310,7 +311,7 @@ public class SarcophagusMarkerProcessor extends StructureProcessor implements Le
      * set that is not loaded or names no mob that could be drawn.
      */
     static List<TombContents.GuardianEntry> mobSetGuardians(String mobSet) {
-        ResourceLocation id = ResourceLocation.tryParse(mobSet);
+        Identifier id = Identifier.tryParse(mobSet);
         List<TombContents.GuardianEntry> guardians = id == null ? List.of()
                 : MobSetDataRegistry.get(id).map(VanillaSpawnerNbt::usableMobs).orElseGet(List::of)
                         .stream()
@@ -324,8 +325,8 @@ public class SarcophagusMarkerProcessor extends StructureProcessor implements Le
     }
 
     private static Optional<Integer> weight(CompoundTag nbt, String key) {
-        return nbt.contains(key, Tag.TAG_ANY_NUMERIC)
-                ? Optional.of(Math.max(0, nbt.getInt(key))) : Optional.empty();
+        return (nbt.get(key) instanceof NumericTag)
+                ? Optional.of(Math.max(0, nbt.getIntOr(key, 0))) : Optional.empty();
     }
 
     /**
@@ -336,11 +337,11 @@ public class SarcophagusMarkerProcessor extends StructureProcessor implements Le
         if (nbt == null) {
             return null;
         }
-        boolean hasFloor = nbt.contains(SarcophagusMarkerBlockEntity.FLOOR_INDEX, Tag.TAG_ANY_NUMERIC);
-        String motif = nbt.getString(SarcophagusMarkerBlockEntity.MOTIF);
+        boolean hasFloor = (nbt.get(SarcophagusMarkerBlockEntity.FLOOR_INDEX) instanceof NumericTag);
+        String motif = nbt.getStringOr(SarcophagusMarkerBlockEntity.MOTIF, "");
         if (hasFloor && !motif.isEmpty()) {
             return EchelonSpawnEvent.originTag(motif,
-                    nbt.getInt(SarcophagusMarkerBlockEntity.FLOOR_INDEX));
+                    nbt.getIntOr(SarcophagusMarkerBlockEntity.FLOOR_INDEX, 0));
         }
         if ((hasFloor || !motif.isEmpty()) && owner) {
             Dungeons.LOGGER.warn("[D2-TOMB] marker at {} states only one of floorIndex/motif; both are"

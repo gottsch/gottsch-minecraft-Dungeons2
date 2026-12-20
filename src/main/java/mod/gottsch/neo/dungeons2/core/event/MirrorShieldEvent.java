@@ -82,7 +82,7 @@ public class MirrorShieldEvent {
             return;
         }
         event.setCanceled(true); // NeoForge: cancelling skips the hit, as Forge's SKIP_ENTITY did
-        if (target.level().isClientSide) {
+        if (target.level().isClientSide()) {
             return;
         }
         reflect(bolt, target);
@@ -114,19 +114,19 @@ public class MirrorShieldEvent {
         bolt.yPower = direction.y * 0.1D;
         bolt.zPower = direction.z * 0.1D;
         bolt.setOwner(reflector);
-        bolt.hasImpulse = true;
+        bolt.needsSync = true;
     }
 
     /** A reflect costs what a block of the same hit would: the bolt never dealt damage to charge. */
     public static void wear(LivingEntity entity) {
         ItemStack shield = entity.getUseItem();
         InteractionHand hand = entity.getUsedItemHand();
-        shield.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(hand));
+        shield.hurtAndBreak(1, entity, hand.asEquipmentSlot());
     }
 
     @SubscribeEvent
     public static void onAttack(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()
                 || !player.isBlocking() || player.getUseItem().getItem() instanceof MirrorShield) {
             return;
         }
@@ -146,18 +146,18 @@ public class MirrorShieldEvent {
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX() + look.x * 0.6D,
                 player.getEyeY() - 0.4D, player.getZ() + look.z * 0.6D, 8, 0.2D, 0.2D, 0.2D, 0.1D);
 
-        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-        if (!persisted.getBoolean(TAUGHT_KEY)) {
+        CompoundTag persisted = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+        if (!persisted.getBooleanOr(TAUGHT_KEY, false)) {
             persisted.putBoolean(TAUGHT_KEY, true);
             player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
-            player.displayClientMessage(Component.translatable("message.dungeons2.shield_pierced"), true);
+            player.sendOverlayMessage(Component.translatable("message.dungeons2.shield_pierced"));
         }
     }
 
     /** GMM's spells and D2's own ray; a vanilla or third-party bypass is none of this mod's business. */
     private static boolean isSpell(DamageSource source) {
         return source.typeHolder().unwrapKey()
-                .map(key -> key.location().getNamespace())
+                .map(key -> key.identifier().getNamespace())
                 .map(ns -> ns.equals("gmm") || ns.equals(Dungeons.MOD_ID) || ns.equals("minecraft")
                         && source.getDirectEntity() instanceof GMMHurtingProjectile)
                 .orElse(false);

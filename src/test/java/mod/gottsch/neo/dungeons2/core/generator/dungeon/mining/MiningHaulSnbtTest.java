@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.generator.dungeon.mining;
 
+import mod.gottsch.neo.dungeons2.testutil.TestNbt;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -65,11 +66,12 @@ class MiningHaulSnbtTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        mod.gottsch.neo.dungeons2.testutil.TestNbt.bindItemComponents();
     }
 
     private static ListTag parse(MiningHaul haul) throws Exception {
-        CompoundTag tag = TagParser.parseTag("{Items:" + haul.itemsSnbt() + "}");
-        return tag.getList("Items", Tag.TAG_COMPOUND);
+        CompoundTag tag = TagParser.parseCompoundFully("{Items:" + haul.itemsSnbt() + "}");
+        return tag.getListOrEmpty("Items");
     }
 
     /**
@@ -114,9 +116,9 @@ class MiningHaulSnbtTest {
                     new MiningHaul.Stack("minecraft:raw_gold", 9 + extra),
                     new MiningHaul.Stack("minecraft:coal", 40 + extra)));
             ListTag items = parse(haul);
-            boolean fromZeroInOrder = items.getCompound(0).getByte("Slot") == 0
-                    && items.getCompound(1).getByte("Slot") == 1
-                    && items.getCompound(2).getByte("Slot") == 2;
+            boolean fromZeroInOrder = items.getCompoundOrEmpty(0).getByteOr("Slot", (byte) 0) == 0
+                    && items.getCompoundOrEmpty(1).getByteOr("Slot", (byte) 0) == 1
+                    && items.getCompoundOrEmpty(2).getByteOr("Slot", (byte) 0) == 2;
             if (fromZeroInOrder) {
                 tidy++;
             }
@@ -135,7 +137,7 @@ class MiningHaulSnbtTest {
 
         Set<Byte> seen = new HashSet<>();
         for (int i = 0; i < items.size(); i++) {
-            byte slot = items.getCompound(i).getByte("Slot");
+            byte slot = items.getCompoundOrEmpty(i).getByteOr("Slot", (byte) 0);
             assertTrue(slot >= 0 && slot < MiningHaul.CHEST_SLOTS, "slot " + slot + " is off the chest");
             assertTrue(seen.add(slot), "slot " + slot + " was written twice, so one stack is lost");
         }
@@ -172,7 +174,7 @@ class MiningHaulSnbtTest {
         // Which slot holds which fill is shuffled, so the counts are asserted as a multiset.
         List<Integer> counts = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
-            counts.add(items.getCompound(i).getInt("count"));
+            counts.add(items.getCompoundOrEmpty(i).getIntOr("count", 0));
         }
         counts.sort(null);
         assertEquals(List.of(22, 64, 64), counts, "150 coal should split 64 + 64 + 22");
@@ -189,7 +191,7 @@ class MiningHaulSnbtTest {
     @Test
     void theSlotAndCountTagTypesAreVanillas() throws Exception {
         ListTag items = parse(new MiningHaul(List.of(new MiningHaul.Stack("minecraft:redstone", 5))));
-        CompoundTag entry = items.getCompound(0);
+        CompoundTag entry = items.getCompoundOrEmpty(0);
         assertEquals(Tag.TAG_BYTE, entry.get("Slot").getId(), "Slot must be a byte");
         assertNotNull(entry.get("count"), "count must be the lowercase 1.21 key");
         assertEquals(Tag.TAG_INT, entry.get("count").getId(), "count must be an int");
@@ -223,10 +225,10 @@ class MiningHaulSnbtTest {
 
     /** The haul loaded into a chest-sized container, through vanilla's own loader. */
     private static NonNullList<ItemStack> load(MiningHaul haul) throws Exception {
-        CompoundTag tag = TagParser.parseTag("{Items:" + haul.itemsSnbt() + "}");
+        CompoundTag tag = TagParser.parseCompoundFully("{Items:" + haul.itemsSnbt() + "}");
         NonNullList<ItemStack> contents =
                 NonNullList.withSize(MiningHaul.CHEST_SLOTS, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, contents, net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+        ContainerHelper.loadAllItems(TestNbt.input(tag), contents);
         return contents;
     }
 

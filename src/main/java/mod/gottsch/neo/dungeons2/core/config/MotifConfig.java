@@ -17,7 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.config;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -84,8 +84,8 @@ public record MotifConfig(WallConfig wall, CeilingConfig ceiling, DoorConfig doo
                           Map<String, String> palette,
                           Optional<EchelonConfig> echelon,
                           List<TombBand> tombContentsByFloorIndex,
-                          Optional<ResourceLocation> biome,
-                          Map<String, ResourceLocation> templateBiomes) {
+                          Optional<Identifier> biome,
+                          Map<String, Identifier> templateBiomes) {
 
     /** The shape before {@code template_biomes}: no prefab names a mood of its own. */
     public MotifConfig(WallConfig wall, CeilingConfig ceiling, DoorConfig door,
@@ -97,7 +97,7 @@ public record MotifConfig(WallConfig wall, CeilingConfig ceiling, DoorConfig doo
                        Map<String, String> palette,
                        Optional<EchelonConfig> echelon,
                        List<TombBand> tombContentsByFloorIndex,
-                       Optional<ResourceLocation> biome) {
+                       Optional<Identifier> biome) {
         this(wall, ceiling, door, corridor, floor, schemes, mobSetsByFloorIndex,
                 chestLootByFloorIndex, templateLimits, strataByFloorIndex, palette, echelon,
                 tombContentsByFloorIndex, biome, Map.of());
@@ -282,7 +282,7 @@ public record MotifConfig(WallConfig wall, CeilingConfig ceiling, DoorConfig doo
      * the template's full id &mdash; the {@code "location"} its pool names, as {@link #limitFor} is.
      * Empty means the prefab takes its floor's biome.
      */
-    public Optional<ResourceLocation> biomeForTemplate(String templateId) {
+    public Optional<Identifier> biomeForTemplate(String templateId) {
         return Optional.ofNullable(templateBiomes.get(templateId));
     }
 
@@ -295,7 +295,7 @@ public record MotifConfig(WallConfig wall, CeilingConfig ceiling, DoorConfig doo
      *
      * @param floorIndex 0 at the entrance, counting downward
      */
-    public Optional<ResourceLocation> biomeFor(int floorIndex) {
+    public Optional<Identifier> biomeFor(int floorIndex) {
         return Stratum.forFloor(strataByFloorIndex, floorIndex)
                 .flatMap(Stratum::biome)
                 .or(() -> biome);

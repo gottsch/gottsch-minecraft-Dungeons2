@@ -22,7 +22,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import mod.gottsch.neo.dungeons2.core.config.FloorPatternEntry;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The floor-pattern registry pilot: {@code type} is a {@link ResourceLocation} naming a registered
+ * The floor-pattern registry pilot: {@code type} is a {@link Identifier} naming a registered
  * pattern, and <strong>an unknown one is a load error</strong> (Gottsch, 2026-08-26).
  *
  * <p>That policy is the entire point of the change, so it is asserted from the outside &mdash;
@@ -69,7 +69,7 @@ class FloorPatternRegistryTest {
     void theBuiltInPatternsAreRegisteredUnderThisModsNamespace() {
         for (String path : new String[] {"plain", "border", "checkerboard", "speckle", "cross",
                 "spokes", "gradient", "path", "field", "chevron", "diagonal", "composite"}) {
-            assertTrue(FloorPatternRegistry.ids().contains(ResourceLocation.fromNamespaceAndPath("dungeons2", path)),
+            assertTrue(FloorPatternRegistry.ids().contains(Identifier.fromNamespaceAndPath("dungeons2", path)),
                     "dungeons2:" + path + " should be registered");
         }
     }

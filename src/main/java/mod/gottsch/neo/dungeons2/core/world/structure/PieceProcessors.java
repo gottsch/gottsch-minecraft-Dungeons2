@@ -23,7 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -146,7 +146,7 @@ public final class PieceProcessors {
         }
         String motif = motifValue.trim().toLowerCase(Locale.ROOT);
         Registry<StructureProcessorList> registry =
-                level.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST);
+                level.registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST);
 
         Optional<StructureProcessorList> stratumList = stratum
                 .filter(name -> !name.isBlank())
@@ -158,7 +158,7 @@ public final class PieceProcessors {
     private static Optional<StructureProcessorList> lookup(
             Registry<StructureProcessorList> registry, String path) {
         return registry.getOptional(ResourceKey.create(Registries.PROCESSOR_LIST,
-                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, path)));
+                Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, path)));
     }
 
     /**

@@ -139,7 +139,7 @@ public final class FakeWorldGenLevel implements InvocationHandler {
             case "neighborChanged":
             case "blockUpdated":
                 return null;
-            case "getMinBuildHeight":
+            case "getMinY":
                 return MIN_BUILD_HEIGHT;
             case "getHeight":
                 // LevelHeightAccessor.getHeight() takes no args; the Heightmap overload does.
@@ -147,6 +147,9 @@ public final class FakeWorldGenLevel implements InvocationHandler {
                     return HEIGHT;
                 }
                 break;
+            case "getRandom":
+                // Block.updateFromNeighbourShapes hands it to updateShape since 26.1.
+                return random;
             case "getSeed":
                 return 0L;
             case "isClientSide":
@@ -193,12 +196,29 @@ public final class FakeWorldGenLevel implements InvocationHandler {
     private ChunkAccess chunk(Object self) {
         if (chunk == null) {
             chunk = new ProtoChunk(new ChunkPos(0, 0), UpgradeData.EMPTY,
-                    (LevelHeightAccessor) self, BIOMES, null);
+                    (LevelHeightAccessor) self, containers(), null);
         }
         return chunk;
     }
 
+    private final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(0L);
+
     private ChunkAccess chunk;
+
+    /** What {@code PalettedContainerFactory.create} builds, from the one-biome registry. */
+    private static net.minecraft.world.level.chunk.PalettedContainerFactory containers() {
+        var blockStrategy = net.minecraft.world.level.chunk.Strategy.createForBlockStates(
+                net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY);
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        var biomeStrategy = net.minecraft.world.level.chunk.Strategy.createForBiomes(BIOMES.asHolderIdMap());
+        net.minecraft.core.Holder<Biome> plains = BIOMES.getOrThrow(Biomes.PLAINS);
+        return new net.minecraft.world.level.chunk.PalettedContainerFactory(blockStrategy, air,
+                net.minecraft.world.level.chunk.PalettedContainer.codecRW(
+                        net.minecraft.world.level.block.state.BlockState.CODEC, blockStrategy, air),
+                biomeStrategy, plains,
+                net.minecraft.world.level.chunk.PalettedContainer.codecRO(
+                        BIOMES.holderByNameCodec(), biomeStrategy, plains));
+    }
 
     /**
      * A biome registry holding exactly one placeholder, under {@code minecraft:plains}.
@@ -223,7 +243,7 @@ public final class FakeWorldGenLevel implements InvocationHandler {
                 .temperature(0.5F)
                 .downfall(0.5F)
                 .specialEffects(new BiomeSpecialEffects.Builder()
-                        .fogColor(0).waterColor(0).waterFogColor(0).skyColor(0).build())
+                        .waterColor(0).build())
                 .mobSpawnSettings(MobSpawnSettings.EMPTY)
                 .generationSettings(BiomeGenerationSettings.EMPTY)
                 .build();

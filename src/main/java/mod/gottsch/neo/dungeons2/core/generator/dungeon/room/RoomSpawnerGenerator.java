@@ -28,7 +28,7 @@ import mod.gottsch.neo.dungeons2.core.util.VanillaSpawnerNbt;
 import mod.gottsch.neo.gottschcore.mobset.MobSetDataRegistry;
 import mod.gottsch.neo.gottschcore.mobset.WeightedMob;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
@@ -194,7 +194,7 @@ public final class RoomSpawnerGenerator {
     /** As above, plus the motif stamp when there is one. */
     public static BlockEntityData spawnerData(SpawnerConfig config, String mobSet, int floorIndex,
                                               String motif) {
-        MobRange range = config.mobRange(ResourceLocation.tryParse(mobSet));
+        MobRange range = config.mobRange(Identifier.tryParse(mobSet));
         BlockEntityData data = new BlockEntityData(SPAWNER_BLOCK)
                 .with(MOB_SET_NAME, mobSet)
                 .with(MIN_MOBS, String.valueOf(range.min()))
@@ -243,7 +243,7 @@ public final class RoomSpawnerGenerator {
      */
     static BlockEntityData vanillaSpawnerData(SpawnerConfig config, String mobSetName,
                                               RandomSource random, String motif, int floorIndex) {
-        Optional<ResourceLocation> id = Optional.ofNullable(ResourceLocation.tryParse(mobSetName));
+        Optional<Identifier> id = Optional.ofNullable(Identifier.tryParse(mobSetName));
         if (id.isEmpty()) {
             return null;
         }

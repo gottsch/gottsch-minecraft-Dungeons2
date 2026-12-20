@@ -1,5 +1,6 @@
 package mod.gottsch.neo.dungeons2.core.world.structure.templatesystem;
 
+import mod.gottsch.neo.dungeons2.testutil.TestNbt;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -55,9 +56,9 @@ class PatternTileProcessorTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze();
-        flagstones = new PatternTileBlock(BlockBehaviour.Properties.of());
-        circle = new RitualCircleBlock(BlockBehaviour.Properties.of());
+        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze(false);
+        flagstones = new PatternTileBlock(TestNbt.withId(BlockBehaviour.Properties.of(), "flagstones"));
+        circle = new RitualCircleBlock(TestNbt.withId(BlockBehaviour.Properties.of(), "circle"));
     }
 
     /** A ritual circle is a picture of its own place: the processor keeps the tile its template gave it. */

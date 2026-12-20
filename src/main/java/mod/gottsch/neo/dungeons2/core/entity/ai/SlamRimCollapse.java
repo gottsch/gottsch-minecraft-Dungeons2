@@ -17,10 +17,11 @@
  */
 package mod.gottsch.neo.dungeons2.core.entity.ai;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -69,7 +70,7 @@ public class SlamRimCollapse {
     /** Wired onto {@code GroundSlamGoal.blockEffect} in {@code CommonSetup}. */
     public static void collapse(Mob mob, double radius) {
         Level level = mob.level();
-        if (level.isClientSide() || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        if (!(level instanceof ServerLevel serverLevel) || !serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
             return;
         }
         int reach = Mth.ceil(radius);

@@ -20,6 +20,9 @@ package mod.gottsch.neo.dungeons2.core.block.entity;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import mod.gottsch.neo.dungeons2.core.util.TagBridge;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -86,22 +89,30 @@ public class ChestMarkerBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = TagBridge.read(input);
+        HolderLookup.Provider registries = input.lookup();
         if (tag.contains(LOOT_TABLE)) {
-            this.lootTable = tag.getString(LOOT_TABLE);
+            this.lootTable = tag.getStringOr(LOOT_TABLE, "");
         }
         if (tag.contains(TREASURE)) {
-            this.treasure = tag.getBoolean(TREASURE);
+            this.treasure = tag.getBooleanOr(TREASURE, false);
         }
         if (tag.contains(BOSS)) {
-            this.boss = tag.getBoolean(BOSS);
+            this.boss = tag.getBooleanOr(BOSS, false);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        CompoundTag tag = new CompoundTag();
+        saveTag(tag, output);
+        TagBridge.write(output, tag);
+    }
+
+    private void saveTag(CompoundTag tag, ValueOutput output) {
+        super.saveAdditional(output);
         // Written back so a marker placed and configured in a dev world survives being saved into a
         // structure .nbt -- which is the only way these fields are ever authored.
         if (lootTable != null && !lootTable.isEmpty()) {

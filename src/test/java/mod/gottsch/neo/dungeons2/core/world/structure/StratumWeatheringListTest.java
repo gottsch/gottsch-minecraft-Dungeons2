@@ -111,7 +111,7 @@ class StratumWeatheringListTest {
      * one, and one going missing strands nothing.
      */
     private static final Set<String> HANGING_BLOCKS =
-            Set.of("minecraft:chain", "dungeonblocks:swinging_chain");
+            Set.of("minecraft:iron_chain", "dungeonblocks:swinging_chain");
 
     /** See {@code WeatheringProcessorListTest#onlyChunkSafeProcessorsAreUsed} for the reasoning. */
     private static final Set<String> CHUNK_SAFE =
@@ -812,7 +812,7 @@ class StratumWeatheringListTest {
      */
     private static List<Path> stratumPools() {
         try {
-            var url = StratumWeatheringListTest.class.getResource(ROOM_POOL_ROOT);
+            var url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(ROOM_POOL_ROOT);
             assertNotNull(url, "Missing " + ROOM_POOL_ROOT);
             Path root = Paths.get(url.toURI());
             try (Stream<Path> paths = Files.walk(root)) {
@@ -840,7 +840,7 @@ class StratumWeatheringListTest {
     /** Every shipped {@code *_weathering.json} under the processor_list root, by bare id. */
     private static List<String> weatheringFiles() {
         try {
-            var url = StratumWeatheringListTest.class.getResource(PROCESSOR_ROOT);
+            var url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(PROCESSOR_ROOT);
             assertNotNull(url, "Missing " + PROCESSOR_ROOT);
             try (Stream<Path> paths = Files.list(Paths.get(url.toURI()))) {
                 return paths.map(path -> path.getFileName().toString())

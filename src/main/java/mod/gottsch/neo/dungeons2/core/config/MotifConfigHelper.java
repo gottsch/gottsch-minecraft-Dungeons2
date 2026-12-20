@@ -53,7 +53,7 @@ public class MotifConfigHelper {
             return MotifConfig.DEFAULT;
         }
         String motif = motifValue.trim().toLowerCase(Locale.ROOT);
-        return registryAccess.registry(MotifConfigRegistries.MOTIF_CONFIG)
+        return registryAccess.lookup(MotifConfigRegistries.MOTIF_CONFIG)
                 .map(registry -> resolve(registry, motif))
                 .orElse(MotifConfig.DEFAULT);
     }
@@ -79,10 +79,10 @@ public class MotifConfigHelper {
         String folder = motif + "/";
         List<MotifConfigFragment> fragments = registry.entrySet().stream()
                 .filter(entry -> {
-                    String path = entry.getKey().location().getPath();
+                    String path = entry.getKey().identifier().getPath();
                     return path.equals(motif) || path.startsWith(folder);
                 })
-                .sorted(Comparator.comparing(entry -> entry.getKey().location().toString()))
+                .sorted(Comparator.comparing(entry -> entry.getKey().identifier().toString()))
                 .map(Map.Entry::getValue)
                 .toList();
 

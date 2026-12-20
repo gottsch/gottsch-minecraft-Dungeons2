@@ -28,7 +28,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -71,7 +71,7 @@ import java.util.OptionalInt;
  *       vanilla skip {@code finalizeSpawn}, and a skeleton would come out of the cage without its
  *       bow.</li>
  *   <li><strong>Tomb guardian</strong>: DungeonBlocks raises it with
- *       {@code MobSpawnType.TRIGGERED} and no spawner, from code Dungeons2 does not run, so there is
+ *       {@code EntitySpawnReason.TRIGGERED} and no spawner, from code Dungeons2 does not run, so there is
  *       no call to wrap in {@link #during}. What there IS is the tomb itself: the guardian is
  *       finalized standing on it or beside it, while it is open and before it is emptied, and
  *       generation stamped both halves with the cage's {@link #ORIGIN} compound. See
@@ -158,7 +158,7 @@ public class EchelonSpawnEvent {
             return;
         }
         Optional<Origin> origin = originOf(event.getSpawner());
-        if (origin.isEmpty() && event.getSpawnType() == MobSpawnType.TRIGGERED) {
+        if (origin.isEmpty() && event.getSpawnType() == EntitySpawnReason.TRIGGERED) {
             origin = tombOrigin(event.getLevel(),
                     BlockPos.containing(event.getX(), event.getY(), event.getZ()));
         }
@@ -202,7 +202,7 @@ public class EchelonSpawnEvent {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onExperienceDrop(LivingExperienceDropEvent event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()
-                || !mob.getPersistentData().contains(SCALED_BY_MOTIF, Tag.TAG_STRING)) {
+                || !mob.getPersistentData().contains(SCALED_BY_MOTIF)) {
             return;
         }
         OptionalInt difficulty = EchelonsIntegration.difficultyOf(mob);
@@ -210,7 +210,7 @@ public class EchelonSpawnEvent {
             return;
         }
         RegistryAccess access = mob.level().registryAccess();
-        MotifConfigHelper.get(access, mob.getPersistentData().getString(SCALED_BY_MOTIF)).echelon()
+        MotifConfigHelper.get(access, mob.getPersistentData().getStringOr(SCALED_BY_MOTIF, "")).echelon()
                 .ifPresent(echelon -> event.setDroppedExperience(
                         echelon.scaleXp(event.getOriginalExperience(), difficulty.getAsInt())));
     }
@@ -242,11 +242,11 @@ public class EchelonSpawnEvent {
     /** The {@link #ORIGIN} a generated block entity carries, a cage's or a tomb's. */
     static Optional<Origin> stampedOrigin(BlockEntity blockEntity) {
         if (blockEntity == null
-                || !blockEntity.getPersistentData().contains(ORIGIN, Tag.TAG_COMPOUND)) {
+                || !blockEntity.getPersistentData().contains(ORIGIN)) {
             return Optional.empty();
         }
-        CompoundTag tag = blockEntity.getPersistentData().getCompound(ORIGIN);
-        return Optional.of(new Origin(tag.getString(MOTIF), tag.getInt(FLOOR_INDEX)));
+        CompoundTag tag = blockEntity.getPersistentData().getCompoundOrEmpty(ORIGIN);
+        return Optional.of(new Origin(tag.getStringOr(MOTIF, ""), tag.getIntOr(FLOOR_INDEX, 0)));
     }
 
     /** Bed-shaped and open: a sarcophagus whose lid is off. See {@link #tombOrigin}. */

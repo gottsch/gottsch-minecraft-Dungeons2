@@ -1,5 +1,6 @@
 package mod.gottsch.neo.dungeons2.core.world.structure.templatesystem;
 
+import mod.gottsch.neo.dungeons2.testutil.TestNbt;
 import mod.gottsch.neo.dungeons2.core.block.entity.SarcophagusMarkerBlockEntity;
 import mod.gottsch.neo.dungeons2.core.config.ChestConfig;
 import mod.gottsch.neo.dungeons2.core.config.TombContents;
@@ -47,7 +48,7 @@ class SarcophagusMarkerProcessorTest {
     /** Bed-shaped, with a lid, and open by default. */
     static final class TombStandIn extends Block {
         TombStandIn() {
-            super(BlockBehaviour.Properties.of());
+            super(TestNbt.withId(BlockBehaviour.Properties.of(), "sarcophagus"));
             registerDefaultState(stateDefinition.any());
         }
 
@@ -65,7 +66,7 @@ class SarcophagusMarkerProcessorTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze();
+        ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze(false);
         TOMB = new TombStandIn().defaultBlockState();
     }
 
@@ -178,12 +179,12 @@ class SarcophagusMarkerProcessorTest {
         List<StructureTemplate.StructureBlockInfo> out = convert(piece(Direction.WEST, nbt),
                 Rotation.NONE, POOL);
         CompoundTag head = at(out, MARKER.west()).nbt();
-        assertEquals("minecraft:husk", head.getString(TombContents.Drawn.GUARDIAN), "the marker's own");
-        assertEquals("dungeons2:chests/classic_tomb_deep", head.getString(TombContents.Drawn.LOOT_TABLE),
+        assertEquals("minecraft:husk", head.getStringOr(TombContents.Drawn.GUARDIAN, ""), "the marker's own");
+        assertEquals("dungeons2:chests/classic_tomb_deep", head.getStringOr(TombContents.Drawn.LOOT_TABLE, ""),
                 "the pool's, since the marker named none");
-        assertEquals(0, head.getInt(TombContents.Drawn.EMPTY_WEIGHT), "the marker's own");
-        assertEquals(4, head.getInt(TombContents.Drawn.GUARDIAN_WEIGHT), "the pool's");
-        assertTrue(head.getLong(TombContents.Drawn.LOOT_TABLE_SEED) != 0L);
+        assertEquals(0, head.getIntOr(TombContents.Drawn.EMPTY_WEIGHT, 0), "the marker's own");
+        assertEquals(4, head.getIntOr(TombContents.Drawn.GUARDIAN_WEIGHT, 0), "the pool's");
+        assertTrue(head.getLongOr(TombContents.Drawn.LOOT_TABLE_SEED, 0L) != 0L);
         assertNull(at(out, MARKER).nbt(), "no stamp, so the foot keeps its own fresh entity");
     }
 
@@ -202,10 +203,10 @@ class SarcophagusMarkerProcessorTest {
         List<StructureTemplate.StructureBlockInfo> out = convert(piece(Direction.NORTH, both),
                 Rotation.NONE, POOL);
         for (BlockPos half : List.of(MARKER, MARKER.north())) {
-            CompoundTag origin = at(out, half).nbt().getCompound(SarcophagusMarkerProcessor.FORGE_DATA)
-                    .getCompound(EchelonSpawnEvent.ORIGIN);
-            assertEquals(3, origin.getInt(EchelonSpawnEvent.FLOOR_INDEX));
-            assertEquals("classic", origin.getString(EchelonSpawnEvent.MOTIF));
+            CompoundTag origin = at(out, half).nbt().getCompoundOrEmpty(SarcophagusMarkerProcessor.FORGE_DATA)
+                    .getCompoundOrEmpty(EchelonSpawnEvent.ORIGIN);
+            assertEquals(3, origin.getIntOr(EchelonSpawnEvent.FLOOR_INDEX, 0));
+            assertEquals("classic", origin.getStringOr(EchelonSpawnEvent.MOTIF, ""));
         }
 
         CompoundTag one = new CompoundTag();

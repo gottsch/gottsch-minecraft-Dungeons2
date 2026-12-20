@@ -17,6 +17,7 @@
  */
 package mod.gottsch.neo.dungeons2.core.block.entity;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.event.EchelonSpawnEvent;
 import mod.gottsch.neo.gottschcore.block.entity.ProximityMobSetSpawnerBlockEntity;
@@ -30,8 +31,11 @@ import mod.gottsch.neo.gottschcore.util.SpawnUtil;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import mod.gottsch.neo.dungeons2.core.util.TagBridge;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -106,7 +110,7 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
 
     private int floorIndex = UNKNOWN_FLOOR;
     /** The planner's boss, or null to draw from the set. */
-    private ResourceLocation pinnedMob;
+    private Identifier pinnedMob;
     /** The dungeon's motif, or null when generated before it was recorded. */
     private String motif;
 
@@ -115,16 +119,18 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = TagBridge.read(input);
+        HolderLookup.Provider registries = input.lookup();
         if (tag.contains(FLOOR_INDEX)) {
-            this.floorIndex = tag.getInt(FLOOR_INDEX);
+            this.floorIndex = tag.getIntOr(FLOOR_INDEX, 0);
         }
-        if (tag.contains(PINNED_MOB, Tag.TAG_STRING)) {
-            this.pinnedMob = ResourceLocation.tryParse(tag.getString(PINNED_MOB));
+        if (tag.contains(PINNED_MOB)) {
+            this.pinnedMob = Identifier.tryParse(tag.getStringOr(PINNED_MOB, ""));
         }
-        if (tag.contains(MOTIF, Tag.TAG_STRING)) {
-            this.motif = tag.getString(MOTIF);
+        if (tag.contains(MOTIF)) {
+            this.motif = tag.getStringOr(MOTIF, "");
         }
     }
 
@@ -140,11 +146,17 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
      * is what a block entity is supposed to be.</p>
      */
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void saveAdditional(ValueOutput output) {
+        CompoundTag tag = new CompoundTag();
+        saveTag(tag, output);
+        TagBridge.write(output, tag);
+    }
+
+    private void saveTag(CompoundTag tag, ValueOutput output) {
         if (getMobSizeRange() == null) {
             setMobSizeRange(new IntegerRange(1, 1));
         }
-        super.saveAdditional(tag, registries);
+        super.saveAdditional(output);
         tag.putInt(FLOOR_INDEX, floorIndex);
         if (pinnedMob != null) {
             tag.putString(PINNED_MOB, pinnedMob.toString());
@@ -265,7 +277,7 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
             return;
         }
         BlockPos pos = blockCoords.toPos();
-        ResourceLocation setName = getMobSetName();
+        Identifier setName = getMobSetName();
         Optional<MobSetData> data = setName == null
                 ? Optional.empty()
                 : MobSetDataRegistry.get(setName);
@@ -345,7 +357,7 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
         if (cell == null) {
             return "notAsked(noOkCell)";
         }
-        Entity probe = type.create(level);
+        Entity probe = type.create(level, EntitySpawnReason.SPAWNER);
         if (probe == null) {
             return "create=NULL";
         }
@@ -429,7 +441,7 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
     }
 
     /** Whether {@code data} still offers {@code mob} at a weight that can be drawn. */
-    public static boolean setOffers(MobSetData data, ResourceLocation mob) {
+    public static boolean setOffers(MobSetData data, Identifier mob) {
         return data.getMobs().stream().anyMatch(entry -> entry.weight() > 0 && entry.id().equals(mob));
     }
 
@@ -451,7 +463,7 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
         this.motif = motif;
     }
 
-    public ResourceLocation getPinnedMob() {
+    public Identifier getPinnedMob() {
         return pinnedMob;
     }
 }

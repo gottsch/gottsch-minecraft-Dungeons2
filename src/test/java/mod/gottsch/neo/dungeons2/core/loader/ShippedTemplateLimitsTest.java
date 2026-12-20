@@ -128,7 +128,7 @@ class ShippedTemplateLimitsTest {
     }
 
     private static List<Path> jsonFilesUnder(String resourceDir) {
-        URL url = ShippedTemplateLimitsTest.class.getResource(resourceDir);
+        URL url = mod.gottsch.neo.dungeons2.testutil.TestResources.get(resourceDir);
         if (url == null) {
             return org.junit.jupiter.api.Assertions.fail("no shipped content at " + resourceDir);
         }

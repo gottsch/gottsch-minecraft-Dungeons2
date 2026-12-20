@@ -99,7 +99,7 @@ public final class SmashDebris {
      */
     public static void throwShards(Mob source, BlockPos pos, int count, double baseDamage, Vec3 aimAt) {
         Level level = source.level();
-        if (level.isClientSide || count <= 0) {
+        if (level.isClientSide() || count <= 0) {
             return;
         }
         Vec3 centre = Vec3.atCenterOf(pos);
@@ -218,7 +218,7 @@ public final class SmashDebris {
                 continue;
             }
             BlockPos neighbour = pos.relative(direction);
-            if (level.getBlockState(neighbour).isSolidRender(level, neighbour)) {
+            if (level.getBlockState(neighbour).isSolidRender()) {
                 return true;
             }
         }

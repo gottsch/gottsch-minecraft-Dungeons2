@@ -19,10 +19,17 @@ package mod.gottsch.neo.dungeons2.core.item;
 
 import mod.gottsch.neo.dungeons2.Dungeons;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import java.util.Map;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
@@ -49,37 +56,31 @@ import java.util.List;
  */
 public final class DungeonsArmorMaterials {
 
-    private static final DeferredRegister<ArmorMaterial> MATERIALS =
-            DeferredRegister.create(Registries.ARMOR_MATERIAL, Dungeons.MOD_ID);
+    /** Durability unit: boots get 13 times this (338), a little under diamond's 429. */
+    public static final int DURABILITY = 26;
 
-    /** Vanilla's boots multiplier (11) times this material's 26: a little under diamond's 33. */
-    public static final int BOOTS_DURABILITY = ArmorItem.Type.BOOTS.getDurability(26);
+    /** Vanilla's boots multiplier (13) times {@link #DURABILITY}. */
+    public static final int BOOTS_DURABILITY = ArmorType.BOOTS.getDurability(DURABILITY);
+
+    /** Repaired with stone, as in 1.21.1. 26.1 takes repair items from a tag. */
+    public static final TagKey<Item> REPAIRS_SHOCK_ABSORPTION = TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+            Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "repairs_shock_absorption"));
+
+    /** The worn look: {@code assets/dungeons2/equipment/shock_absorption.json}. */
+    public static final ResourceKey<EquipmentAsset> SHOCK_ABSORPTION_ASSET = ResourceKey.create(
+            EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, "shock_absorption"));
 
     /**
-     * Boots only. The other three slots are written as zero rather than left out: a material is
-     * asked for every slot whether or not an item exists for it, and four explicit zeroes are easier
-     * to read than a lookup that silently falls through.
-     *
-     * <p>The layer id is what the worn-armour texture is found by
-     * ({@code dungeons2:textures/models/armor/shock_absorption_layer_1.png}).</p>
+     * Boots only. 26.1 armour materials are plain records, no longer registered; the other slots
+     * are written as zero as before.
      */
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SHOCK_ABSORPTION =
-            MATERIALS.register("shock_absorption", () -> {
-                EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
-                defense.put(ArmorItem.Type.BOOTS, 3);
-                defense.put(ArmorItem.Type.LEGGINGS, 0);
-                defense.put(ArmorItem.Type.CHESTPLATE, 0);
-                defense.put(ArmorItem.Type.HELMET, 0);
-                defense.put(ArmorItem.Type.BODY, 0);
-                return new ArmorMaterial(defense, 12, SoundEvents.ARMOR_EQUIP_IRON,
-                        () -> Ingredient.of(Items.STONE),
-                        List.of(new ArmorMaterial.Layer(
-                                ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, "shock_absorption"))),
-                        1.0F, 0.1F);
-            });
+    public static final ArmorMaterial SHOCK_ABSORPTION = new ArmorMaterial(DURABILITY,
+            Map.of(ArmorType.BOOTS, 3, ArmorType.LEGGINGS, 0, ArmorType.CHESTPLATE, 0,
+                    ArmorType.HELMET, 0, ArmorType.BODY, 0),
+            12, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 0.1F, REPAIRS_SHOCK_ABSORPTION, SHOCK_ABSORPTION_ASSET);
 
+    /** Kept for {@code Registration}; there is nothing to register in 26.1. */
     public static void register(IEventBus eventBus) {
-        MATERIALS.register(eventBus);
     }
 
     private DungeonsArmorMaterials() {}

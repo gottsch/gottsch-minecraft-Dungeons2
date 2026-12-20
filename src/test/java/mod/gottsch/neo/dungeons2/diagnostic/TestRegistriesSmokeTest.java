@@ -25,7 +25,7 @@ class TestRegistriesSmokeTest {
     @Test
     void theWeatheringProcessorListLoads() {
         RegistryAccess access = TestRegistries.get();
-        var registry = access.registryOrThrow(Registries.PROCESSOR_LIST);
+        var registry = access.lookupOrThrow(Registries.PROCESSOR_LIST);
         assertFalse(registry.keySet().isEmpty(), "no processor lists loaded");
         assertTrue(registry.keySet().stream().anyMatch(id -> id.getPath().contains("classic_weathering")),
                 "classic_weathering missing; got " + registry.keySet());

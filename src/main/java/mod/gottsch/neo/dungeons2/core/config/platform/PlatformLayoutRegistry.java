@@ -21,12 +21,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import mod.gottsch.neo.dungeons2.Dungeons;
 import mod.gottsch.neo.dungeons2.core.config.registry.PatternTypeRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Set;
 
 /**
- * The open set of {@link PlatformLayoutPattern} types, keyed by {@link ResourceLocation}.
+ * The open set of {@link PlatformLayoutPattern} types, keyed by {@link Identifier}.
  *
  * <p><strong>Dispatches on {@code layout}, not {@code type}</strong> &mdash; the {@code platforms}
  * slot carries both, and only {@code layout} was ever a switch. See {@link PlatformLayoutPattern}
@@ -45,15 +45,15 @@ public final class PlatformLayoutRegistry {
     private PlatformLayoutRegistry() {}
 
     /** Registers a layout type. Call from your mod's common setup, before any datapack load. */
-    public static void register(ResourceLocation id, MapCodec<? extends PlatformLayoutPattern> codec) {
+    public static void register(Identifier id, MapCodec<? extends PlatformLayoutPattern> codec) {
         TYPES.register(id, codec);
     }
 
     static void register(String path, MapCodec<? extends PlatformLayoutPattern> codec) {
-        register(ResourceLocation.fromNamespaceAndPath(Dungeons.MOD_ID, path), codec);
+        register(Identifier.fromNamespaceAndPath(Dungeons.MOD_ID, path), codec);
     }
 
-    public static Set<ResourceLocation> ids() {
+    public static Set<Identifier> ids() {
         return TYPES.ids();
     }
 

@@ -25,7 +25,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.world.level.SpawnData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -46,21 +46,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class VanillaSpawnerNbtTest {
 
-    private static final ResourceLocation SET = ResourceLocation.fromNamespaceAndPath("dungeons2", "classic_vermin");
+    private static final Identifier SET = Identifier.fromNamespaceAndPath("dungeons2", "classic_vermin");
 
     private static MobSetData set(WeightedMob... mobs) {
         return new MobSetData(SET, "classic", 2, 4, List.of(mobs), false);
     }
 
     private static WeightedMob mob(String id, int weight) {
-        return new WeightedMob(ResourceLocation.parse(id), weight);
+        return new WeightedMob(Identifier.parse(id), weight);
     }
 
     @Test
     void spawnDataParsesToTheEntityVanillaReads() throws Exception {
-        CompoundTag tag = TagParser.parseTag(VanillaSpawnerNbt.spawnData("dungeons2:rat"));
+        CompoundTag tag = TagParser.parseCompoundFully(VanillaSpawnerNbt.spawnData("dungeons2:rat"));
         assertEquals("dungeons2:rat",
-                tag.getCompound("entity").getString("id"),
+                tag.getCompoundOrEmpty("entity").getStringOr("id", ""),
                 "vanilla reads the mob at SpawnData.entity.id -- any other shape shows a pig");
     }
 
@@ -74,7 +74,7 @@ class VanillaSpawnerNbtTest {
     void spawnPotentialsIsAListAndNeedsTheWrapToParse() {
         String snbt = VanillaSpawnerNbt.spawnPotentials(List.of(mob("dungeons2:rat", 10)));
 
-        assertThrows(Exception.class, () -> TagParser.parseTag(snbt),
+        assertThrows(Exception.class, () -> TagParser.parseCompoundFully(snbt),
                 "a bare list must NOT parse as a compound -- if it does, the wrap is pointless"
                         + " and the reason for DungeonPiece#parseNbtValue has been lost");
 
@@ -84,7 +84,7 @@ class VanillaSpawnerNbtTest {
 
     private static Tag assertDoesNotThrowValue(String snbt) {
         try {
-            return TagParser.parseTag("{v:" + snbt + "}").get("v");
+            return TagParser.parseCompoundFully("{v:" + snbt + "}").get("v");
         } catch (Exception e) {
             throw new AssertionError("the wrap-and-unwrap trick failed to parse: " + snbt, e);
         }
@@ -97,11 +97,11 @@ class VanillaSpawnerNbtTest {
         ListTag potentials = (ListTag) assertDoesNotThrowValue(snbt);
 
         assertEquals(2, potentials.size(), "the whole set maps across, not just the drawn mob");
-        CompoundTag first = potentials.getCompound(0);
-        assertEquals(10, first.getInt("weight"));
+        CompoundTag first = potentials.getCompoundOrEmpty(0);
+        assertEquals(10, first.getIntOr("weight", 0));
         assertEquals("dungeons2:rat",
-                first.getCompound("data").getCompound("entity").getString("id"));
-        assertEquals(3, potentials.getCompound(1).getInt("weight"));
+                first.getCompoundOrEmpty("data").getCompoundOrEmpty("entity").getStringOr("id", ""));
+        assertEquals(3, potentials.getCompoundOrEmpty(1).getIntOr("weight", 0));
     }
 
     /**
@@ -151,7 +151,7 @@ class VanillaSpawnerNbtTest {
     @Test
     void ignoreLightDecodesToVanillaCustomRulesCoveringEveryLightLevel() throws Exception {
         SpawnData lit = SpawnData.CODEC.parse(NbtOps.INSTANCE,
-                TagParser.parseTag(VanillaSpawnerNbt.spawnData("dungeons2:rat", true)))
+                TagParser.parseCompoundFully(VanillaSpawnerNbt.spawnData("dungeons2:rat", true)))
                 .result().orElseThrow();
         SpawnData.CustomSpawnRules rules = lit.getCustomSpawnRules().orElseThrow();
         for (int light = 0; light <= 15; light++) {
@@ -165,7 +165,7 @@ class VanillaSpawnerNbtTest {
     @Test
     void withoutIgnoreLightThereAreNoCustomRules() throws Exception {
         SpawnData plain = SpawnData.CODEC.parse(NbtOps.INSTANCE,
-                TagParser.parseTag(VanillaSpawnerNbt.spawnData("dungeons2:rat")))
+                TagParser.parseCompoundFully(VanillaSpawnerNbt.spawnData("dungeons2:rat")))
                 .result().orElseThrow();
         assertTrue(plain.getCustomSpawnRules().isEmpty(),
                 "absent rules is what sends vanilla to the mob's own spawn predicate");
@@ -177,9 +177,9 @@ class VanillaSpawnerNbtTest {
         ListTag potentials = (ListTag) assertDoesNotThrowValue(VanillaSpawnerNbt.spawnPotentials(
                 List.of(mob("dungeons2:rat", 10), mob("dungeons2:giant_rat", 3)), true));
         for (int i = 0; i < potentials.size(); i++) {
-            CompoundTag data = potentials.getCompound(i).getCompound("data");
-            assertTrue(data.contains("custom_spawn_rules", Tag.TAG_COMPOUND), "potential " + i);
-            assertEquals(1, data.getCompound("entity").size());
+            CompoundTag data = potentials.getCompoundOrEmpty(i).getCompoundOrEmpty("data");
+            assertTrue(data.contains("custom_spawn_rules"), "potential " + i);
+            assertEquals(1, data.getCompoundOrEmpty("entity").size());
         }
     }
 
@@ -191,15 +191,15 @@ class VanillaSpawnerNbtTest {
 
         CompoundTag tag = new CompoundTag();
         tag.put(VanillaSpawnerNbt.SPAWN_DATA,
-                TagParser.parseTag(VanillaSpawnerNbt.spawnData("dungeons2:rat")));
+                TagParser.parseCompoundFully(VanillaSpawnerNbt.spawnData("dungeons2:rat")));
         tag.put(VanillaSpawnerNbt.SPAWN_POTENTIALS,
                 assertDoesNotThrowValue(VanillaSpawnerNbt.spawnPotentials(mobs)));
         VanillaSpawnerNbt.tuning(2).forEach((k, v) -> tag.putInt(k, Integer.parseInt(v)));
 
-        assertNotNull(tag.getCompound(VanillaSpawnerNbt.SPAWN_DATA));
-        assertEquals(2, tag.getList(VanillaSpawnerNbt.SPAWN_POTENTIALS, Tag.TAG_COMPOUND).size());
-        assertEquals(2, tag.getInt(VanillaSpawnerNbt.SPAWN_COUNT));
+        assertNotNull(tag.getCompoundOrEmpty(VanillaSpawnerNbt.SPAWN_DATA));
+        assertEquals(2, tag.getListOrEmpty(VanillaSpawnerNbt.SPAWN_POTENTIALS).size());
+        assertEquals(2, tag.getIntOr(VanillaSpawnerNbt.SPAWN_COUNT, 0));
         assertEquals(VanillaSpawnerNbt.DEFAULT_REQUIRED_PLAYER_RANGE,
-                tag.getInt(VanillaSpawnerNbt.REQUIRED_PLAYER_RANGE));
+                tag.getIntOr(VanillaSpawnerNbt.REQUIRED_PLAYER_RANGE, 0));
     }
 }

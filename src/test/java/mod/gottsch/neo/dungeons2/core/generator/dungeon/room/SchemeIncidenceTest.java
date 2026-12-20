@@ -69,7 +69,7 @@ class SchemeIncidenceTest {
      */
     private static MotifConfig classic() {
         try {
-            Path dir = Paths.get(SchemeIncidenceTest.class.getResource(CLASSIC_DIR).toURI());
+            Path dir = Paths.get(mod.gottsch.neo.dungeons2.testutil.TestResources.get(CLASSIC_DIR).toURI());
             List<MotifConfigFragment> fragments = new ArrayList<>();
             try (Stream<Path> files = Files.list(dir)) {
                 for (Path file : files.filter(f -> f.toString().endsWith(".json"))

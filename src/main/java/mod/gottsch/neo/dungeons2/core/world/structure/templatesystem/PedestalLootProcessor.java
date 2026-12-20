@@ -95,8 +95,8 @@ public class PedestalLootProcessor extends StructureProcessor {
     /** A pedestal carrying a table to roll, in this pass's chunk. Package-private for the test. */
     static boolean rollsLoot(StructureTemplate.StructureBlockInfo info, @Nullable BoundingBox box) {
         CompoundTag nbt = info.nbt();
-        return nbt != null && HiddenDoors.PEDESTAL.equals(nbt.getString("id"))
-                && nbt.contains("LootTable", Tag.TAG_STRING)
+        return nbt != null && HiddenDoors.PEDESTAL.equals(nbt.getStringOr("id", ""))
+                && nbt.contains("LootTable")
                 && (box == null || box.isInside(info.pos()));
     }
 
