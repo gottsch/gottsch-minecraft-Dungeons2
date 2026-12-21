@@ -92,6 +92,8 @@ public class BlankDungeonMapItem extends Item {
         if (!rest.isEmpty() && !player.getInventory().add(rest)) {
             player.drop(rest, false);
         }
-        return InteractionResult.CONSUME;
+        // say what the hand now holds: 26.1 puts the used stack back in the hand otherwise, and that is
+        // the emptied blank, over the map
+        return InteractionResult.CONSUME.heldItemTransformedTo(map);
     }
 }
