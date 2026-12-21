@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.2] (Minecraft 26.1.2) - 2026-12-19
+## [3.0.2] (Minecraft 26.1.2) - 2026-12-21
 
 The first release for Minecraft 26.1.2: a port of 3.0.2 from NeoForge 1.21.1 to NeoForge 26.1.2 (Java 25). The dungeons, monsters, traps, treasure and items are the same as on 1.21.1, and a 1.21.1 world opens with its dungeons and boss rooms as they were.
 
