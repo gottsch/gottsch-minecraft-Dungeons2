@@ -574,6 +574,12 @@
       ],
       "loot_table": "dungeons2:libraries/classic"
     },
+    // The curio in a display case with no item of its own. The case rolls it a tick after it is placed.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [ "dungeonblocks:display_case" ],
+      "loot_table": "dungeons2:libraries/classic_display"
+    },
     // dungeons2:potion_bottles: gives a template's potion bottle with no potion of its own a random
     // one. For a bottle that must stay harmless, set its potion to minecraft:water.
     {

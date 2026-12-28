@@ -39,10 +39,11 @@ import java.util.function.Supplier;
  * {@code dungeons2:barrel_loot}: gives an authored template's barrel a loot table, so every barrel
  * in a dungeon is worth a look &mdash; mostly junk or nothing, now and then something good. The
  * template twin of a barrel prop's {@code loot_table}. With {@code blocks} it stocks those containers
- * instead: a library's cabinets, desks, side tables and coffers.
+ * instead: a library's cabinets, desks, side tables and coffers, or its display case.
  *
  * <p>Only a container with nothing of its own: one whose NBT already names a {@code LootTable}, or
- * holds {@code Items}, was stocked by its author and is left exactly as authored.</p>
+ * holds {@code Items} (or a display case's single {@code Item}), was stocked by its author and is left
+ * exactly as authored.</p>
  *
  * <p>{@code blocks} is a list of ids, barrels alone if left out. A listed block that holds nothing in the
  * state it is in, like the middle of a long desk, is passed over.</p>
@@ -93,7 +94,8 @@ public class BarrelLootProcessor extends StructureProcessor implements LevelInde
         }
         CompoundTag nbt = info.nbt() == null ? new CompoundTag() : info.nbt().copy();
         if (nbt.contains("LootTable", Tag.TAG_STRING)
-                || !nbt.getList("Items", Tag.TAG_COMPOUND).isEmpty()) {
+                || !nbt.getList("Items", Tag.TAG_COMPOUND).isEmpty()
+                || nbt.contains("Item", Tag.TAG_COMPOUND)) {
             return null;
         }
         long seed = SarcophagusMarkerProcessor.randomFor(info.pos()).nextLong();
