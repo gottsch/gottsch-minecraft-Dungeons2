@@ -85,6 +85,7 @@ import mod.gottsch.forge.gmm.core.entity.monster.vermin.GiantBeetle;
 import mod.gottsch.forge.gmm.core.entity.monster.vermin.FireBeetle;
 import mod.gottsch.forge.gmm.core.entity.monster.vermin.BombardierBeetle;
 import mod.gottsch.forge.gmm.core.entity.monster.vermin.Stirge;
+import mod.gottsch.forge.gmm.core.entity.monster.Shadow;
 import mod.gottsch.forge.gmm.core.entity.monster.vermin.CarrionCrawler;
 import mod.gottsch.forge.gmm.core.entity.monster.mage.BrownMage;
 import mod.gottsch.forge.gmm.core.entity.monster.mage.RedMage;
@@ -381,6 +382,7 @@ public class CommonSetup {
 		event.put(DungeonsEntities.MINOTAUR_ENTITY.get(), Minotaur.createAttributes().build());
 		event.put(DungeonsEntities.ORC_SHAMAN_ENTITY.get(), OrcShaman.createAttributes().build());
 		event.put(DungeonsEntities.KOBOLD_ENTITY.get(), Kobold.createAttributes().build());
+		event.put(DungeonsEntities.SHADOW_ENTITY.get(), Shadow.createAttributes().build());
 		event.put(DungeonsEntities.GIANT_COCKROACH_ENTITY.get(), GiantCockroach.createAttributes().build());
 		event.put(DungeonsEntities.GIANT_CENTIPEDE_ENTITY.get(), GiantCentipede.createAttributes().build());
 		event.put(DungeonsEntities.GIANT_BEETLE_ENTITY.get(), GiantBeetle.createAttributes().build());
@@ -582,6 +584,9 @@ public class CommonSetup {
 				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
 				SpawnPlacementRegisterEvent.Operation.OR);
 
+		event.register(DungeonsEntities.SHADOW_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
 		event.register(DungeonsEntities.KOBOLD_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
 				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
 				SpawnPlacementRegisterEvent.Operation.OR);

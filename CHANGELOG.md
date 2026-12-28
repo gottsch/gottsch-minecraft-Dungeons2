@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Libraries**, each the lair of a mage: a Brown Mage on the first level, a Red or Brown Mage on the middle levels, and a Black Mage on the deepest. Red and Black Mages sometimes have a pet Hellhound.
 - Library cabinets, desks, side tables and book coffers hold loot of their own: paper, books and ink, and now and then an enchanted book, a potion or a Dungeon Map.
 - New monsters throughout the dungeon: Kobolds, Giant Cockroaches, Giant Centipedes, Giant Beetles, Fire Beetles, Bombardier Beetles, Stirges and the Carrion Crawler.
+- The Shadow, rare and alone from the third level down. It can't be seen in deep darkness and flees bright light. Gold hurts it most.
+- Spawn eggs of the new monsters show the monster's face.
 - Now and then a Brown Mage roams the dungeon, outside its library.
 - Monster spawners on the first three levels can release packs of Kobolds, a pack sometimes takes the place of the Orcs or vermin in a hand-built room on any level, and vermin spawners can release the new bugs alongside the rats.
 
