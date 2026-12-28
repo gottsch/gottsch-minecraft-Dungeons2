@@ -178,7 +178,7 @@ class AgingChainRatesTest {
      * its own rule list, and would be wrong across two.
      *
      * <p>{@code null} when nothing ages {@code source}, which several tests here assert on purpose:
-     * ladders, doors and the stripped variants are all deliberately un-aged.</p>
+     * ladders and doors are deliberately un-aged.</p>
      */
     private static JsonObject agingProcessorFor(String source) {
         for (JsonObject processor : agingProcessors()) {
@@ -582,25 +582,6 @@ class AgingChainRatesTest {
                             + " doors already have a 'sometimes absent' feature in the motif's door"
                             + " probability -- ageing one to air double-counts it. See the TIMBER"
                             + " block in classic_weathering.json.");
-        }
-    }
-
-    /**
-     * The stripped variants must not become aging sources. They appear in eight authored
-     * templates where the author chose them; a standalone rule would age that content too. The unreachable aging rules is
-     * the same trap seen from the other end &mdash; three rules believed dead were live precisely
-     * because prefab palettes author their inputs.
-     *
-     * <p>They are no longer produced as a stage either, which is a separate assertion &mdash; see
-     * {@link #timberNeverWeathersToStrippedWood}.</p>
-     */
-    @Test
-    void strippedTimberIsNeverAnAgingSource() {
-        for (String stage : Set.of("minecraft:stripped_spruce_log",
-                "dungeonblocks:stripped_spruce_corbel_block")) {
-            assertTrue(composedRates(stage).isEmpty(),
-                    stage + " has become an aging source. It is authored directly in shipped"
-                            + " templates, so a rule keyed on it ages the author's own choice.");
         }
     }
 

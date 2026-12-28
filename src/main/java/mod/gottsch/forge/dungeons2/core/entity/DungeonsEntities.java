@@ -68,6 +68,29 @@ import mod.gottsch.forge.gmm.core.entity.projectile.FireSpoutSpell;
 import mod.gottsch.forge.gmm.core.entity.projectile.SpikeGrowthSpell;
 import mod.gottsch.forge.gmm.core.entity.projectile.WitheringGazeSpell;
 import mod.gottsch.forge.gmm.core.entity.monster.Rat;
+import mod.gottsch.forge.gmm.core.entity.monster.Kobold;
+import mod.gottsch.forge.gmm.core.entity.projectile.SlingStone;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.GiantCockroach;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.GiantCentipede;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.GiantBeetle;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.FireBeetle;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.BombardierBeetle;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.Stirge;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.CarrionCrawler;
+import mod.gottsch.forge.gmm.core.entity.monster.mage.BrownMage;
+import mod.gottsch.forge.gmm.core.entity.monster.mage.RedMage;
+import mod.gottsch.forge.gmm.core.entity.monster.mage.BlackMage;
+import mod.gottsch.forge.gmm.core.entity.monster.mephit.MudMephit;
+import mod.gottsch.forge.gmm.core.entity.monster.mephit.MagmaMephit;
+import mod.gottsch.forge.gmm.core.entity.monster.mephit.SmokeMephit;
+import mod.gottsch.forge.gmm.core.entity.monster.canine.Hellhound;
+import mod.gottsch.forge.gmm.core.entity.projectile.MagicMissileSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.ScorchingRaySpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.FireballSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.DarkStarSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.EnervationSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.FingerOfDeathSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.FirewallColumnSpell;
 import mod.gottsch.forge.gmm.core.entity.monster.plant.Shrieker;
 import mod.gottsch.forge.gmm.core.entity.monster.plant.VioletFungus;
 import net.minecraft.world.entity.EntityType;
@@ -664,6 +687,136 @@ public class DungeonsEntities {
                             .setShouldReceiveVelocityUpdates(false)
                             .build(ORC_SHAMAN));
 
+    // The mages, the mephit each one calls, and the hound a mage may keep. Fire immunity is on the
+    // type, not the class, so it has to be stated here for each one that has it.
+    public static final String BROWN_MAGE = "brown_mage";
+    public static final String RED_MAGE = "red_mage";
+    public static final String BLACK_MAGE = "black_mage";
+    public static final String MUD_MEPHIT = "mud_mephit";
+    public static final String MAGMA_MEPHIT = "magma_mephit";
+    public static final String SMOKE_MEPHIT = "smoke_mephit";
+    public static final String HELLHOUND = "hellhound";
+
+    public static final RegistryObject<EntityType<BrownMage>> BROWN_MAGE_ENTITY =
+            Registration.ENTITIES.register(BROWN_MAGE,
+                    () -> EntityType.Builder.of(BrownMage::new, MobCategory.MONSTER)
+                            .sized(BrownMage.WIDTH, BrownMage.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(BROWN_MAGE));
+
+    public static final RegistryObject<EntityType<RedMage>> RED_MAGE_ENTITY =
+            Registration.ENTITIES.register(RED_MAGE,
+                    () -> EntityType.Builder.of(RedMage::new, MobCategory.MONSTER)
+                            .fireImmune()
+                            .sized(RedMage.WIDTH, RedMage.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(RED_MAGE));
+
+    public static final RegistryObject<EntityType<BlackMage>> BLACK_MAGE_ENTITY =
+            Registration.ENTITIES.register(BLACK_MAGE,
+                    () -> EntityType.Builder.of(BlackMage::new, MobCategory.MONSTER)
+                            .sized(BlackMage.WIDTH, BlackMage.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(BLACK_MAGE));
+
+    public static final RegistryObject<EntityType<MudMephit>> MUD_MEPHIT_ENTITY =
+            Registration.ENTITIES.register(MUD_MEPHIT,
+                    () -> EntityType.Builder.of(MudMephit::new, MobCategory.MONSTER)
+                            .sized(MudMephit.WIDTH, MudMephit.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(MUD_MEPHIT));
+
+    public static final RegistryObject<EntityType<MagmaMephit>> MAGMA_MEPHIT_ENTITY =
+            Registration.ENTITIES.register(MAGMA_MEPHIT,
+                    () -> EntityType.Builder.of(MagmaMephit::new, MobCategory.MONSTER)
+                            .fireImmune()
+                            .sized(MagmaMephit.WIDTH, MagmaMephit.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(MAGMA_MEPHIT));
+
+    public static final RegistryObject<EntityType<SmokeMephit>> SMOKE_MEPHIT_ENTITY =
+            Registration.ENTITIES.register(SMOKE_MEPHIT,
+                    () -> EntityType.Builder.of(SmokeMephit::new, MobCategory.MONSTER)
+                            .fireImmune()
+                            .sized(SmokeMephit.WIDTH, SmokeMephit.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(SMOKE_MEPHIT));
+
+    public static final RegistryObject<EntityType<Hellhound>> HELLHOUND_ENTITY =
+            Registration.ENTITIES.register(HELLHOUND,
+                    () -> EntityType.Builder.of(Hellhound::new, MobCategory.MONSTER)
+                            .fireImmune()
+                            .sized(Hellhound.WIDTH, Hellhound.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(HELLHOUND));
+
+    // The giant bugs, and the crawler that eats what they leave.
+    public static final String GIANT_COCKROACH = "giant_cockroach";
+    public static final String GIANT_CENTIPEDE = "giant_centipede";
+    public static final String GIANT_BEETLE = "giant_beetle";
+    public static final String FIRE_BEETLE = "fire_beetle";
+    public static final String BOMBARDIER_BEETLE = "bombardier_beetle";
+    public static final String STIRGE = "stirge";
+    public static final String CARRION_CRAWLER = "carrion_crawler";
+
+    public static final RegistryObject<EntityType<GiantCockroach>> GIANT_COCKROACH_ENTITY =
+            Registration.ENTITIES.register(GIANT_COCKROACH,
+                    () -> EntityType.Builder.of(GiantCockroach::new, MobCategory.MONSTER)
+                            .sized(GiantCockroach.WIDTH, GiantCockroach.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(GIANT_COCKROACH));
+
+    public static final RegistryObject<EntityType<GiantCentipede>> GIANT_CENTIPEDE_ENTITY =
+            Registration.ENTITIES.register(GIANT_CENTIPEDE,
+                    () -> EntityType.Builder.of(GiantCentipede::new, MobCategory.MONSTER)
+                            .sized(GiantCentipede.WIDTH, GiantCentipede.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(GIANT_CENTIPEDE));
+
+    public static final RegistryObject<EntityType<GiantBeetle>> GIANT_BEETLE_ENTITY =
+            Registration.ENTITIES.register(GIANT_BEETLE,
+                    () -> EntityType.Builder.of(GiantBeetle::new, MobCategory.MONSTER)
+                            .sized(GiantBeetle.WIDTH, GiantBeetle.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(GIANT_BEETLE));
+
+    public static final RegistryObject<EntityType<FireBeetle>> FIRE_BEETLE_ENTITY =
+            Registration.ENTITIES.register(FIRE_BEETLE,
+                    () -> EntityType.Builder.of(FireBeetle::new, MobCategory.MONSTER)
+                            .sized(FireBeetle.WIDTH, FireBeetle.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(FIRE_BEETLE));
+
+    public static final RegistryObject<EntityType<BombardierBeetle>> BOMBARDIER_BEETLE_ENTITY =
+            Registration.ENTITIES.register(BOMBARDIER_BEETLE,
+                    () -> EntityType.Builder.of(BombardierBeetle::new, MobCategory.MONSTER)
+                            .sized(BombardierBeetle.WIDTH, BombardierBeetle.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(BOMBARDIER_BEETLE));
+
+    public static final RegistryObject<EntityType<Stirge>> STIRGE_ENTITY =
+            Registration.ENTITIES.register(STIRGE,
+                    () -> EntityType.Builder.of(Stirge::new, MobCategory.MONSTER)
+                            .sized(Stirge.WIDTH, Stirge.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(STIRGE));
+
+    public static final RegistryObject<EntityType<CarrionCrawler>> CARRION_CRAWLER_ENTITY =
+            Registration.ENTITIES.register(CARRION_CRAWLER,
+                    () -> EntityType.Builder.of(CarrionCrawler::new, MobCategory.MONSTER)
+                            .sized(CarrionCrawler.WIDTH, CarrionCrawler.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(CARRION_CRAWLER));
+
+    public static final String KOBOLD = "kobold";
+
+    public static final RegistryObject<EntityType<Kobold>> KOBOLD_ENTITY =
+            Registration.ENTITIES.register(KOBOLD,
+                    () -> EntityType.Builder.of(Kobold::new, MobCategory.MONSTER)
+                            .sized(Kobold.WIDTH, Kobold.HEIGHT)
+                            .clientTrackingRange(10)
+                            .build(KOBOLD));
+
     public static final String ALLIGATOR_GAR = "alligator_gar";
 
     /**
@@ -802,6 +955,86 @@ public class DungeonsEntities {
                             .setShouldReceiveVelocityUpdates(false)
                             .build(ROCK));
 
+    /** The spells only the mages cast. Harm, Paralysis and Disintegrate they share with the Beholder-kin. */
+    public static final String MAGIC_MISSILE_SPELL = "magic_missile_spell";
+    public static final String SCORCHING_RAY_SPELL = "scorching_ray_spell";
+    public static final String FIREBALL_SPELL = "fireball_spell";
+    public static final String FIREWALL_SPELL = "firewall_spell";
+    public static final String DARK_STAR_SPELL = "dark_star_spell";
+    /** The Beholder's too. */
+    public static final String ENERVATION_SPELL = "enervation_spell";
+    /** The Death Tyrant's too. */
+    public static final String FINGER_OF_DEATH_SPELL = "finger_of_death_spell";
+
+    public static final RegistryObject<EntityType<MagicMissileSpell>> MAGIC_MISSILE_SPELL_ENTITY =
+            Registration.ENTITIES.register(MAGIC_MISSILE_SPELL,
+                    () -> EntityType.Builder.<MagicMissileSpell>of(MagicMissileSpell::new, MobCategory.MISC)
+                            .sized(0.3F, 0.3F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(MAGIC_MISSILE_SPELL));
+
+    public static final RegistryObject<EntityType<ScorchingRaySpell>> SCORCHING_RAY_SPELL_ENTITY =
+            Registration.ENTITIES.register(SCORCHING_RAY_SPELL,
+                    () -> EntityType.Builder.<ScorchingRaySpell>of(ScorchingRaySpell::new, MobCategory.MISC)
+                            .sized(0.3F, 0.3F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(SCORCHING_RAY_SPELL));
+
+    public static final RegistryObject<EntityType<FireballSpell>> FIREBALL_SPELL_ENTITY =
+            Registration.ENTITIES.register(FIREBALL_SPELL,
+                    () -> EntityType.Builder.<FireballSpell>of(FireballSpell::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(FIREBALL_SPELL));
+
+    public static final RegistryObject<EntityType<FirewallColumnSpell>> FIREWALL_SPELL_ENTITY =
+            Registration.ENTITIES.register(FIREWALL_SPELL,
+                    () -> EntityType.Builder.<FirewallColumnSpell>of(FirewallColumnSpell::new, MobCategory.MISC)
+                            .sized(0.8F, 0.8F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(FIREWALL_SPELL));
+
+    public static final RegistryObject<EntityType<DarkStarSpell>> DARK_STAR_SPELL_ENTITY =
+            Registration.ENTITIES.register(DARK_STAR_SPELL,
+                    () -> EntityType.Builder.<DarkStarSpell>of(DarkStarSpell::new, MobCategory.MISC)
+                            .sized(0.3F, 0.3F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(DARK_STAR_SPELL));
+
+    /** {@code noSave}: a beam reloaded without its caster holding it would hang in the air. */
+    public static final RegistryObject<EntityType<EnervationSpell>> ENERVATION_SPELL_ENTITY =
+            Registration.ENTITIES.register(ENERVATION_SPELL,
+                    () -> EntityType.Builder.<EnervationSpell>of(EnervationSpell::new, MobCategory.MISC)
+                            .noSave()
+                            .sized(0.2F, 0.2F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(ENERVATION_SPELL));
+
+    public static final RegistryObject<EntityType<FingerOfDeathSpell>> FINGER_OF_DEATH_SPELL_ENTITY =
+            Registration.ENTITIES.register(FINGER_OF_DEATH_SPELL,
+                    () -> EntityType.Builder.<FingerOfDeathSpell>of(FingerOfDeathSpell::new, MobCategory.MISC)
+                            .sized(0.4F, 0.4F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(FINGER_OF_DEATH_SPELL));
+
+    public static final String SLING_STONE = "sling_stone";
+
+    /** What a kobold slings when it is not brave enough to close in. */
+    public static final RegistryObject<EntityType<SlingStone>> SLING_STONE_ENTITY =
+            Registration.ENTITIES.register(SLING_STONE,
+                    () -> EntityType.Builder.<SlingStone>of(SlingStone::new, MobCategory.MISC)
+                            .sized(0.25F, 0.25F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(SLING_STONE));
+
     /** The Orc Shaman's spell. */
     public static final RegistryObject<EntityType<SpikeGrowthSpell>> SPIKE_GROWTH_SPELL_ENTITY =
             Registration.ENTITIES.register(SPIKE_GROWTH_SPELL,
@@ -815,47 +1048,45 @@ public class DungeonsEntities {
     public static final RegistryObject<EntityType<WitheringGazeSpell>> WITHERING_GAZE_SPELL_ENTITY =
             Registration.ENTITIES.register(WITHERING_GAZE_SPELL,
                     () -> EntityType.Builder.<WitheringGazeSpell>of(WitheringGazeSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(WITHERING_GAZE_SPELL));
 
     /**
-     * Beholder/DeathTyrant's spell kit, ported from Dungeon Denizens. Sizing/tracking matches DD's
-     * own registration exactly. Each is drawn as a thrown ITEM whose art {@code CommonSetup} wires
-     * through the spell's {@code itemSupplier} (2026-09-10; before that, a fire charge each) &mdash;
-     * see {@code DungeonsItems.PARALYSIS_SPELL_ITEM}.
+     * Beholder/DeathTyrant's spell kit, ported from Dungeon Denizens. Each is a small bolt drawn by
+     * GMM's own 3D model (2026-12-28; before that, a thrown item in a 1-block box).
      */
     public static final RegistryObject<EntityType<ParalysisSpell>> PARALYSIS_SPELL_ENTITY =
             Registration.ENTITIES.register(PARALYSIS_SPELL,
                     () -> EntityType.Builder.<ParalysisSpell>of(ParalysisSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(PARALYSIS_SPELL));
 
     public static final RegistryObject<EntityType<HarmSpell>> HARM_SPELL_ENTITY =
             Registration.ENTITIES.register(HARM_SPELL,
                     () -> EntityType.Builder.<HarmSpell>of(HarmSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(HARM_SPELL));
 
     public static final RegistryObject<EntityType<DisintegrateSpell>> DISINTEGRATE_SPELL_ENTITY =
             Registration.ENTITIES.register(DISINTEGRATE_SPELL,
                     () -> EntityType.Builder.<DisintegrateSpell>of(DisintegrateSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(DISINTEGRATE_SPELL));
 
     public static final RegistryObject<EntityType<DisarmSpell>> DISARM_SPELL_ENTITY =
             Registration.ENTITIES.register(DISARM_SPELL,
                     () -> EntityType.Builder.<DisarmSpell>of(DisarmSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(DISARM_SPELL));
 
     /** Daemon's fire-spout arc. */

@@ -1,0 +1,21 @@
+{
+  "id": "dungeons2:classic_greater_mage",
+  "category": "classic",
+  "count": {
+    "min": 1,
+    "max": 1
+  },
+  "groups": [
+    {
+      "weight": 10,
+      "leader": "dungeons2:black_mage",
+      "members": [
+        {
+          "id": "dungeons2:hellhound",
+          "chance": 0.5,
+          "pet": true
+        }
+      ]
+    }
+  ]
+}

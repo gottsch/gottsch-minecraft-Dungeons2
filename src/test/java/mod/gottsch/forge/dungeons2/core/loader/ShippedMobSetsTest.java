@@ -121,8 +121,7 @@ class ShippedMobSetsTest {
         List<String> broken = new ArrayList<>();
         for (Path file : jsonFilesUnder(MOB_SETS)) {
             JsonObject set = parse(file).getAsJsonObject();
-            for (JsonElement wrapped : set.getAsJsonArray("mobs")) {
-                String id = wrapped.getAsJsonObject().get("id").getAsString();
+            for (String id : mobIds(set)) {
                 if (EMPTY.equals(id) || isOwnEntity(id)) {
                     continue;
                 }
@@ -136,6 +135,72 @@ class ShippedMobSetsTest {
                     + " entity that does not exist. The spawner would roll it and spawn nothing,"
                     + " logging nothing:\n  " + String.join("\n  ", broken));
         }
+    }
+
+    /** Every mob a set can release: its weighted mobs, or each group's leader and members. */
+    static List<String> mobIds(JsonObject set) {
+        List<String> ids = new ArrayList<>();
+        if (set.has("mobs")) {
+            set.getAsJsonArray("mobs").forEach(mob -> ids.add(mob.getAsJsonObject().get("id").getAsString()));
+        }
+        if (set.has("groups")) {
+            for (JsonElement wrapped : set.getAsJsonArray("groups")) {
+                JsonObject group = wrapped.getAsJsonObject();
+                ids.add(group.get("leader").getAsString());
+                if (group.has("members")) {
+                    group.getAsJsonArray("members")
+                            .forEach(mob -> ids.add(mob.getAsJsonObject().get("id").getAsString()));
+                }
+            }
+        }
+        return ids;
+    }
+
+    /** GottschCore drops a set that does not decode, and its spawners then release nothing. */
+    @Test
+    void everyShippedMobSetDecodes() {
+        for (Path file : jsonFilesUnder(MOB_SETS)) {
+            mod.gottsch.forge.gottschcore.mobset.MobSetData.CODEC
+                    .parse(com.mojang.serialization.JsonOps.INSTANCE, parse(file))
+                    .getOrThrow(false, error -> org.junit.jupiter.api.Assertions.fail(
+                            file.getFileName() + ": " + error));
+        }
+    }
+
+    /**
+     * The mage a level releases: brown on 1, mostly red with some brown on 2-4, black on 5. The three
+     * processor lists are those levels, so this is the whole of the by-level choice.
+     */
+    @Test
+    void eachLevelAnswersTheMageRoleWithItsOwnMages() {
+        assertMages("classic_mud_weathering", java.util.Map.of("dungeons2:brown_mage", 10));
+        assertMages("classic_weathering",
+                java.util.Map.of("dungeons2:red_mage", 7, "dungeons2:brown_mage", 3));
+        assertMages("classic_deepslate_weathering", java.util.Map.of("dungeons2:black_mage", 10));
+    }
+
+    private static void assertMages(String list, java.util.Map<String, Integer> expected) {
+        String set = null;
+        for (Path file : jsonFilesUnder(PROCESSOR_LISTS)) {
+            if (!file.getFileName().toString().equals(list + ".json")) {
+                continue;
+            }
+            for (JsonElement wrapped : parse(file).getAsJsonObject().getAsJsonArray("processors")) {
+                if (wrapped.getAsJsonObject().has("role_mob_sets")) {
+                    set = wrapped.getAsJsonObject().getAsJsonObject("role_mob_sets").get("mage").getAsString();
+                }
+            }
+        }
+        java.util.Map<String, Integer> leaders = new java.util.HashMap<>();
+        for (Path file : jsonFilesUnder(MOB_SETS)) {
+            JsonObject json = parse(file).getAsJsonObject();
+            if (json.get("id").getAsString().equals(set)) {
+                json.getAsJsonArray("groups").forEach(group -> leaders.put(
+                        group.getAsJsonObject().get("leader").getAsString(),
+                        group.getAsJsonObject().get("weight").getAsInt()));
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(expected, leaders, list + " -> " + set);
     }
 
     /** A set's own {@code id} must match where it sits, or nothing can reference it by name. */
@@ -162,6 +227,25 @@ class ShippedMobSetsTest {
         for (Path file : jsonFilesUnder(PROCESSOR_LISTS)) {
             for (JsonElement wrapped : parse(file).getAsJsonObject().getAsJsonArray("processors")) {
                 JsonObject processor = wrapped.getAsJsonObject();
+                if (processor.has("role_mob_sets")) {
+                    processor.getAsJsonObject("role_mob_sets").entrySet().forEach(role -> {
+                        if (!shipped.contains(role.getValue().getAsString())) {
+                            dangling.add(file.getFileName() + " / role " + role.getKey() + " -> "
+                                    + role.getValue().getAsString());
+                        }
+                    });
+                }
+                if (processor.has("mob_set_swaps")) {
+                    processor.getAsJsonObject("mob_set_swaps").entrySet().forEach(swap -> {
+                        String to = swap.getValue().getAsJsonObject().get("mob_set").getAsString();
+                        // both sides: a misspelled key is a swap that never happens
+                        for (String set : List.of(swap.getKey(), to)) {
+                            if (!shipped.contains(set)) {
+                                dangling.add(file.getFileName() + " / swap -> " + set);
+                            }
+                        }
+                    });
+                }
                 if (!processor.has("mob_set")) {
                     continue;
                 }

@@ -1,0 +1,57 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "dungeons2:libraries/classic",
+  "pools": [
+    {
+      "//": "What a library keeps: things to write with, bind and read by. For the cabinets, desks, side tables and book coffers of a library room. A room has many of them, so a roll is often empty: about 1 piece in 6 holds nothing here.",
+      "rolls": { "min": 1.0, "max": 2.0 },
+      "entries": [
+        { "type": "minecraft:empty", "weight": 30 },
+        { "type": "minecraft:item", "name": "minecraft:paper", "weight": 20,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 1.0, "max": 4.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 16,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 1.0, "max": 2.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:feather", "weight": 10,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 1.0, "max": 3.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:ink_sac", "weight": 10,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 1.0, "max": 3.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:candle", "weight": 8,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 1.0, "max": 3.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:leather", "weight": 8,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 1.0, "max": 2.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:lapis_lazuli", "weight": 5,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 1.0, "max": 3.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:glass_bottle", "weight": 5 },
+        { "type": "minecraft:item", "name": "minecraft:writable_book", "weight": 4 },
+        { "type": "minecraft:item", "name": "minecraft:map", "weight": 4 },
+        { "type": "minecraft:item", "name": "minecraft:glow_ink_sac", "weight": 2 }
+      ]
+    },
+    {
+      "//": "Now and then something a mage would miss: 1 piece in 12, and a third of those an enchanted book. The Death Ward (GMM) stops one Finger of Death, the Black Mage's worst spell. It is set by NBT and not minecraft:set_potion, which throws out the WHOLE table if the potion is not registered.",
+      "rolls": 1,
+      "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.08 } ],
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 10,
+          "functions": [ { "function": "minecraft:enchant_randomly" } ] },
+        { "type": "minecraft:item", "name": "minecraft:experience_bottle", "weight": 6,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 1.0, "max": 3.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:lapis_lazuli", "weight": 5,
+          "functions": [ { "function": "minecraft:set_count", "count": { "min": 3.0, "max": 6.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 3,
+          "functions": [ { "function": "minecraft:set_nbt", "tag": "{Potion:\"gmm:death_ward\"}" } ] },
+        { "type": "minecraft:item", "name": "minecraft:name_tag", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:spyglass", "weight": 3 }
+      ]
+    },
+    {
+      "//": "DUNGEON MAP: 1 piece in 15 holds a map of the floor it is on. Twice as often as a pot, since a library is where a map would be, but a room has many pieces. The floor is looked up by position (DungeonFloorIndex), as for a barrel or pot; off a dungeon floor it gives nothing.",
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:filled_map", "weight": 1,
+          "functions": [ { "function": "dungeons2:dungeon_map" } ] },
+        { "type": "minecraft:empty", "weight": 14 }
+      ]
+    }
+  ]
+}

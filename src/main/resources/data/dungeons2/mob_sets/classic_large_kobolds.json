@@ -1,0 +1,14 @@
+{
+  "id": "dungeons2:classic_large_kobolds",
+  "category": "classic",
+  "count": {
+    "min": 6,
+    "max": 7
+  },
+  "mobs": [
+    {
+      "id": "dungeons2:kobold",
+      "weight": 10
+    }
+  ]
+}

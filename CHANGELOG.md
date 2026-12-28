@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - Unreleased
+
+### Added
+- **Libraries**, each the lair of a mage: a Brown Mage on the first level, and a Red or Brown Mage on the middle levels. Red Mages sometimes have a pet Hellhound.
+- Library cabinets, desks, side tables and book coffers hold loot of their own: paper, books and ink, and now and then an enchanted book, a potion or a Dungeon Map.
+- New monsters throughout the dungeon: Kobolds, Giant Cockroaches, Giant Centipedes, Giant Beetles, Fire Beetles, Bombardier Beetles, Stirges and the Carrion Crawler.
+- Now and then a Brown Mage roams the dungeon, outside its library.
+- Monster spawners on the first three levels can release packs of Kobolds, a pack sometimes takes the place of the Orcs or vermin in a hand-built room on any level, and vermin spawners can release the new bugs alongside the rats.
+
+### Changed
+- Potion bottles standing around the dungeon now all hold a potion, good or bad. Many used to be empty.
+- The rocks Orcs throw are now tumbling 3D stones.
+- New spells for the eye tyrants and the Daemon. The color of the motes around them shows which is coming:
+  - **Beholder:** adds Enervation, a beam that drains you and heals it. Cover or a melee hit breaks it. It no longer casts Harm.
+  - **Death Tyrant:** adds Harm, and Finger of Death, which goes straight through armor. Raise a shield or take cover.
+  - **Spectator:** now casts mostly Harm, and sometimes Paralysis.
+  - **Daemon:** throws a Fireball when you are too far off for its fire spouts.
+- Paralysis, Harm, Disintegrate, Disarm and Withering Gaze are now 3D bolts instead of flat pictures.
+
+### Fixed
+- Two hidden monster spawners that never released anything now do: Orcs in the first level's barracks, and an Orc Shaman at the altar on the fifth.
+- Lichen, mold and webs no longer grow over the front of barrels, where they had to be broken before the barrel would open.
+
+### Requirements
+- GottschCore 2.11.0+, Dungeon Blocks 3.3.0+ and Gottsch's Monster Manual 1.2.0+.
+
 ## [3.0.1] - 2026-12-17
 
 ### Fixed

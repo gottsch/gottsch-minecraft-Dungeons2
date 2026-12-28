@@ -2005,6 +2005,21 @@ and `type` (`proximity` or `vanilla`) — spelled exactly as the finished spawne
 tag, so `/data get block` reads the same names before and after placement. A malformed value logs a
 `[D2-SPAWNER]` WARN and falls back to the pool rather than throwing on a worldgen thread.
 
+**A mage spawner states a role, not a set.** One hand-built room can land on any level, so it cannot
+name the right mage itself. Write `role` and each level's processor list answers it:
+
+```
+/data merge block <x> <y> <z> {role:"mage"}
+```
+
+The answer is the list's `role_mob_sets`, e.g. `"role_mob_sets": { "mage": "dungeons2:classic_mage" }`.
+Classic answers `mage` with `classic_lesser_mage` on level 1, `classic_mage` on levels 2-4 and
+`classic_greater_mage` on level 5, so a room has to be in the `mud`, `normal` and `deepslate` pools,
+each with its own processor list, to turn up on every level. A role outranks `mobSetName`. A role the
+list does not answer logs a `[D2-SPAWNER]` WARN and releases the list's ordinary set. The mage sets are
+made of **groups** (a leader with optional companions), which a `vanilla` cage cannot hold: leave `type`
+alone on a mage marker.
+
 **A boss spawner may also carry `pinnedMob`, and you never author it.** A dungeon's
 boss is drawn when the dungeon is PLANNED (so loot placed long before the fight can depend on it), and
 the draw reaches the boss marker's spawner as `pinnedMob` **beside** the tier's `mobSetName`, never

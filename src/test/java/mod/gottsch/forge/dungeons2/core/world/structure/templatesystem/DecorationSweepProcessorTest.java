@@ -122,6 +122,89 @@ class DecorationSweepProcessorTest {
                 java.util.LinkedHashMap::new));
     }
 
+    // ---- furniture -----------------------------------------------------------------------------
+
+    private static final BlockPos CABINET = new BlockPos(-40, 1, 1800);
+
+    /** A furnace stands in for the cabinet (a full cube with a front), a ladder for the corner web. */
+    private static Map<BlockPos, BlockState> besideFurniture(StructurePlaceSettings settings,
+                                                             Map<BlockPos, BlockState> piece) {
+        DecorationSweepProcessor sweep = new DecorationSweepProcessor(NO_TYPE,
+                new BlockMatch(List.of(Blocks.GLOW_LICHEN), List.of()),
+                new BlockMatch(List.of(Blocks.COBWEB), List.of()),
+                new BlockMatch(List.of(Blocks.LADDER), List.of()),
+                BlockMatch.NONE, BlockMatch.NONE, BlockMatch.NONE, BlockMatch.NONE,
+                new BlockMatch(List.of(Blocks.FURNACE), List.of()));
+        List<StructureTemplate.StructureBlockInfo> blocks = new ArrayList<>();
+        piece.forEach((pos, state) -> blocks.add(new StructureTemplate.StructureBlockInfo(pos, state, null)));
+        return sweep.finalizeProcessing(FakeWorldGenLevel.create().level(), BlockPos.ZERO, BlockPos.ZERO,
+                        blocks, blocks, settings.setBoundingBox(CHUNK)).stream()
+                .collect(Collectors.toMap(StructureTemplate.StructureBlockInfo::pos,
+                        info -> info.state().mirror(settings.getMirror()).rotate(settings.getRotation())));
+    }
+
+    private static BlockState furnace(Direction facing) {
+        return Blocks.FURNACE.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, facing);
+    }
+
+    @Test
+    void growthLetsGoOfFurnitureAndKeepsItsOtherFaces() {
+        BlockPos front = CABINET.south();
+        BlockState onBoth = lichenFacing(Direction.NORTH)
+                .setValue(MultifaceBlock.getFaceProperty(Direction.DOWN), true);
+        BlockState cabinet = furnace(Direction.SOUTH);
+        assertEquals(Blocks.AIR.defaultBlockState(), besideFurniture(new StructurePlaceSettings(),
+                Map.of(CABINET, cabinet, front, lichenFacing(Direction.NORTH))).get(front));
+        assertEquals(lichenFacing(Direction.DOWN), besideFurniture(new StructurePlaceSettings(),
+                Map.of(CABINET, cabinet, front, onBoth)).get(front));
+        // the same lichen on a plain wall stays
+        assertEquals(lichenFacing(Direction.NORTH), besideFurniture(new StructurePlaceSettings(),
+                Map.of(CABINET, Blocks.STONE_BRICKS.defaultBlockState(), CABINET.east(3), cabinet,
+                        front, lichenFacing(Direction.NORTH))).get(front));
+    }
+
+    @Test
+    void noWebFillsTheCellInFrontOfFurniture() {
+        BlockState web = Blocks.COBWEB.defaultBlockState();
+        Map<BlockPos, BlockState> result = besideFurniture(new StructurePlaceSettings(), Map.of(
+                CABINET, furnace(Direction.SOUTH), CABINET.south(), web, CABINET.above(), web));
+        assertEquals(Blocks.AIR.defaultBlockState(), result.get(CABINET.south()));
+        assertEquals(web, result.get(CABINET.above()), "a web on top leaves the doors free");
+    }
+
+    @Test
+    void aCornerWebDoesNotGatherAgainstFurniture() {
+        BlockState east = Blocks.LADDER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.EAST);
+        assertEquals(Blocks.AIR.defaultBlockState(), besideFurniture(new StructurePlaceSettings(), Map.of(
+                CABINET, furnace(Direction.SOUTH), CABINET.east(), east)).get(CABINET.east()));
+    }
+
+    /** A turned room stores its states unturned, so a front read from the stored state is the wrong side. */
+    @Test
+    void theFrontIsFoundInATurnedAndMirroredRoom() {
+        BlockState web = Blocks.COBWEB.defaultBlockState();
+        for (net.minecraft.world.level.block.Rotation rotation : net.minecraft.world.level.block.Rotation.values()) {
+            for (net.minecraft.world.level.block.Mirror mirror : net.minecraft.world.level.block.Mirror.values()) {
+                Direction front = rotation.rotate(mirror.mirror(Direction.EAST));
+                Direction side = front.getClockWise();
+                // stored so that it lands on the cabinet's side, whichever way the room is turned
+                BlockState onSide = java.util.Arrays.stream(Direction.values())
+                        .filter(face -> rotation.rotate(mirror.mirror(face)) == side.getOpposite())
+                        .map(DecorationSweepProcessorTest::lichenFacing).findFirst().orElseThrow();
+                Map<BlockPos, BlockState> result = besideFurniture(
+                        new StructurePlaceSettings().setRotation(rotation).setMirror(mirror),
+                        Map.of(CABINET, furnace(Direction.EAST), CABINET.relative(front), web,
+                                CABINET.relative(front.getOpposite()), web, CABINET.relative(side), onSide));
+                String turned = rotation + " " + mirror;
+                assertEquals(Blocks.AIR.defaultBlockState(), result.get(CABINET.relative(front)), turned);
+                assertEquals(web, result.get(CABINET.relative(front.getOpposite())), turned);
+                assertEquals(Blocks.AIR.defaultBlockState(), result.get(CABINET.relative(side)), turned);
+            }
+        }
+    }
+
     @Test
     void growthStrandedByAFacadeThisPieceIsAboutToWriteIsCleared() {
         // Exactly the save: the mold is already in the world, on a full cube, and this piece is

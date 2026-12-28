@@ -117,7 +117,7 @@ class StratumWeatheringListTest {
     private static final Set<String> CHUNK_SAFE =
             Set.of("minecraft:rule", "minecraft:block_ignore", AGING_TYPE, SURFACE_AGING_TYPE, DECORATION_TYPE, SPAWNER_TYPE,
                     SWEEP_TYPE, POT_TYPE, SUPPORT_TYPE, CHEST_TYPE, HANGING_TYPE, SARCOPHAGUS_TYPE,
-                    "dungeons2:rubble_scatter", "dungeons2:pattern_tile", "dungeons2:barrel_loot",
+                    "dungeons2:rubble_scatter", "dungeons2:pattern_tile", "dungeons2:barrel_loot", "dungeons2:potion_bottles",
                     "dungeons2:pedestal_loot");
 
     private static final double EPSILON = 1.0e-6;
@@ -418,6 +418,17 @@ class StratumWeatheringListTest {
         }
     }
 
+    /**
+     * What a spawner answers a role with, and what it swaps in, are the fields meant to differ by
+     * level: a mage marker releases a brown mage in the mud and a black one in the deepslate.
+     */
+    private static JsonObject withoutRoles(JsonObject processor) {
+        JsonObject copy = processor.deepCopy();
+        copy.remove("role_mob_sets");
+        copy.remove("mob_set_swaps");
+        return copy;
+    }
+
     @Test
     void theCopiedProcessorsStillMatchClassicVerbatim() {
         // The cost of replacement-not-delta: decoration and the spawner marker are duplicated into
@@ -447,7 +458,8 @@ class StratumWeatheringListTest {
             }
             JsonObject stratum = readList(file);
             for (String type : List.of(DECORATION_TYPE, SPAWNER_TYPE)) {
-                assertEquals(processorOfType(classic, type), processorOfType(stratum, type),
+                assertEquals(withoutRoles(processorOfType(classic, type)),
+                        withoutRoles(processorOfType(stratum, type)),
                         file + "'s " + type + " has drifted from classic_weathering.json's."
                                 + " It is a verbatim copy on purpose; re-copy it, or give this"
                                 + " stratum its own on purpose and exempt it here");

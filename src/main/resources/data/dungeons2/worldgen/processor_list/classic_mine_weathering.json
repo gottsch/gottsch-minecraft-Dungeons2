@@ -342,10 +342,59 @@
       "processor_type": "dungeons2:barrel_loot",
       "loot_table": "dungeons2:barrels/classic"
     },
+    // The same for the furniture of a library, from its own table.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [
+        "dungeonblocks:library_cabinet", "dungeonblocks:book_coffer",
+        "dungeonblocks:dark_oak_desk", "dungeonblocks:spruce_desk",
+        "dungeonblocks:dark_oak_side_table", "dungeonblocks:spruce_side_table"
+      ],
+      "loot_table": "dungeons2:libraries/classic"
+    },
+    // dungeons2:potion_bottles: gives a template's potion bottle with no potion of its own a random
+    // one. For a bottle that must stay harmless, set its potion to minecraft:water.
+    {
+      "processor_type": "dungeons2:potion_bottles",
+      "entities": [
+        "dungeonblocks:big_red_potion", "dungeonblocks:big_yellow_potion",
+        "dungeonblocks:big_blue_potion", "dungeonblocks:big_green_potion",
+        "dungeonblocks:red_flask", "dungeonblocks:yellow_flask",
+        "dungeonblocks:blue_flask", "dungeonblocks:green_flask"
+      ],
+      "potions": [
+        { "potion": "minecraft:healing", "weight": 3 },
+        { "potion": "minecraft:regeneration", "weight": 3 },
+        { "potion": "minecraft:swiftness", "weight": 3 },
+        { "potion": "minecraft:strength", "weight": 2 },
+        { "potion": "minecraft:fire_resistance", "weight": 2 },
+        { "potion": "minecraft:night_vision", "weight": 2 },
+        { "potion": "minecraft:invisibility", "weight": 1 },
+        { "potion": "minecraft:poison", "weight": 3 },
+        { "potion": "minecraft:slowness", "weight": 3 },
+        { "potion": "minecraft:weakness", "weight": 3 },
+        { "potion": "minecraft:harming", "weight": 2 }
+      ]
+    },
     { "processor_type": "dungeons2:pedestal_loot" },
 
     {
       "processor_type": "dungeons2:decoration_sweep",
+
+      // Furniture a player opens. Growth never clings to it, and no web fills the cell in front:
+      // either has to be broken before the furniture can be used. New storage furniture goes here.
+      "keep_clear": {
+        "blocks": [
+          "minecraft:barrel",
+          "dungeonblocks:library_cabinet",
+          "dungeonblocks:book_coffer",
+          "dungeonblocks:dark_oak_desk",
+          "dungeonblocks:spruce_desk",
+          "dungeonblocks:dark_oak_side_table",
+          "dungeonblocks:spruce_side_table",
+          "dungeonblocks:scroll_rack"
+        ]
+      },
 
       // wall_growth. Multiface, so this repairs FACE BY FACE: a patch wrapping a corner keeps the
       // faces whose walls survived and loses only the dead one. Air when nothing is left.
@@ -407,6 +456,8 @@
     {
       "processor_type": "dungeons2:spawner",
       "mob_set": "dungeons2:classic_vermin",
+      // What a marker carrying role:"mage" releases on the levels this list serves.
+      "role_mob_sets": { "mage": "dungeons2:classic_lesser_mage" },
       "marker_block": "dungeons2:spawner_marker",
       "proximity": 12.0
     },

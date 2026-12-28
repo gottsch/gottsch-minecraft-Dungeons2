@@ -21,61 +21,74 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mod.gottsch.forge.gottschcore.world.gen.structure.templatesystem.LevelIndependentProcessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
  * {@code dungeons2:barrel_loot}: gives an authored template's barrel a loot table, so every barrel
  * in a dungeon is worth a look &mdash; mostly junk or nothing, now and then something good. The
- * template twin of a barrel prop's {@code loot_table}.
+ * template twin of a barrel prop's {@code loot_table}. With {@code blocks} it stocks those containers
+ * instead: a library's cabinets, desks, side tables and coffers.
  *
- * <p>Only a barrel with nothing of its own: one whose NBT already names a {@code LootTable}, or
+ * <p>Only a container with nothing of its own: one whose NBT already names a {@code LootTable}, or
  * holds {@code Items}, was stocked by its author and is left exactly as authored.</p>
+ *
+ * <p>{@code blocks} is a list of ids, barrels alone if left out. A listed block that holds nothing in the
+ * state it is in, like the middle of a long desk, is passed over.</p>
  *
  * <p>The seed comes from the barrel's world position, mixed, and is never zero (vanilla rolls a
  * zero seed fresh on every open, so a player could re-roll the barrel by reloading).</p>
  *
- * <pre>{ "processor_type": "dungeons2:barrel_loot", "loot_table": "dungeons2:barrels/classic" }</pre>
+ * <pre>{ "processor_type": "dungeons2:barrel_loot", "loot_table": "dungeons2:barrels/classic" }
+ * { "processor_type": "dungeons2:barrel_loot", "blocks": [ "dungeonblocks:library_cabinet" ],
+ *   "loot_table": "dungeons2:libraries/classic" }</pre>
  *
  * @author Mark Gottschling on 10/22/2026
  */
 public class BarrelLootProcessor extends StructureProcessor implements LevelIndependentProcessor {
 
+    private static final List<ResourceLocation> BARREL_ONLY = List.of(new ResourceLocation("minecraft", "barrel"));
+
+    private final List<ResourceLocation> blocks;
     private final ResourceLocation lootTable;
     private final Supplier<StructureProcessorType<?>> type;
 
-    public BarrelLootProcessor(ResourceLocation lootTable, Supplier<StructureProcessorType<?>> type) {
+    public BarrelLootProcessor(List<ResourceLocation> blocks, ResourceLocation lootTable, Supplier<StructureProcessorType<?>> type) {
+        this.blocks = blocks;
         this.lootTable = lootTable;
         this.type = type;
     }
 
     public static Codec<BarrelLootProcessor> codec(Supplier<StructureProcessorType<?>> type) {
         return RecordCodecBuilder.create(instance -> instance.group(
+                ResourceLocation.CODEC.listOf().optionalFieldOf("blocks", BARREL_ONLY).forGetter(p -> p.blocks),
                 ResourceLocation.CODEC.fieldOf("loot_table").forGetter(p -> p.lootTable)
-        ).apply(instance, table -> new BarrelLootProcessor(table, type)));
+        ).apply(instance, (blocks, table) -> new BarrelLootProcessor(blocks, table, type)));
     }
 
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos piecePos,
             BlockPos relativePos, StructureTemplate.StructureBlockInfo original,
             StructureTemplate.StructureBlockInfo current, StructurePlaceSettings settings) {
-        CompoundTag stocked = stocked(current, lootTable);
+        CompoundTag stocked = stocked(current, blocks, lootTable);
         return stocked == null ? current
                 : new StructureTemplate.StructureBlockInfo(current.pos(), current.state(), stocked);
     }
 
-    /** The barrel's NBT with the table and a seed added, or null when this is not an unstocked barrel. */
-    static CompoundTag stocked(StructureTemplate.StructureBlockInfo info, ResourceLocation lootTable) {
-        if (!info.state().is(Blocks.BARREL)) {
+    /** The container's NBT with the table and a seed added, or null when it is not one of {@code blocks}, or is stocked. */
+    static CompoundTag stocked(StructureTemplate.StructureBlockInfo info, List<ResourceLocation> blocks, ResourceLocation lootTable) {
+        if (!blocks.contains(BuiltInRegistries.BLOCK.getKey(info.state().getBlock())) || !holdsThings(info)) {
             return null;
         }
         CompoundTag nbt = info.nbt() == null ? new CompoundTag() : info.nbt().copy();
@@ -87,6 +100,10 @@ public class BarrelLootProcessor extends StructureProcessor implements LevelInde
         nbt.putString("LootTable", lootTable.toString());
         nbt.putLong("LootTableSeed", seed == 0L ? 1L : seed);
         return nbt;
+    }
+
+    private static boolean holdsThings(StructureTemplate.StructureBlockInfo info) {
+        return info.state().getBlock() instanceof EntityBlock block && block.newBlockEntity(info.pos(), info.state()) != null;
     }
 
     @Override

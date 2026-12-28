@@ -513,10 +513,50 @@
         },
         {
           // The bracket under `mud_timber_pillars`' joists. Same 10% as the stone one above and as
-          // classic's own -- one rate for the element, whatever it is made of. It is the only
-          // SPRUCE block this file ages, and the note above is why that is not a contradiction.
+          // classic's own -- one rate for the element, whatever it is made of. The
+          // shoring's logs stay whole, and the note above is why that is not a contradiction.
           "surface": "above_floor",
           "block": "dungeonblocks:spruce_corbel_block",
+          "output_blocks": [
+            { "block": "minecraft:air", "probability": 0.1 }
+          ]
+        },
+        // ===================================================================================
+        // THE LIBRARY (mud/15x15_library_1). classic_weathering's rules at the same rates, for its
+        // reasons: the joinery wears to plain planks and never to air, because the corbels, ladder and
+        // chandelier's chain are fixed to it and the floor has only terrain under it.
+        // ===================================================================================
+        {
+          "surface": "any",
+          "block": "dungeonblocks:dark_oak_panelling",
+          "output_blocks": [
+            { "block": "minecraft:dark_oak_planks", "probability": 0.1 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:dark_oak_coffered_ceiling",
+          "output_blocks": [
+            { "block": "minecraft:dark_oak_planks", "probability": 0.15 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:spruce_parquet",
+          "output_blocks": [
+            { "block": "minecraft:spruce_planks", "probability": 0.2 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:threadbare_crimson_carpet",
+          "output_blocks": [
+            { "block": "minecraft:spruce_planks", "probability": 0.1 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:stripped_spruce_corbel_block",
           "output_blocks": [
             { "block": "minecraft:air", "probability": 0.1 }
           ]
@@ -975,6 +1015,40 @@
       "processor_type": "dungeons2:barrel_loot",
       "loot_table": "dungeons2:barrels/classic"
     },
+    // The same for the furniture of a library, from its own table.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [
+        "dungeonblocks:library_cabinet", "dungeonblocks:book_coffer",
+        "dungeonblocks:dark_oak_desk", "dungeonblocks:spruce_desk",
+        "dungeonblocks:dark_oak_side_table", "dungeonblocks:spruce_side_table"
+      ],
+      "loot_table": "dungeons2:libraries/classic"
+    },
+    // dungeons2:potion_bottles: gives a template's potion bottle with no potion of its own a random
+    // one. For a bottle that must stay harmless, set its potion to minecraft:water.
+    {
+      "processor_type": "dungeons2:potion_bottles",
+      "entities": [
+        "dungeonblocks:big_red_potion", "dungeonblocks:big_yellow_potion",
+        "dungeonblocks:big_blue_potion", "dungeonblocks:big_green_potion",
+        "dungeonblocks:red_flask", "dungeonblocks:yellow_flask",
+        "dungeonblocks:blue_flask", "dungeonblocks:green_flask"
+      ],
+      "potions": [
+        { "potion": "minecraft:healing", "weight": 3 },
+        { "potion": "minecraft:regeneration", "weight": 3 },
+        { "potion": "minecraft:swiftness", "weight": 3 },
+        { "potion": "minecraft:strength", "weight": 2 },
+        { "potion": "minecraft:fire_resistance", "weight": 2 },
+        { "potion": "minecraft:night_vision", "weight": 2 },
+        { "potion": "minecraft:invisibility", "weight": 1 },
+        { "potion": "minecraft:poison", "weight": 3 },
+        { "potion": "minecraft:slowness", "weight": 3 },
+        { "potion": "minecraft:weakness", "weight": 3 },
+        { "potion": "minecraft:harming", "weight": 2 }
+      ]
+    },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk
     // (/d2-generate, /place) never rolled its LootTable -- its block entity loaded before the
     // table was written. Schedules the roll; a no-op in ordinary generation. See the class doc.
@@ -1012,6 +1086,21 @@
     // =========================================================================================
     {
       "processor_type": "dungeons2:decoration_sweep",
+
+      // Furniture a player opens. Growth never clings to it, and no web fills the cell in front:
+      // either has to be broken before the furniture can be used. New storage furniture goes here.
+      "keep_clear": {
+        "blocks": [
+          "minecraft:barrel",
+          "dungeonblocks:library_cabinet",
+          "dungeonblocks:book_coffer",
+          "dungeonblocks:dark_oak_desk",
+          "dungeonblocks:spruce_desk",
+          "dungeonblocks:dark_oak_side_table",
+          "dungeonblocks:spruce_side_table",
+          "dungeonblocks:scroll_rack"
+        ]
+      },
 
       // wall_growth. Multiface, so this repairs FACE BY FACE: a patch wrapping a corner keeps the
       // faces whose walls survived and loses only the dead one. Air when nothing is left.
@@ -1115,6 +1204,8 @@
           "minecraft:lantern",
           "minecraft:soul_lantern",
           "dungeonblocks:chandelier",
+          "dungeonblocks:medium_chandelier",
+          "dungeonblocks:large_chandelier",
           "dungeonblocks:gibbet",
           "dungeonblocks:meat_hook",
           "dungeonblocks:censer",
@@ -1161,6 +1252,17 @@
       // Required -- a spawner with no set is a block that does nothing, and defaulting it would
       // make that failure silent. Shipped set is the dungeon's own vermin (the rat and giant rat).
       "mob_set": "dungeons2:classic_vermin",
+      // What a marker carrying role:"mage" releases on the levels this list serves.
+      "role_mob_sets": { "mage": "dungeons2:classic_lesser_mage" },
+      // Kobolds in hand-built rooms: a marker that would release the set on the left releases the
+      // pack on the right instead, this often, at the pack's own size. A marker with a part to play
+      // (role, boss, escort) is never swapped.
+      "mob_set_swaps": {
+        "dungeons2:classic_small_warband": { "mob_set": "dungeons2:classic_small_kobolds", "chance": 0.25 },
+        "dungeons2:classic_warband": { "mob_set": "dungeons2:classic_small_kobolds", "chance": 0.25 },
+        "dungeons2:classic_small_vermin": { "mob_set": "dungeons2:classic_small_kobolds", "chance": 0.25 },
+        "dungeons2:classic_vermin": { "mob_set": "dungeons2:classic_small_kobolds", "chance": 0.25 }
+      },
       // Defaults to dungeons2:spawner_marker; stated explicitly because it is the authored half
       // of this contract and a template author has to know what to place.
       "marker_block": "dungeons2:spawner_marker",

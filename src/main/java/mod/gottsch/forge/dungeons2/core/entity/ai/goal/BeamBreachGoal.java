@@ -17,6 +17,7 @@
  */
 package mod.gottsch.forge.dungeons2.core.entity.ai.goal;
 
+import mod.gottsch.forge.gmm.core.entity.monster.ICastingMob;
 import mod.gottsch.forge.dungeons2.core.entity.projectile.AnnihilationRay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +32,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -102,7 +102,7 @@ public class BeamBreachGoal extends Goal {
     private static final double ESCAPE_PROBE_DISTANCE = 8.0D;
 
     private static final DustParticleOptions TELEGRAPH =
-            new DustParticleOptions(new Vector3f(0.45F, 1.0F, 0.3F), 1.2F);
+            new DustParticleOptions(Vec3.fromRGB24(AnnihilationRay.COLOR).toVector3f(), 1.2F);
 
     private final Mob mob;
     private int blockedTicks;
@@ -127,7 +127,7 @@ public class BeamBreachGoal extends Goal {
     @Override
     public boolean canUse() {
         if (this.mob.level().getGameTime() < this.cooldownUntil || !griefingAllowed()
-                || AnnihilationRay.hasActiveBeam(this.mob)) {
+                || AnnihilationRay.hasActiveBeam(this.mob) || holdingSpell()) {
             this.blockedTicks = 0;
             return false;
         }
@@ -174,7 +174,7 @@ public class BeamBreachGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (this.fired || !griefingAllowed() || this.mode == null) {
+        if (this.fired || !griefingAllowed() || this.mode == null || holdingSpell()) {
             return false;
         }
         if (this.mode == AnnihilationRay.Mode.ESCAPE) {
@@ -349,6 +349,11 @@ public class BeamBreachGoal extends Goal {
             }
         }
         return true;
+    }
+
+    /** One beam at a time: it may be holding Enervation, cast from its spell pool. */
+    private boolean holdingSpell() {
+        return this.mob instanceof ICastingMob caster && caster.isChanneling();
     }
 
     private boolean griefingAllowed() {

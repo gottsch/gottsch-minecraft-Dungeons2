@@ -17,6 +17,7 @@
  */
 package mod.gottsch.forge.dungeons2.core.loader;
 
+import mod.gottsch.forge.dungeons2.core.block.entity.SpawnerMarkerBlockEntity;
 import mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.SpawnerMarkerProcessor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -108,6 +109,37 @@ class ShippedSpawnerMarkerTest {
                     + " element strips these before any processor sees them, leaving the cell"
                     + " unwritten and the surrounding terrain visible inside the room:\n  "
                     + String.join("\n  ", offenders));
+        }
+    }
+
+    /**
+     * A marker naming a set that does not ship becomes a spawner that releases nothing, and says so
+     * only in GottschCore's log. The barracks and the altar room both did until 2026-12-28.
+     */
+    @Test
+    void everyMarkerNamesAMobSetThatShips() {
+        List<String> dangling = new ArrayList<>();
+        int named = 0;
+        for (Path template : templates()) {
+            for (Tag blockTag : read(template).getList("blocks", Tag.TAG_COMPOUND)) {
+                CompoundTag marker = ((CompoundTag) blockTag).getCompound("nbt");
+                String set = marker.getString(SpawnerMarkerBlockEntity.MOB_SET_NAME);
+                if (!SpawnerMarkerProcessor.DEFAULT_MARKER_BLOCK.toString().equals(marker.getString("id"))
+                        || set.isEmpty()) {
+                    continue;
+                }
+                named++;
+                // ShippedMobSetsTest pins that a set's id matches its file name
+                if (!set.startsWith("dungeons2:") || ShippedSpawnerMarkerTest.class.getResource(
+                        "/data/dungeons2/mob_sets/" + set.substring("dungeons2:".length()) + ".json") == null) {
+                    dangling.add(template.getFileName() + " " + ((CompoundTag) blockTag).get("pos") + " -> " + set);
+                }
+            }
+        }
+        assertFalse(named == 0, "no marker names a mob set, so this checked nothing");
+        if (!dangling.isEmpty()) {
+            fail(dangling.size() + " spawner marker(s) name a mob set that does not ship:\n  "
+                    + String.join("\n  ", dangling));
         }
     }
 
