@@ -189,6 +189,54 @@ class SpawnerMarkerProcessorTest {
     private static final ResourceLocation BOSS_SET =
             new ResourceLocation("dungeons2:large_dungeon_boss");
 
+    // ---- roles ---------------------------------------------------------------------------------
+
+    private static final ResourceLocation MAGES = new ResourceLocation("dungeons2:classic_mage");
+
+    private static SpawnerMarkerProcessor withRoles() {
+        return new SpawnerMarkerProcessor(VERMIN, Optional.of(BOSS_SET), Optional.empty(),
+                Optional.empty(), Optional.empty(), SpawnerMarkerProcessor.DEFAULT_MARKER_BLOCK, 8.0D,
+                1.0F, mod.gottsch.forge.dungeons2.core.config.SpawnerConfig.Kind.PROXIMITY, false,
+                java.util.Map.of("mage", MAGES));
+    }
+
+    private static ResourceLocation resolve(SpawnerMarkerProcessor processor, CompoundTag nbt) {
+        return processor.resolveMobSet(marker(nbt), overrides(nbt));
+    }
+
+    @Test
+    void aRoleTakesTheListsAnswerOverTheMarkersOwnSet() {
+        CompoundTag nbt = new CompoundTag();
+        nbt.putString("role", "mage");
+        assertEquals(MAGES, resolve(withRoles(), nbt));
+        nbt.putString("mobSetName", "dungeons2:classic_undead");
+        assertEquals(MAGES, resolve(withRoles(), nbt));
+    }
+
+    @Test
+    void aRoleTheListDoesNotAnswerFallsThroughToTheOrdinaryChain() {
+        CompoundTag nbt = new CompoundTag();
+        nbt.putString("role", "librarian");
+        assertEquals(VERMIN, resolve(withRoles(), nbt));
+        nbt.putString("mobSetName", "dungeons2:classic_undead");
+        assertEquals(new ResourceLocation("dungeons2:classic_undead"), resolve(withRoles(), nbt));
+    }
+
+    /** The boss's list is copied to pin the boss and saved with the piece; roles must survive both. */
+    @Test
+    void rolesSurviveThePinAndTheCodec() {
+        com.mojang.serialization.Codec<SpawnerMarkerProcessor> codec =
+                SpawnerMarkerProcessor.codec(() -> null);
+        com.google.gson.JsonElement json = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,
+                withRoles().withBossMob(new ResourceLocation("dungeons2:beholder")))
+                .getOrThrow(false, IllegalStateException::new);
+        SpawnerMarkerProcessor back = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+                .getOrThrow(false, IllegalStateException::new);
+        CompoundTag nbt = new CompoundTag();
+        nbt.putString("role", "mage");
+        assertEquals(MAGES, resolve(back, nbt));
+    }
+
     private static SpawnerMarkerProcessor tiered() {
         return new SpawnerMarkerProcessor(VERMIN, Optional.of(BOSS_SET),
                 SpawnerMarkerProcessor.DEFAULT_MARKER_BLOCK, 8.0D,

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - Unreleased
+
+### Added
+- **Libraries**, each the lair of a mage. Brown Mages keep the first level, Red and Brown Mages the middle levels, and the Black Mage the fifth. Red and Black Mages sometimes have a pet Hellhound.
+- New monsters throughout the dungeon: Kobolds, Giant Cockroaches, Giant Centipedes, Giant Beetles, Fire Beetles, Bombardier Beetles, Stirges and the Carrion Crawler.
+- Monster spawners on the first two levels can release packs of Kobolds, and vermin spawners can release the new bugs alongside the rats.
+
+### Changed
+- The rocks Orcs throw are now tumbling 3D stones.
+
+### Requirements
+- GottschCore 2.11.0+, Dungeon Blocks 3.3.0+ and Gottsch's Monster Manual 1.2.0+.
+
 ## [3.0.1] - 2026-12-17
 
 ### Fixed

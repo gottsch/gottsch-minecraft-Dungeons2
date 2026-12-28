@@ -340,6 +340,18 @@
         {
           "mob_set": "dungeons2:classic_lesser_ooze",
           "weight": 2
+        },
+        {
+          "mob_set": "dungeons2:classic_small_kobolds",
+          "weight": 6
+        },
+        {
+          "mob_set": "dungeons2:classic_kobolds",
+          "weight": 3
+        },
+        {
+          "mob_set": "dungeons2:classic_large_kobolds",
+          "weight": 1
         }
       ],
       "difficulty": 0
@@ -385,6 +397,18 @@
         },
         {
           "mob_set": "dungeons2:classic_vanilla",
+          "weight": 1
+        },
+        {
+          "mob_set": "dungeons2:classic_small_kobolds",
+          "weight": 6
+        },
+        {
+          "mob_set": "dungeons2:classic_kobolds",
+          "weight": 3
+        },
+        {
+          "mob_set": "dungeons2:classic_large_kobolds",
           "weight": 1
         }
       ],

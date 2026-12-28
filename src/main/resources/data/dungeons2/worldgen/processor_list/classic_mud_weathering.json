@@ -1161,6 +1161,8 @@
       // Required -- a spawner with no set is a block that does nothing, and defaulting it would
       // make that failure silent. Shipped set is the dungeon's own vermin (the rat and giant rat).
       "mob_set": "dungeons2:classic_vermin",
+      // What a marker carrying role:"mage" releases on the levels this list serves.
+      "role_mob_sets": { "mage": "dungeons2:classic_lesser_mage" },
       // Defaults to dungeons2:spawner_marker; stated explicitly because it is the authored half
       // of this contract and a template author has to know what to place.
       "marker_block": "dungeons2:spawner_marker",

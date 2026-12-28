@@ -95,10 +95,12 @@ class MobSpawnExclusionTest {
             JsonObject set = read(file).getAsJsonObject();
             if (set.has("category")
                     && BOSS_CATEGORY.equals(set.get("category").getAsString())) {
+                // The planner's draw and the boss room's protection both read a boss set's mobs, and
+                // neither would find a boss that led a group.
+                assertTrue(set.has("mobs"), file.getFileName() + " is a boss set made of groups");
                 continue;
             }
-            for (JsonElement wrapped : set.getAsJsonArray("mobs")) {
-                String id = wrapped.getAsJsonObject().get("id").getAsString();
+            for (String id : ShippedMobSetsTest.mobIds(set)) {
                 if (isMiniBoss(id)) {
                     found.add(file.getFileName() + " -> " + id);
                 }
@@ -210,9 +212,7 @@ class MobSpawnExclusionTest {
     void everyOtherRosterMobIsReachableBySomeRoute() {
         List<String> named = new ArrayList<>();
         for (Path file : mobSetFiles()) {
-            for (JsonElement wrapped : read(file).getAsJsonObject().getAsJsonArray("mobs")) {
-                named.add(wrapped.getAsJsonObject().get("id").getAsString());
-            }
+            named.addAll(ShippedMobSetsTest.mobIds(read(file).getAsJsonObject()));
         }
         JsonObject overrides = readResource(STRUCTURE).getAsJsonObject()
                 .getAsJsonObject("spawn_overrides");
@@ -253,6 +253,8 @@ class MobSpawnExclusionTest {
             "bone_shard", "bloater_arm", "rock", "spike_growth_spell", "withering_gaze_spell",
             // debris thrown by SmashBlocksGoal, not a mob a spawner could draw
             "smash_shard",
+            // what a kobold slings
+            "sling_stone",
             // the Stone Colossus's thrown lump of the room -- ThrowBoulderGoal is the only route
             "boulder",
             "paralysis_spell", "harm_spell", "disintegrate_spell", "disarm_spell", "firespout_spell",
@@ -262,6 +264,9 @@ class MobSpawnExclusionTest {
             // pure Java, invisible to every JSON-based check here. Not a mini-boss (16 HP, no boss
             // slot planned) -- just not yet folded into the ambient roster either.
             "spectator",
+            // Summon-only too: each mage calls its own kind. And the spells only the mages cast.
+            "mud_mephit", "magma_mephit", "smoke_mephit",
+            "magic_missile_spell", "scorching_ray_spell", "fireball_spell", "firewall_spell",
             // The mimics (the mimics). Reachable, and by a route no JSON check here can see: a chest or a
             // barrel that was going to be placed is swapped for one at PLAN time, in
             // RoomChestGenerator / RoomFurnitureGenerator. Same shape as spectator's exemption --
@@ -287,8 +292,7 @@ class MobSpawnExclusionTest {
     void noMobSetOrOverrideContainsAMimic() {
         List<String> found = new ArrayList<>();
         for (Path file : mobSetFiles()) {
-            for (JsonElement wrapped : read(file).getAsJsonObject().getAsJsonArray("mobs")) {
-                String id = wrapped.getAsJsonObject().get("id").getAsString();
+            for (String id : ShippedMobSetsTest.mobIds(read(file).getAsJsonObject())) {
                 if (isMimic(id)) {
                     found.add(file.getFileName() + " -> " + id);
                 }

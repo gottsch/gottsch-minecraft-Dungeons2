@@ -13,6 +13,30 @@
     {
       "id": "dungeons2:giant_rat",
       "weight": 3
+    },
+    {
+      "id": "dungeons2:giant_cockroach",
+      "weight": 6
+    },
+    {
+      "id": "dungeons2:stirge",
+      "weight": 4
+    },
+    {
+      "id": "dungeons2:fire_beetle",
+      "weight": 3
+    },
+    {
+      "id": "dungeons2:giant_centipede",
+      "weight": 2
+    },
+    {
+      "id": "dungeons2:giant_beetle",
+      "weight": 1
+    },
+    {
+      "id": "dungeons2:bombardier_beetle",
+      "weight": 1
     }
   ]
 }

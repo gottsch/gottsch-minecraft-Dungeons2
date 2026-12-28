@@ -34,6 +34,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import java.util.List;
+import java.util.Map;
 import mod.gottsch.forge.gottschcore.world.gen.structure.templatesystem.LevelIndependentProcessor;
 import mod.gottsch.forge.dungeons2.core.world.BossRoomRegistry;
 import net.minecraft.core.BlockPos;
@@ -139,6 +140,8 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     private final SpawnerConfig.Kind kind;
     /** Pool default for {@code ignore_light}; a marker's own {@code ignoreLight} wins. Vanilla only. */
     private final boolean ignoreLight;
+    /** What each {@code role} a marker may declare releases from this list. See {@code SpawnerMarkerBlockEntity#ROLE}. */
+    private final Map<String, ResourceLocation> roleMobSets;
 
     /** The proximity form, which is what every marker authored before vanilla spawners meant. */
     public SpawnerMarkerProcessor(ResourceLocation mobSet, ResourceLocation markerBlock, double proximity) {
@@ -194,7 +197,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
                 probability, kind, false);
     }
 
-    /** The full form, which is what the codec builds. */
+    /** The form without roles, which is every caller that predates them. */
     public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
                                   Optional<ResourceLocation> bossMob,
                                   Optional<ResourceLocation> escortMobSet,
@@ -202,6 +205,19 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
                                   ResourceLocation markerBlock, double proximity,
                                   float probability,
                                   SpawnerConfig.Kind kind, boolean ignoreLight) {
+        this(mobSet, bossMobSet, bossMob, escortMobSet, rangedEscortMobSet, markerBlock, proximity,
+                probability, kind, ignoreLight, Map.of());
+    }
+
+    /** The full form, which is what the codec builds. */
+    public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
+                                  Optional<ResourceLocation> bossMob,
+                                  Optional<ResourceLocation> escortMobSet,
+                                  Optional<ResourceLocation> rangedEscortMobSet,
+                                  ResourceLocation markerBlock, double proximity,
+                                  float probability,
+                                  SpawnerConfig.Kind kind, boolean ignoreLight,
+                                  Map<String, ResourceLocation> roleMobSets) {
         this.mobSet = mobSet;
         this.bossMobSet = bossMobSet;
         this.bossMob = bossMob;
@@ -212,6 +228,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
         this.probability = probability;
         this.kind = kind;
         this.ignoreLight = ignoreLight;
+        this.roleMobSets = Map.copyOf(roleMobSets);
     }
 
     /** The tier's boss set, if this list names one. Read at planning time to draw the boss. */
@@ -232,7 +249,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     public SpawnerMarkerProcessor withBossMob(ResourceLocation mob) {
         return new SpawnerMarkerProcessor(this.mobSet, this.bossMobSet, Optional.of(mob),
                 this.escortMobSet, this.rangedEscortMobSet, this.markerBlock, this.proximity,
-                this.probability, this.kind, this.ignoreLight);
+                this.probability, this.kind, this.ignoreLight, this.roleMobSets);
     }
 
     /**
@@ -297,7 +314,12 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
                 // proximity entry -- this processor has no validate() hook (see proximity above) --
                 // so there it is simply unused. Strict, as a new field. See VanillaSpawnerNbt.ANY_LIGHT.
                 Codecs.strictOptionalFieldOf(Codec.BOOL, "ignore_light", false)
-                        .forGetter(p -> p.ignoreLight)
+                        .forGetter(p -> p.ignoreLight),
+                // Strict: a malformed map would otherwise read as "no roles", and every mage marker
+                // on the level would quietly release vermin.
+                Codecs.strictOptionalFieldOf(
+                        Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC), "role_mob_sets",
+                        Map.of()).forGetter(p -> p.roleMobSets)
         ).apply(instance, SpawnerMarkerProcessor::new));
         return codec;
     }
@@ -370,8 +392,8 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
                 // No resolvable mobs, so there is nothing to put in the cage. Leave the marker
                 // in place rather than emit an empty spawner: vanilla's own default is a pig, and
                 // an unconverted marker is at least visibly wrong to whoever authored it.
-                Dungeons.LOGGER.warn("[D2-SPAWNER] mob set {} resolved to no usable mobs at {};"
-                        + " leaving the marker unconverted", resolvedSet,
+                Dungeons.LOGGER.warn("[D2-SPAWNER] mob set {} resolved to no usable mobs at {}"
+                        + " (a vanilla cage cannot hold a set of groups); leaving the marker unconverted", resolvedSet,
                         current.pos().toShortString());
                 return current;
             }
@@ -512,7 +534,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
      * which is what lets a boss room be probed by tooling and tests that use an ordinary
      * processor list.</p>
      */
-    private ResourceLocation resolveMobSet(StructureTemplate.StructureBlockInfo current,
+    ResourceLocation resolveMobSet(StructureTemplate.StructureBlockInfo current,
                                            Overrides overrides) {
         if (bossMobSet.isPresent() && flagged(current, SpawnerMarkerBlockEntity.BOSS)) {
             return bossMobSet.get();
@@ -526,6 +548,16 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
         }
         if (escortMobSet.isPresent() && flagged(current, SpawnerMarkerBlockEntity.ESCORT)) {
             return escortMobSet.get();
+        }
+        String role = overrides.role();
+        if (role != null) {
+            ResourceLocation roleSet = roleMobSets.get(role);
+            if (roleSet != null) {
+                return roleSet;
+            }
+            Dungeons.LOGGER.warn("[D2-SPAWNER] marker at {} declares role '{}', which this processor"
+                    + " list's role_mob_sets does not answer; using its ordinary mob set",
+                    current.pos().toShortString(), role);
         }
         return overrides.mobSet(mobSet);
     }
@@ -681,6 +713,11 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
                 return pooled;
             }
             return parsed;
+        }
+
+        /** The role this marker declared, or null. */
+        String role() {
+            return string(SpawnerMarkerBlockEntity.ROLE);
         }
 
         double proximity(double pooled) {

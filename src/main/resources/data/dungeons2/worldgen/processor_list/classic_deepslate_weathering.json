@@ -1172,6 +1172,8 @@
     {
       "processor_type": "dungeons2:spawner",
       "mob_set": "dungeons2:classic_vermin",
+      // What a marker carrying role:"mage" releases on the levels this list serves.
+      "role_mob_sets": { "mage": "dungeons2:classic_greater_mage" },
       "marker_block": "dungeons2:spawner_marker",
       "proximity": 12.0
     },

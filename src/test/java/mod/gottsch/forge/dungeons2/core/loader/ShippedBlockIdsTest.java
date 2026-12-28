@@ -178,6 +178,9 @@ class ShippedBlockIdsTest {
             // entry since 2026-08-31: the marker processor and a scheme's spawners slot used to
             // spell it `mob_set` and `mobSet` respectively, and this list carried both.
             "mob_set",
+            // A role in the spawner processor's role_mob_sets; its value is a mob set id too, and
+            // ShippedMobSetsTest checks it ships.
+            "mage",
             // The boss tier's set, 2026-09-04. Its own key rather than a second value under
             // mob_set, because the two answer different markers: mob_set is what an unnamed
             // spawner falls back to, while boss_mob_set fires only on a marker that declared

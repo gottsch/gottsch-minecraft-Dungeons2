@@ -418,6 +418,16 @@ class StratumWeatheringListTest {
         }
     }
 
+    /**
+     * What a spawner answers a role with is the one field meant to differ by level: a mage marker
+     * releases a brown mage in the mud and a black one in the deepslate.
+     */
+    private static JsonObject withoutRoles(JsonObject processor) {
+        JsonObject copy = processor.deepCopy();
+        copy.remove("role_mob_sets");
+        return copy;
+    }
+
     @Test
     void theCopiedProcessorsStillMatchClassicVerbatim() {
         // The cost of replacement-not-delta: decoration and the spawner marker are duplicated into
@@ -447,7 +457,8 @@ class StratumWeatheringListTest {
             }
             JsonObject stratum = readList(file);
             for (String type : List.of(DECORATION_TYPE, SPAWNER_TYPE)) {
-                assertEquals(processorOfType(classic, type), processorOfType(stratum, type),
+                assertEquals(withoutRoles(processorOfType(classic, type)),
+                        withoutRoles(processorOfType(stratum, type)),
                         file + "'s " + type + " has drifted from classic_weathering.json's."
                                 + " It is a verbatim copy on purpose; re-copy it, or give this"
                                 + " stratum its own on purpose and exempt it here");
