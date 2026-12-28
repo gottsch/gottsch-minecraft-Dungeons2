@@ -594,6 +594,21 @@
       // =====================================================================================
       "processor_type": "dungeons2:decoration_sweep",
 
+      // Furniture a player opens. Growth never clings to it, and no web fills the cell in front:
+      // either has to be broken before the furniture can be used. New storage furniture goes here.
+      "keep_clear": {
+        "blocks": [
+          "minecraft:barrel",
+          "dungeonblocks:library_cabinet",
+          "dungeonblocks:book_coffer",
+          "dungeonblocks:dark_oak_desk",
+          "dungeonblocks:spruce_desk",
+          "dungeonblocks:dark_oak_side_table",
+          "dungeonblocks:spruce_side_table",
+          "dungeonblocks:scroll_rack"
+        ]
+      },
+
       // wall_growth. Multiface, so this repairs FACE BY FACE: a patch wrapping a corner keeps the
       // faces whose walls survived and loses only the dead one.
       "growth": {

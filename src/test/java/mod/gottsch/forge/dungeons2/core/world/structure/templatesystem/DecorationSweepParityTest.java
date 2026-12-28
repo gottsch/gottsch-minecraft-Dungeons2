@@ -248,6 +248,24 @@ class DecorationSweepParityTest {
         }
     }
 
+    /** Everything a list stocks with loot has to stay openable, so its sweep keeps growth off it. */
+    @Test
+    void everyStockedContainerIsKeptClear() {
+        for (String resource : SHIPPED) {
+            JsonObject sweep = entry(resource, SWEEP_TYPE);
+            if (sweep == null) {
+                continue;
+            }
+            Set<String> clear = new LinkedHashSet<>();
+            sweep.getAsJsonObject("keep_clear").getAsJsonArray("blocks").forEach(id -> clear.add(id.getAsString()));
+            for (String stocked : List.of("minecraft:barrel", "dungeonblocks:library_cabinet",
+                    "dungeonblocks:book_coffer", "dungeonblocks:dark_oak_desk", "dungeonblocks:spruce_desk",
+                    "dungeonblocks:dark_oak_side_table", "dungeonblocks:spruce_side_table")) {
+                assertTrue(clear.contains(stocked), resource + ": keep_clear is missing " + stocked);
+            }
+        }
+    }
+
     /**
      * Compares one decoration palette against its sweep counterpart, as sets of block ids.
      *

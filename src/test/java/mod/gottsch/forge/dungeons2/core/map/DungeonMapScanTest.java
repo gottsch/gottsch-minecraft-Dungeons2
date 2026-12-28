@@ -1,6 +1,7 @@
 package mod.gottsch.forge.dungeons2.core.map;
 
 import mod.gottsch.forge.dungeonblocks.core.block.HiddenDoorBlock;
+import mod.gottsch.forge.dungeonblocks.core.block.LibraryLadderBlock;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
@@ -47,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 class DungeonMapScanTest {
 
     private static Block hiddenDoor;
+    private static Block libraryLadder;
 
     @BeforeAll
     static void bootstrap() {
@@ -54,6 +56,7 @@ class DungeonMapScanTest {
         Bootstrap.bootStrap();
         ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze();
         hiddenDoor = new HiddenDoorBlock(BlockBehaviour.Properties.copy(Blocks.STONE_BRICKS));
+        libraryLadder = new LibraryLadderBlock(BlockBehaviour.Properties.copy(Blocks.LADDER));
     }
 
     @Test
@@ -102,6 +105,17 @@ class DungeonMapScanTest {
         }
         Map<Long, Byte> drawn = scan(getter(blocks), new BlockPos(4, 1, 4));
         assertEquals(DungeonMaps.STAIRS_UP, colour(drawn, 2, 2));
+    }
+
+    /** A library's ladder only reaches the top shelf: it is furniture, not the way up. */
+    @Test
+    void aLibraryLadderIsNotAWayOffTheFloor() {
+        Map<BlockPos, BlockState> blocks = blocks();
+        for (int y = 1; y <= 4; y++) {
+            blocks.put(new BlockPos(2, y, 2), libraryLadder.defaultBlockState());
+        }
+        Map<Long, Byte> drawn = scan(getter(blocks), new BlockPos(4, 1, 4));
+        assertEquals(DungeonMaps.WALL, colour(drawn, 2, 2));
     }
 
     /** A pool a block below the floor is drawn as water, not as a pit. */

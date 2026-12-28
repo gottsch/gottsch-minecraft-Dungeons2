@@ -45,6 +45,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -131,11 +132,24 @@ public class DecorationSweepProcessor extends StructureProcessor {
     private final BlockMatch hangingGrowth;
     /** The {@code unsupported} corbels and ledges: need something non-air behind their facing. */
     private final BlockMatch unsupported;
+    /**
+     * Blocks a player opens with a click. {@code DecorationProcessor} takes any full cube for a wall,
+     * and growth on a cabinet's doors has to be broken before the cabinet can be used.
+     */
+    private final BlockMatch keepClear;
 
+    /** The form with nothing kept clear, which is every caller that predates it. */
     public DecorationSweepProcessor(Supplier<StructureProcessorType<?>> type, BlockMatch growth,
                                     BlockMatch webs, BlockMatch cornerWebs, BlockMatch dirt,
                                     BlockMatch floorGrowth, BlockMatch hangingGrowth,
                                     BlockMatch unsupported) {
+        this(type, growth, webs, cornerWebs, dirt, floorGrowth, hangingGrowth, unsupported, BlockMatch.NONE);
+    }
+
+    public DecorationSweepProcessor(Supplier<StructureProcessorType<?>> type, BlockMatch growth,
+                                    BlockMatch webs, BlockMatch cornerWebs, BlockMatch dirt,
+                                    BlockMatch floorGrowth, BlockMatch hangingGrowth,
+                                    BlockMatch unsupported, BlockMatch keepClear) {
         this.type = type;
         this.growth = growth;
         this.webs = webs;
@@ -144,6 +158,7 @@ public class DecorationSweepProcessor extends StructureProcessor {
         this.floorGrowth = floorGrowth;
         this.hangingGrowth = hangingGrowth;
         this.unsupported = unsupported;
+        this.keepClear = keepClear;
     }
 
     /**
@@ -167,10 +182,12 @@ public class DecorationSweepProcessor extends StructureProcessor {
                 StrictCodecs.strictOptionalFieldOf(BlockMatch.CODEC, "hanging_growth", BlockMatch.NONE)
                         .forGetter(p -> p.hangingGrowth),
                 StrictCodecs.strictOptionalFieldOf(BlockMatch.CODEC, "unsupported", BlockMatch.NONE)
-                        .forGetter(p -> p.unsupported)
-        ).apply(instance, (growth, webs, cornerWebs, dirt, floorGrowth, hangingGrowth, unsupported) ->
+                        .forGetter(p -> p.unsupported),
+                StrictCodecs.strictOptionalFieldOf(BlockMatch.CODEC, "keep_clear", BlockMatch.NONE)
+                        .forGetter(p -> p.keepClear)
+        ).apply(instance, (growth, webs, cornerWebs, dirt, floorGrowth, hangingGrowth, unsupported, keepClear) ->
                 new DecorationSweepProcessor(type, growth, webs, cornerWebs, dirt, floorGrowth,
-                        hangingGrowth, unsupported)));
+                        hangingGrowth, unsupported, keepClear)));
     }
 
     /** Nothing to do per block; the whole behaviour needs the finished list. */
@@ -186,12 +203,13 @@ public class DecorationSweepProcessor extends StructureProcessor {
     public List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
             ServerLevelAccessor level, BlockPos piecePos, BlockPos relativePos,
             List<StructureTemplate.StructureBlockInfo> originalBlocks,
-            List<StructureTemplate.StructureBlockInfo> processedBlocks,
+            List<StructureTemplate.StructureBlockInfo> decoratedBlocks,
             StructurePlaceSettings settings) {
 
         if (!hasWork()) {
-            return processedBlocks;
+            return decoratedBlocks;
         }
+        List<StructureTemplate.StructureBlockInfo> processedBlocks = clearFurniture(decoratedBlocks, settings);
 
         // What this piece is about to write. A later duplicate wins, matching the "last write
         // stands" semantics of placing the list in order -- same rule DecorationProcessor uses.
@@ -244,6 +262,84 @@ public class DecorationSweepProcessor extends StructureProcessor {
         out.addAll(processedBlocks);
         out.addAll(repairs);
         return out;
+    }
+
+    /**
+     * Takes this piece's own growth and webs off the {@link #keepClear} blocks: growth loses each face
+     * that clings to one, and a web goes if it is gathered against one or fills the cell in front of it.
+     * Growth elsewhere in that cell stays, since it leaves the front free to click.
+     */
+    private List<StructureTemplate.StructureBlockInfo> clearFurniture(
+            List<StructureTemplate.StructureBlockInfo> blocks, StructurePlaceSettings settings) {
+        if (keepClear.isEmpty()) {
+            return blocks;
+        }
+        // Positions are already in the world's frame and states are not, so states are compared as
+        // they will be once placed.
+        Map<BlockPos, BlockState> furniture = new HashMap<>();
+        for (StructureTemplate.StructureBlockInfo info : blocks) {
+            if (keepClear.matches(info.state())) {
+                furniture.put(info.pos(), placed(info.state(), settings));
+            } else {
+                furniture.remove(info.pos());
+            }
+        }
+        if (furniture.isEmpty()) {
+            return blocks;
+        }
+        Set<BlockPos> fronts = new HashSet<>();
+        furniture.forEach((pos, state) -> {
+            Direction facing = facingOf(state);
+            if (facing != null) {
+                fronts.add(pos.relative(facing));
+            }
+        });
+
+        List<StructureTemplate.StructureBlockInfo> out = new ArrayList<>(blocks.size());
+        for (StructureTemplate.StructureBlockInfo info : blocks) {
+            BlockState state = info.state();
+            BlockState kept = state;
+            if (growth.matches(state) && state.getBlock() instanceof MultifaceBlock) {
+                kept = offFurniture(state, info.pos(), furniture.keySet(), settings);
+            } else if (webs.matches(state) || cornerWebs.matches(state)) {
+                Direction facing = cornerWebs.matches(state) ? facingOf(placed(state, settings)) : null;
+                boolean against = facing != null
+                        && furniture.containsKey(info.pos().relative(facing.getOpposite()));
+                kept = against || fronts.contains(info.pos()) ? air() : state;
+            }
+            out.add(kept == state ? info
+                    : new StructureTemplate.StructureBlockInfo(info.pos(), kept, null));
+        }
+        return out;
+    }
+
+    /** {@code state} without its faces on furniture; the same instance if it has none, air if no others. */
+    private static BlockState offFurniture(BlockState state, BlockPos pos, Set<BlockPos> furniture,
+                                           StructurePlaceSettings settings) {
+        BlockState world = placed(state, settings);
+        BlockState result = world;
+        int faces = 0;
+        for (Direction direction : Direction.values()) {
+            BooleanProperty face = MultifaceBlock.getFaceProperty(direction);
+            if (!world.hasProperty(face) || !world.getValue(face)) {
+                continue;
+            }
+            if (furniture.contains(pos.relative(direction))) {
+                result = result.setValue(face, false);
+            } else {
+                faces++;
+            }
+        }
+        if (result == world) {
+            return state;
+        }
+        BlockState stored = faces == 0 ? null : stored(result, settings);
+        return stored == null ? air() : stored;
+    }
+
+    /** {@code state} as vanilla will write it, turned and mirrored with the piece. */
+    private static BlockState placed(BlockState state, StructurePlaceSettings settings) {
+        return state.mirror(settings.getMirror()).rotate(settings.getRotation());
     }
 
     /** True if any behaviour is configured, so an idle sweep costs one check. */

@@ -22,6 +22,7 @@ import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import mod.gottsch.forge.dungeonblocks.core.block.HiddenDoorBlock;
+import mod.gottsch.forge.dungeonblocks.core.block.LibraryLadderBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -316,9 +318,13 @@ public final class DungeonMaps {
         return null;
     }
 
-    /** A ladder - not anything climbable: vines hang in pits and on walls all through a dungeon. */
+    /**
+     * A ladder - not anything climbable: vines hang in pits and on walls all through a dungeon. Nor a
+     * library's ladder, which leans on a bookcase and leads nowhere.
+     */
     private static boolean climbable(BlockGetter level, int x, int y, int z) {
-        return level.getBlockState(new BlockPos(x, y, z)).getBlock() instanceof LadderBlock;
+        Block block = level.getBlockState(new BlockPos(x, y, z)).getBlock();
+        return block instanceof LadderBlock && !(block instanceof LibraryLadderBlock);
     }
 
     private static boolean solid(BlockGetter level, int x, int y, int z) {
