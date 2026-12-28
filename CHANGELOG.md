@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.1.0] - Unreleased
 
 ### Added
-- **Libraries** on the middle levels, each the lair of a Red or Brown Mage. Red Mages sometimes have a pet Hellhound.
+- **Libraries**, each the lair of a mage: a Brown Mage on the first level, and a Red or Brown Mage on the middle levels. Red Mages sometimes have a pet Hellhound.
 - Library cabinets, desks, side tables and book coffers hold loot of their own: paper, books and ink, and now and then an enchanted book, a potion or a Dungeon Map.
 - New monsters throughout the dungeon: Kobolds, Giant Cockroaches, Giant Centipedes, Giant Beetles, Fire Beetles, Bombardier Beetles, Stirges and the Carrion Crawler.
 - Now and then a Brown Mage roams the dungeon, outside its library.

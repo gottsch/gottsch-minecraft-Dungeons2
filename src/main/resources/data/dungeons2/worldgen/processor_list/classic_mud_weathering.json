@@ -513,10 +513,50 @@
         },
         {
           // The bracket under `mud_timber_pillars`' joists. Same 10% as the stone one above and as
-          // classic's own -- one rate for the element, whatever it is made of. It is the only
-          // SPRUCE block this file ages, and the note above is why that is not a contradiction.
+          // classic's own -- one rate for the element, whatever it is made of. The
+          // shoring's logs stay whole, and the note above is why that is not a contradiction.
           "surface": "above_floor",
           "block": "dungeonblocks:spruce_corbel_block",
+          "output_blocks": [
+            { "block": "minecraft:air", "probability": 0.1 }
+          ]
+        },
+        // ===================================================================================
+        // THE LIBRARY (mud/15x15_library_1). classic_weathering's rules at the same rates, for its
+        // reasons: the joinery wears to plain planks and never to air, because the corbels, ladder and
+        // chandelier's chain are fixed to it and the floor has only terrain under it.
+        // ===================================================================================
+        {
+          "surface": "any",
+          "block": "dungeonblocks:dark_oak_panelling",
+          "output_blocks": [
+            { "block": "minecraft:dark_oak_planks", "probability": 0.1 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:dark_oak_coffered_ceiling",
+          "output_blocks": [
+            { "block": "minecraft:dark_oak_planks", "probability": 0.15 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:spruce_parquet",
+          "output_blocks": [
+            { "block": "minecraft:spruce_planks", "probability": 0.2 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:threadbare_crimson_carpet",
+          "output_blocks": [
+            { "block": "minecraft:spruce_planks", "probability": 0.1 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:stripped_spruce_corbel_block",
           "output_blocks": [
             { "block": "minecraft:air", "probability": 0.1 }
           ]
