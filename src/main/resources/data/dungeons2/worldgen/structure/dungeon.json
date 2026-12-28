@@ -164,6 +164,12 @@
           "maxCount": 1
         },
         {
+          "type": "dungeons2:brown_mage",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
           "type": "dungeons2:margoyle",
           "weight": 1,
           "minCount": 1,

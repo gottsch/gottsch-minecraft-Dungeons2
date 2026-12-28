@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Libraries**, each the lair of a mage. Brown Mages keep the first level, Red and Brown Mages the middle levels, and the Black Mage the fifth. Red and Black Mages sometimes have a pet Hellhound.
 - New monsters throughout the dungeon: Kobolds, Giant Cockroaches, Giant Centipedes, Giant Beetles, Fire Beetles, Bombardier Beetles, Stirges and the Carrion Crawler.
+- Now and then a Brown Mage roams the dungeon, outside its library.
 - Monster spawners on the first two levels can release packs of Kobolds, and vermin spawners can release the new bugs alongside the rats.
 
 ### Changed
