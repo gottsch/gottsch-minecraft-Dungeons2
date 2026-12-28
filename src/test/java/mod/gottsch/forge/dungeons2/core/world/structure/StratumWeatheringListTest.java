@@ -419,12 +419,13 @@ class StratumWeatheringListTest {
     }
 
     /**
-     * What a spawner answers a role with is the one field meant to differ by level: a mage marker
-     * releases a brown mage in the mud and a black one in the deepslate.
+     * What a spawner answers a role with, and what it swaps in, are the fields meant to differ by
+     * level: a mage marker releases a brown mage in the mud and a black one in the deepslate.
      */
     private static JsonObject withoutRoles(JsonObject processor) {
         JsonObject copy = processor.deepCopy();
         copy.remove("role_mob_sets");
+        copy.remove("mob_set_swaps");
         return copy;
     }
 

@@ -1098,6 +1098,16 @@
       "processor_type": "dungeons2:barrel_loot",
       "loot_table": "dungeons2:barrels/classic"
     },
+    // The same for the furniture of a library, from its own table.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [
+        "dungeonblocks:library_cabinet", "dungeonblocks:book_coffer",
+        "dungeonblocks:dark_oak_desk", "dungeonblocks:spruce_desk",
+        "dungeonblocks:dark_oak_side_table", "dungeonblocks:spruce_side_table"
+      ],
+      "loot_table": "dungeons2:libraries/classic"
+    },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk
     // (/d2-generate, /place) never rolled its LootTable -- its block entity loaded before the
     // table was written. Schedules the roll; a no-op in ordinary generation. See the class doc.
@@ -1161,6 +1171,8 @@
           "minecraft:lantern",
           "minecraft:soul_lantern",
           "dungeonblocks:chandelier",
+          "dungeonblocks:medium_chandelier",
+          "dungeonblocks:large_chandelier",
           "dungeonblocks:gibbet",
           "dungeonblocks:meat_hook",
           "dungeonblocks:censer",
@@ -1174,6 +1186,15 @@
       "mob_set": "dungeons2:classic_vermin",
       // What a marker carrying role:"mage" releases on the levels this list serves.
       "role_mob_sets": { "mage": "dungeons2:classic_greater_mage" },
+      // Kobolds in hand-built rooms: a marker that would release the set on the left releases the
+      // pack on the right instead, this often, at the pack's own size. A marker with a part to play
+      // (role, boss, escort) is never swapped.
+      "mob_set_swaps": {
+        "dungeons2:classic_small_warband": { "mob_set": "dungeons2:classic_small_kobolds", "chance": 0.25 },
+        "dungeons2:classic_warband": { "mob_set": "dungeons2:classic_kobolds", "chance": 0.25 },
+        "dungeons2:classic_small_vermin": { "mob_set": "dungeons2:classic_small_kobolds", "chance": 0.25 },
+        "dungeons2:classic_vermin": { "mob_set": "dungeons2:classic_small_kobolds", "chance": 0.25 }
+      },
       "marker_block": "dungeons2:spawner_marker",
       "proximity": 12.0
     },

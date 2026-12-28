@@ -235,6 +235,17 @@ class ShippedMobSetsTest {
                         }
                     });
                 }
+                if (processor.has("mob_set_swaps")) {
+                    processor.getAsJsonObject("mob_set_swaps").entrySet().forEach(swap -> {
+                        String to = swap.getValue().getAsJsonObject().get("mob_set").getAsString();
+                        // both sides: a misspelled key is a swap that never happens
+                        for (String set : List.of(swap.getKey(), to)) {
+                            if (!shipped.contains(set)) {
+                                dangling.add(file.getFileName() + " / swap -> " + set);
+                            }
+                        }
+                    });
+                }
                 if (!processor.has("mob_set")) {
                     continue;
                 }

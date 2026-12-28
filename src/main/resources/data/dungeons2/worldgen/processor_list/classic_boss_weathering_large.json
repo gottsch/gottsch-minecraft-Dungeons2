@@ -564,6 +564,16 @@
       "processor_type": "dungeons2:barrel_loot",
       "loot_table": "dungeons2:barrels/classic"
     },
+    // The same for the furniture of a library, from its own table.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [
+        "dungeonblocks:library_cabinet", "dungeonblocks:book_coffer",
+        "dungeonblocks:dark_oak_desk", "dungeonblocks:spruce_desk",
+        "dungeonblocks:dark_oak_side_table", "dungeonblocks:spruce_side_table"
+      ],
+      "loot_table": "dungeons2:libraries/classic"
+    },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk
     // (/d2-generate, /place) never rolled its LootTable -- its block entity loaded before the
     // table was written. Schedules the roll; a no-op in ordinary generation. See the class doc.
@@ -667,6 +677,8 @@
           "minecraft:lantern",
           "minecraft:soul_lantern",
           "dungeonblocks:chandelier",
+          "dungeonblocks:medium_chandelier",
+          "dungeonblocks:large_chandelier",
           "dungeonblocks:gibbet",
           "dungeonblocks:meat_hook",
           "dungeonblocks:censer",

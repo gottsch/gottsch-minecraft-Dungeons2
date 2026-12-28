@@ -302,6 +302,14 @@
       "min_floor_index": 0,
       "mob_sets": [
         {
+          "mob_set": "dungeons2:classic_small_kobolds",
+          "weight": 4
+        },
+        {
+          "mob_set": "dungeons2:classic_kobolds",
+          "weight": 3
+        },
+        {
           "mob_set": "dungeons2:classic_small_vermin",
           "weight": 12
         },

@@ -135,13 +135,13 @@ class WeatheringProcessorListTest {
         // dungeons2:aging into it. Decoding the bodies directly validates the same
         // content; processorTypeMatchesTheRegisteredName covers the dispatch key.
         JsonArray processors = readJson().getAsJsonArray("processors");
-        assertEquals(15, processors.size(),
+        assertEquals(16, processors.size(),
                 "Expected the bedrock block_ignore, the vanilla rule processor, the two aging processors (the main one and"
                         + " the joist-gated timber chain, which is separate because a geometric"
                         + " rule moves its whole processor into finalizeProcessing), decoration,"
                         + " the decoration sweep, the hanging sweep, the spawner marker, the"
                         + " the pot marker, the chest marker, the sarcophagus marker, the"
-                        + " rubble scatter, the barrel and pedestal loot and, last, the pattern-tile"
+                        + " rubble scatter, the barrel, library and pedestal loot and, last, the pattern-tile"
                         + " fix-up");
 
         for (var element : processors) {

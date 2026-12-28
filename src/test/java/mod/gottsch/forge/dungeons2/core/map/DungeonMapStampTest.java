@@ -101,7 +101,8 @@ class DungeonMapStampTest {
 
     @Test
     void theFloorContainersHandOutMaps() throws Exception {
-        for (String table : List.of("chests/classic_shallow", "chests/classic_deep", "barrels/classic", "pots/classic")) {
+        for (String table : List.of("chests/classic_shallow", "chests/classic_deep", "barrels/classic", "pots/classic",
+                "libraries/classic")) {
             int pools = 0;
             for (JsonElement pool : read("/data/dungeons2/loot_tables/" + table + ".json").getAsJsonArray("pools")) {
                 if (pool.toString().contains("\"dungeons2:dungeon_map\"")) {

@@ -142,6 +142,19 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     private final boolean ignoreLight;
     /** What each {@code role} a marker may declare releases from this list. See {@code SpawnerMarkerBlockEntity#ROLE}. */
     private final Map<String, ResourceLocation> roleMobSets;
+    /**
+     * Mob sets this list sometimes replaces, keyed by the set a marker would have released. How a new
+     * monster reaches rooms that are already built, without opening their templates.
+     */
+    private final Map<ResourceLocation, Swap> mobSetSwaps;
+
+    /** Release {@code mobSet} instead, {@code chance} (0..1) of the time. */
+    public record Swap(ResourceLocation mobSet, float chance) {
+        static final Codec<Swap> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("mob_set").forGetter(Swap::mobSet),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(Swap::chance)
+        ).apply(instance, Swap::new));
+    }
 
     /** The proximity form, which is what every marker authored before vanilla spawners meant. */
     public SpawnerMarkerProcessor(ResourceLocation mobSet, ResourceLocation markerBlock, double proximity) {
@@ -209,7 +222,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
                 probability, kind, ignoreLight, Map.of());
     }
 
-    /** The full form, which is what the codec builds. */
+    /** The form without swaps, which is every caller that predates them. */
     public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
                                   Optional<ResourceLocation> bossMob,
                                   Optional<ResourceLocation> escortMobSet,
@@ -218,6 +231,20 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
                                   float probability,
                                   SpawnerConfig.Kind kind, boolean ignoreLight,
                                   Map<String, ResourceLocation> roleMobSets) {
+        this(mobSet, bossMobSet, bossMob, escortMobSet, rangedEscortMobSet, markerBlock, proximity,
+                probability, kind, ignoreLight, roleMobSets, Map.of());
+    }
+
+    /** The full form, which is what the codec builds. */
+    public SpawnerMarkerProcessor(ResourceLocation mobSet, Optional<ResourceLocation> bossMobSet,
+                                  Optional<ResourceLocation> bossMob,
+                                  Optional<ResourceLocation> escortMobSet,
+                                  Optional<ResourceLocation> rangedEscortMobSet,
+                                  ResourceLocation markerBlock, double proximity,
+                                  float probability,
+                                  SpawnerConfig.Kind kind, boolean ignoreLight,
+                                  Map<String, ResourceLocation> roleMobSets,
+                                  Map<ResourceLocation, Swap> mobSetSwaps) {
         this.mobSet = mobSet;
         this.bossMobSet = bossMobSet;
         this.bossMob = bossMob;
@@ -229,6 +256,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
         this.kind = kind;
         this.ignoreLight = ignoreLight;
         this.roleMobSets = Map.copyOf(roleMobSets);
+        this.mobSetSwaps = Map.copyOf(mobSetSwaps);
     }
 
     /** The tier's boss set, if this list names one. Read at planning time to draw the boss. */
@@ -249,7 +277,7 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
     public SpawnerMarkerProcessor withBossMob(ResourceLocation mob) {
         return new SpawnerMarkerProcessor(this.mobSet, this.bossMobSet, Optional.of(mob),
                 this.escortMobSet, this.rangedEscortMobSet, this.markerBlock, this.proximity,
-                this.probability, this.kind, this.ignoreLight, this.roleMobSets);
+                this.probability, this.kind, this.ignoreLight, this.roleMobSets, this.mobSetSwaps);
     }
 
     /**
@@ -319,7 +347,11 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
                 // on the level would quietly release vermin.
                 Codecs.strictOptionalFieldOf(
                         Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC), "role_mob_sets",
-                        Map.of()).forGetter(p -> p.roleMobSets)
+                        Map.of()).forGetter(p -> p.roleMobSets),
+                // Strict for the same reason: a typo must not read as "nothing is swapped".
+                Codecs.strictOptionalFieldOf(
+                        Codec.unboundedMap(ResourceLocation.CODEC, Swap.CODEC), "mob_set_swaps",
+                        Map.of()).forGetter(p -> p.mobSetSwaps)
         ).apply(instance, SpawnerMarkerProcessor::new));
         return codec;
     }
@@ -371,6 +403,13 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
         // Resolved once here and passed down, so the log line, the vanilla cage and the proximity
         // block cannot disagree about which set fired -- the same reason Overrides itself exists.
         ResourceLocation resolvedSet = resolveMobSet(current, overrides);
+        Optional<ResourceLocation> swapped = swappedSet(current, overrides, random);
+        if (swapped.isPresent()) {
+            resolvedSet = swapped.get();
+            // The marker's own counts were written for the set it named: a pair of orcs is a fight,
+            // a pair of kobolds runs away.
+            overrides = overrides.withoutCounts();
+        }
         // Diagnostic, because every failure downstream of here is invisible: the block this
         // produces cannot be seen, and a spawner that never fires looks exactly like a spawner
         // that was never placed. One line per conversion, at the position it happened.
@@ -536,30 +575,52 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
      */
     ResourceLocation resolveMobSet(StructureTemplate.StructureBlockInfo current,
                                            Overrides overrides) {
+        return partMobSet(current, overrides).orElseGet(() -> overrides.mobSet(mobSet));
+    }
+
+    /**
+     * The set this list's {@code mob_set_swaps} puts in place of an ordinary marker's, if it rolls one.
+     * A marker playing a part (boss, escort or an answered role) is never swapped: its part is the
+     * point of it. Draws from {@code random} only when the marker's set has a swap, so every other
+     * marker rolls exactly as it did before swaps existed.
+     */
+    Optional<ResourceLocation> swappedSet(StructureTemplate.StructureBlockInfo current,
+                                          Overrides overrides, RandomSource random) {
+        if (mobSetSwaps.isEmpty() || partMobSet(current, overrides).isPresent()) {
+            return Optional.empty();
+        }
+        Swap swap = mobSetSwaps.get(overrides.mobSet(mobSet));
+        return swap != null && random.nextFloat() < swap.chance()
+                ? Optional.of(swap.mobSet()) : Optional.empty();
+    }
+
+    /** The set for the part this marker declared, or empty for an ordinary marker. */
+    private Optional<ResourceLocation> partMobSet(StructureTemplate.StructureBlockInfo current,
+                                                  Overrides overrides) {
         if (bossMobSet.isPresent() && flagged(current, SpawnerMarkerBlockEntity.BOSS)) {
-            return bossMobSet.get();
+            return bossMobSet;
         }
         // Ranged first: the two escort flags are meant to be exclusive, and checking the more
         // specific one first makes a marker that carries both behave predictably rather than
         // depending on field order. BossRoomAuthoringTest rejects a marker that carries both.
         if (rangedEscortMobSet.isPresent()
                 && flagged(current, SpawnerMarkerBlockEntity.RANGED_ESCORT)) {
-            return rangedEscortMobSet.get();
+            return rangedEscortMobSet;
         }
         if (escortMobSet.isPresent() && flagged(current, SpawnerMarkerBlockEntity.ESCORT)) {
-            return escortMobSet.get();
+            return escortMobSet;
         }
         String role = overrides.role();
         if (role != null) {
             ResourceLocation roleSet = roleMobSets.get(role);
             if (roleSet != null) {
-                return roleSet;
+                return Optional.of(roleSet);
             }
             Dungeons.LOGGER.warn("[D2-SPAWNER] marker at {} declares role '{}', which this processor"
                     + " list's role_mob_sets does not answer; using its ordinary mob set",
                     current.pos().toShortString(), role);
         }
-        return overrides.mobSet(mobSet);
+        return Optional.empty();
     }
 
     /** Whether this marker set the given boolean role flag. */
@@ -696,6 +757,17 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
 
         static Overrides of(StructureTemplate.StructureBlockInfo current) {
             return new Overrides(current.nbt());
+        }
+
+        /** The same marker with its {@code minMobs}/{@code maxMobs} unstated, so the set's count applies. */
+        Overrides withoutCounts() {
+            if (nbt == null) {
+                return this;
+            }
+            CompoundTag copy = nbt.copy();
+            copy.remove(SpawnerMarkerBlockEntity.MIN_MOBS);
+            copy.remove(SpawnerMarkerBlockEntity.MAX_MOBS);
+            return new Overrides(copy);
         }
 
         ResourceLocation mobSet(ResourceLocation pooled) {

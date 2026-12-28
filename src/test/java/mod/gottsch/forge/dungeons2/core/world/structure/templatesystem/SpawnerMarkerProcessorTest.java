@@ -237,6 +237,92 @@ class SpawnerMarkerProcessorTest {
         assertEquals(MAGES, resolve(back, nbt));
     }
 
+    // ---- swaps ---------------------------------------------------------------------------------
+
+    private static final ResourceLocation KOBOLDS = new ResourceLocation("dungeons2:classic_small_kobolds");
+
+    private static SpawnerMarkerProcessor withSwap(float chance) {
+        return new SpawnerMarkerProcessor(VERMIN, Optional.of(BOSS_SET), Optional.empty(),
+                Optional.empty(), Optional.empty(), SpawnerMarkerProcessor.DEFAULT_MARKER_BLOCK, 8.0D,
+                1.0F, SpawnerConfig.Kind.PROXIMITY, false, java.util.Map.of("mage", MAGES),
+                java.util.Map.of(VERMIN, new SpawnerMarkerProcessor.Swap(KOBOLDS, chance)));
+    }
+
+    private static Optional<ResourceLocation> swap(SpawnerMarkerProcessor processor, CompoundTag nbt) {
+        return processor.swappedSet(marker(nbt), overrides(nbt), RandomSource.create(1L));
+    }
+
+    @Test
+    void aSwapAppliesToTheListsDefaultAndToAMarkerNamingTheSet() {
+        CompoundTag named = new CompoundTag();
+        named.putString("mobSetName", VERMIN.toString());
+        assertEquals(Optional.of(KOBOLDS), swap(withSwap(1.0F), null));
+        assertEquals(Optional.of(KOBOLDS), swap(withSwap(1.0F), named));
+        assertEquals(Optional.empty(), swap(withSwap(0.0F), named));
+        named.putString("mobSetName", "dungeons2:classic_undead");
+        assertEquals(Optional.empty(), swap(withSwap(1.0F), named));
+    }
+
+    /** A library must keep its mage, and a boss room its boss. */
+    @Test
+    void aMarkerWithAPartToPlayIsNeverSwapped() {
+        CompoundTag mage = new CompoundTag();
+        mage.putString("role", "mage");
+        assertEquals(Optional.empty(), swap(withSwap(1.0F), mage));
+        CompoundTag boss = new CompoundTag();
+        boss.putBoolean("boss", true);
+        assertEquals(Optional.empty(), swap(withSwap(1.0F), boss));
+    }
+
+    /** Seeded from the position as in the world, after the marker's own 75% roll as most have. */
+    @Test
+    void aQuarterOfTheMarkersThatSpawnAreSwapped() {
+        CompoundTag nbt = new CompoundTag();
+        nbt.putFloat("probability", 0.75F);
+        int placed = 0;
+        int swapped = 0;
+        for (int x = 0; x < 200; x++) {
+            for (int z = 0; z < 200; z++) {
+                RandomSource random = new net.minecraft.world.level.levelgen.structure.templatesystem
+                        .StructurePlaceSettings().getRandom(new BlockPos(x * 7, -20, z * 11));
+                if (withSwap(0.25F).rollsOut(overrides(nbt), random)) {
+                    continue;
+                }
+                placed++;
+                if (withSwap(0.25F).swappedSet(marker(nbt), overrides(nbt), random).isPresent()) {
+                    swapped++;
+                }
+            }
+        }
+        assertEquals(0.25D, swapped / (double) placed, 0.03D);
+    }
+
+    /** The hall's warband marker asks for 2-4 mobs; a pack of two kobolds would run away. */
+    @Test
+    void aSwappedMarkerDropsItsOwnCountsAndKeepsTheRest() {
+        CompoundTag nbt = new CompoundTag();
+        nbt.putInt("minMobs", 2);
+        nbt.putInt("maxMobs", 9);
+        nbt.putDouble("proximity", 6.0D);
+        CompoundTag tag = withSwap(1.0F).spawnerTag(overrides(nbt).withoutCounts(), KOBOLDS);
+        assertEquals(withSwap(1.0F).spawnerTag(overrides(null), KOBOLDS).getInt("maxMobs"),
+                tag.getInt("maxMobs"));
+        assertEquals(6.0D, tag.getDouble("proximity"));
+        assertEquals(2, nbt.getInt("minMobs"), "the template's own tag must not be edited");
+    }
+
+    /** A boss's list is copied to pin it and saved with the piece; swaps must survive both. */
+    @Test
+    void swapsSurviveThePinAndTheCodec() {
+        com.mojang.serialization.Codec<SpawnerMarkerProcessor> codec =
+                SpawnerMarkerProcessor.codec(() -> null);
+        com.google.gson.JsonElement json = codec.encodeStart(JsonOps.INSTANCE,
+                withSwap(1.0F).withBossMob(new ResourceLocation("dungeons2:beholder")))
+                .getOrThrow(false, IllegalStateException::new);
+        assertEquals(Optional.of(KOBOLDS), swap(codec.parse(JsonOps.INSTANCE, json)
+                .getOrThrow(false, IllegalStateException::new), null));
+    }
+
     private static SpawnerMarkerProcessor tiered() {
         return new SpawnerMarkerProcessor(VERMIN, Optional.of(BOSS_SET),
                 SpawnerMarkerProcessor.DEFAULT_MARKER_BLOCK, 8.0D,

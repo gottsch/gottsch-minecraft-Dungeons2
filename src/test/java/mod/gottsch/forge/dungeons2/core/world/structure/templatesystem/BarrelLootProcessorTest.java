@@ -1,5 +1,7 @@
 package mod.gottsch.forge.dungeons2.core.world.structure.templatesystem;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import mod.gottsch.forge.dungeons2.core.config.PropConfig.PropVariant;
@@ -36,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BarrelLootProcessorTest {
 
     private static final ResourceLocation TABLE = new ResourceLocation("dungeons2", "barrels/classic");
+    private static final List<ResourceLocation> BARRELS = List.of(new ResourceLocation("barrel"));
     private static final String LISTS = "/data/dungeons2/worldgen/processor_list/";
     private static final List<String> SHIPPED = List.of(
             "classic_weathering.json", "classic_mud_weathering.json",
@@ -56,12 +59,12 @@ class BarrelLootProcessorTest {
     @Test
     void anEmptyTemplateBarrelGetsTheTableAndAFixedNonZeroSeed() {
         BlockPos pos = new BlockPos(12, 40, -7);
-        CompoundTag stocked = BarrelLootProcessor.stocked(barrel(pos, null), TABLE);
+        CompoundTag stocked = BarrelLootProcessor.stocked(barrel(pos, null), BARRELS, TABLE);
         assertNotNull(stocked);
         assertEquals(TABLE.toString(), stocked.getString("LootTable"));
         assertNotEquals(0L, stocked.getLong("LootTableSeed"));
         assertEquals(stocked.getLong("LootTableSeed"),
-                BarrelLootProcessor.stocked(barrel(pos, new CompoundTag()), TABLE).getLong("LootTableSeed"),
+                BarrelLootProcessor.stocked(barrel(pos, new CompoundTag()), BARRELS, TABLE).getLong("LootTableSeed"),
                 "the seed is the position's, so every chunk pass agrees");
     }
 
@@ -69,7 +72,7 @@ class BarrelLootProcessorTest {
     void anAuthoredBarrelIsLeftAsAuthored() {
         CompoundTag withTable = new CompoundTag();
         withTable.putString("LootTable", "minecraft:chests/simple_dungeon");
-        assertNull(BarrelLootProcessor.stocked(barrel(BlockPos.ZERO, withTable), TABLE));
+        assertNull(BarrelLootProcessor.stocked(barrel(BlockPos.ZERO, withTable), BARRELS, TABLE));
 
         CompoundTag withItems = new CompoundTag();
         ListTag items = new ListTag();
@@ -78,13 +81,48 @@ class BarrelLootProcessorTest {
         stack.putByte("Count", (byte) 1);
         items.add(stack);
         withItems.put("Items", items);
-        assertNull(BarrelLootProcessor.stocked(barrel(BlockPos.ZERO, withItems), TABLE));
+        assertNull(BarrelLootProcessor.stocked(barrel(BlockPos.ZERO, withItems), BARRELS, TABLE));
     }
 
     @Test
     void anythingButABarrelIsLeftAlone() {
         assertNull(BarrelLootProcessor.stocked(
-                new StructureBlockInfo(BlockPos.ZERO, Blocks.CHEST.defaultBlockState(), null), TABLE));
+                new StructureBlockInfo(BlockPos.ZERO, Blocks.CHEST.defaultBlockState(), null), BARRELS, TABLE));
+    }
+
+    /** Listed blocks are stocked on the barrel's terms, and a listed block that holds nothing is passed over. */
+    @Test
+    void listedContainersAreStockedInPlaceOfBarrels() {
+        List<ResourceLocation> listed = List.of(new ResourceLocation("chest"), new ResourceLocation("stone"), new ResourceLocation("moving_piston"));
+        StructureBlockInfo chest = new StructureBlockInfo(BlockPos.ZERO, Blocks.CHEST.defaultBlockState(), null);
+        CompoundTag stocked = BarrelLootProcessor.stocked(chest, listed, TABLE);
+        assertNotNull(stocked);
+        assertEquals(TABLE.toString(), stocked.getString("LootTable"));
+        assertNull(BarrelLootProcessor.stocked(new StructureBlockInfo(BlockPos.ZERO, chest.state(), stocked), listed, TABLE), "stocked already");
+        assertNull(BarrelLootProcessor.stocked(barrel(BlockPos.ZERO, null), listed, TABLE), "a barrel is not listed");
+        assertNull(BarrelLootProcessor.stocked(new StructureBlockInfo(BlockPos.ZERO, Blocks.STONE.defaultBlockState(), null), listed, TABLE));
+        // as a desk's middle is: it can have a block entity, but not in this state
+        assertNull(BarrelLootProcessor.stocked(new StructureBlockInfo(BlockPos.ZERO, Blocks.MOVING_PISTON.defaultBlockState(), null), listed, TABLE));
+    }
+
+    /** Every list stocks all the furniture Dungeon Blocks makes with storage, in every wood it ships. */
+    @Test
+    void everyListStocksLibraryFurniture() throws Exception {
+        for (String list : SHIPPED) {
+            int found = 0;
+            for (JsonElement element : JsonParser.parseString(read(LISTS + list)).getAsJsonObject().getAsJsonArray("processors")) {
+                JsonObject processor = element.getAsJsonObject();
+                if (processor.has("loot_table") && "dungeons2:libraries/classic".equals(processor.get("loot_table").getAsString())) {
+                    found++;
+                    String blocks = processor.get("blocks").toString();
+                    for (String furniture : List.of("library_cabinet", "book_coffer", "dark_oak_desk", "spruce_desk",
+                            "dark_oak_side_table", "spruce_side_table")) {
+                        assertTrue(blocks.contains("\"dungeonblocks:" + furniture + "\""), list + ": " + furniture);
+                    }
+                }
+            }
+            assertEquals(1, found, list);
+        }
     }
 
     @Test

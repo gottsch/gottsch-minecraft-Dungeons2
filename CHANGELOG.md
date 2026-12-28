@@ -8,13 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.1.0] - Unreleased
 
 ### Added
-- **Libraries**, each the lair of a mage. Brown Mages keep the first level, Red and Brown Mages the middle levels, and the Black Mage the fifth. Red and Black Mages sometimes have a pet Hellhound.
+- **Libraries** on the middle levels, each the lair of a Red or Brown Mage. Red Mages sometimes have a pet Hellhound.
+- Library cabinets, desks, side tables and book coffers hold loot of their own: paper, books and ink, and now and then an enchanted book, a potion or a Dungeon Map.
 - New monsters throughout the dungeon: Kobolds, Giant Cockroaches, Giant Centipedes, Giant Beetles, Fire Beetles, Bombardier Beetles, Stirges and the Carrion Crawler.
 - Now and then a Brown Mage roams the dungeon, outside its library.
-- Monster spawners on the first two levels can release packs of Kobolds, and vermin spawners can release the new bugs alongside the rats.
+- Monster spawners on the first three levels can release packs of Kobolds, a pack sometimes takes the place of the Orcs or vermin in a hand-built room on any level, and vermin spawners can release the new bugs alongside the rats.
 
 ### Changed
 - The rocks Orcs throw are now tumbling 3D stones.
+
+### Fixed
+- Two hidden monster spawners that never released anything now do: Orcs in the first level's barracks, and an Orc Shaman at the altar on the fifth.
 
 ### Requirements
 - GottschCore 2.11.0+, Dungeon Blocks 3.3.0+ and Gottsch's Monster Manual 1.2.0+.
