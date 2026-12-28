@@ -15,7 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Monster spawners on the first three levels can release packs of Kobolds, a pack sometimes takes the place of the Orcs or vermin in a hand-built room on any level, and vermin spawners can release the new bugs alongside the rats.
 
 ### Changed
+- Potion bottles standing around the dungeon now all hold a potion, good or bad. Many used to be empty.
 - The rocks Orcs throw are now tumbling 3D stones.
+- New spells for the eye tyrants and the Daemon. The color of the motes around them shows which is coming:
+  - **Beholder:** adds Enervation, a beam that drains you and heals it. Cover or a melee hit breaks it. It no longer casts Harm.
+  - **Death Tyrant:** adds Harm, and Finger of Death, which goes straight through armor. Raise a shield or take cover.
+  - **Spectator:** now casts mostly Harm, and sometimes Paralysis.
+  - **Daemon:** throws a Fireball when you are too far off for its fire spouts.
+- Paralysis, Harm, Disintegrate, Disarm and Withering Gaze are now 3D bolts instead of flat pictures.
 
 ### Fixed
 - Two hidden monster spawners that never released anything now do: Orcs in the first level's barracks, and an Orc Shaman at the altar on the fifth.

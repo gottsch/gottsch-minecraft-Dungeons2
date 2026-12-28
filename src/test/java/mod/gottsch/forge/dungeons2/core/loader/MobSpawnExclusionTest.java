@@ -267,6 +267,7 @@ class MobSpawnExclusionTest {
             // Summon-only too: each mage calls its own kind. And the spells only the mages cast.
             "mud_mephit", "magma_mephit", "smoke_mephit",
             "magic_missile_spell", "scorching_ray_spell", "fireball_spell", "firewall_spell",
+            "dark_star_spell", "enervation_spell", "finger_of_death_spell",
             // The mimics (the mimics). Reachable, and by a route no JSON check here can see: a chest or a
             // barrel that was going to be placed is swapped for one at PLAN time, in
             // RoomChestGenerator / RoomFurnitureGenerator. Same shape as spectator's exemption --

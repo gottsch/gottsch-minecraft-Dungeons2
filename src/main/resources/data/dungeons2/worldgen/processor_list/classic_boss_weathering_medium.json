@@ -575,6 +575,30 @@
       ],
       "loot_table": "dungeons2:libraries/classic"
     },
+    // dungeons2:potion_bottles: gives a template's potion bottle with no potion of its own a random
+    // one. For a bottle that must stay harmless, set its potion to minecraft:water.
+    {
+      "processor_type": "dungeons2:potion_bottles",
+      "entities": [
+        "dungeonblocks:big_red_potion", "dungeonblocks:big_yellow_potion",
+        "dungeonblocks:big_blue_potion", "dungeonblocks:big_green_potion",
+        "dungeonblocks:red_flask", "dungeonblocks:yellow_flask",
+        "dungeonblocks:blue_flask", "dungeonblocks:green_flask"
+      ],
+      "potions": [
+        { "potion": "minecraft:healing", "weight": 3 },
+        { "potion": "minecraft:regeneration", "weight": 3 },
+        { "potion": "minecraft:swiftness", "weight": 3 },
+        { "potion": "minecraft:strength", "weight": 2 },
+        { "potion": "minecraft:fire_resistance", "weight": 2 },
+        { "potion": "minecraft:night_vision", "weight": 2 },
+        { "potion": "minecraft:invisibility", "weight": 1 },
+        { "potion": "minecraft:poison", "weight": 3 },
+        { "potion": "minecraft:slowness", "weight": 3 },
+        { "potion": "minecraft:weakness", "weight": 3 },
+        { "potion": "minecraft:harming", "weight": 2 }
+      ]
+    },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk
     // (/d2-generate, /place) never rolled its LootTable -- its block entity loaded before the
     // table was written. Schedules the roll; a no-op in ordinary generation. See the class doc.

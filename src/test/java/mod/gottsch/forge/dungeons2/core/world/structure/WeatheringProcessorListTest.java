@@ -135,13 +135,13 @@ class WeatheringProcessorListTest {
         // dungeons2:aging into it. Decoding the bodies directly validates the same
         // content; processorTypeMatchesTheRegisteredName covers the dispatch key.
         JsonArray processors = readJson().getAsJsonArray("processors");
-        assertEquals(16, processors.size(),
+        assertEquals(17, processors.size(),
                 "Expected the bedrock block_ignore, the vanilla rule processor, the two aging processors (the main one and"
                         + " the joist-gated timber chain, which is separate because a geometric"
                         + " rule moves its whole processor into finalizeProcessing), decoration,"
                         + " the decoration sweep, the hanging sweep, the spawner marker, the"
                         + " the pot marker, the chest marker, the sarcophagus marker, the"
-                        + " rubble scatter, the barrel, library and pedestal loot and, last, the pattern-tile"
+                        + " rubble scatter, the barrel, library and pedestal loot, the potion bottles and, last, the pattern-tile"
                         + " fix-up");
 
         for (var element : processors) {
@@ -165,6 +165,7 @@ class WeatheringProcessorListTest {
                         mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PatternTileProcessor
                                 .codec(NO_TYPE);
                 case "dungeons2:barrel_loot" -> mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.BarrelLootProcessor.codec(NO_TYPE);
+                case "dungeons2:potion_bottles" -> mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PotionBottleProcessor.codec(NO_TYPE);
                 case "dungeons2:pedestal_loot" -> mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PedestalLootProcessor.codec(NO_TYPE);
                 default -> throw new AssertionError("Unhandled processor_type " + type);
             };
@@ -275,9 +276,12 @@ class WeatheringProcessorListTest {
         // minecraft:block_ignore (2026-12-17) drops bedrock, the block-out placeholder, and
         // nothing else. Its answer depends only on the block itself, so the pass it lands in
         // cannot change it, and code-built pieces never place bedrock anyway.
+        //
+        // dungeons2:potion_bottles (2026-12-28) touches no block at all: it changes a template's
+        // ENTITIES, each from its own position, and a code-built piece has none.
         Set<String> chunkSafe = Set.of("minecraft:rule", "minecraft:block_ignore", AGING_TYPE, DECORATION_TYPE, SPAWNER_TYPE,
                 SWEEP_TYPE, POT_TYPE, SUPPORT_TYPE, CHEST_TYPE, HANGING_TYPE, SARCOPHAGUS_TYPE,
-                "dungeons2:rubble_scatter", "dungeons2:pattern_tile", "dungeons2:barrel_loot",
+                "dungeons2:rubble_scatter", "dungeons2:pattern_tile", "dungeons2:barrel_loot", "dungeons2:potion_bottles",
                 "dungeons2:pedestal_loot");
         for (var element : readJson().getAsJsonArray("processors")) {
             String type = element.getAsJsonObject().get("processor_type").getAsString();

@@ -74,11 +74,6 @@ import mod.gottsch.forge.gmm.core.entity.projectile.BloaterArm;
 import mod.gottsch.forge.gmm.core.entity.projectile.BoneShard;
 import mod.gottsch.forge.gmm.core.entity.projectile.Rock;
 import mod.gottsch.forge.gmm.core.entity.projectile.SpikeGrowthSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.WitheringGazeSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.ParalysisSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.HarmSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.DisintegrateSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.DisarmSpell;
 import mod.gottsch.forge.gmm.core.entity.projectile.FireSpoutSpell;
 import mod.gottsch.forge.gottschcore.random.WeightedCollection;
 import mod.gottsch.forge.gmm.core.entity.monster.Rat;
@@ -228,55 +223,8 @@ public class CommonSetup {
 		OrcShaman.spellCaster = (caster, target, x, y, z) ->
 				SpikeGrowthSpell.cast(DungeonsEntities.SPIKE_GROWTH_SPELL_ENTITY.get(), caster, target);
 
-		// The bodak's gaze is an ordinary direct-damage bolt, so unlike Spike Growth it is aimed
-		// here rather than by the spell.
-		WitheringGazeSpell.itemSupplier = () -> DungeonsItems.WITHERING_GAZE_SPELL_ITEM.get();
-		CastSpellGoal.SpellLauncher witheringGazeLauncher = (caster, target, x, y, z) -> {
-			WitheringGazeSpell spell = new WitheringGazeSpell(
-					DungeonsEntities.WITHERING_GAZE_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
-		Bodak.spellCaster = witheringGazeLauncher;
-
-		// Beholder/DeathTyrant's real kit, ported from Dungeon Denizens -- GMM's Beholderkin owns no
-		// concrete spell (spellCaster is nullable, and left unassigned would leave both mobs biting
-		// only, with none of a beholder's signature gaze attacks -- see Beholder#registerGoals).
-		//
-		// Their in-flight ART (2026-09-10). Until now all four fell back to GMM's fire charge, which
-		// made the shield rule unreadable: magic orbs go through an ordinary shield and fire does not,
-		// and a player cannot learn that when everything looks like fire. The textures are Dungeon
-		// Denizens' own, moved into GMM -- see DungeonsItems.PARALYSIS_SPELL_ITEM. Fire Spout keeps the
-		// fire charge on purpose: it is fire.
-		ParalysisSpell.itemSupplier = () -> DungeonsItems.PARALYSIS_SPELL_ITEM.get();
-		HarmSpell.itemSupplier = () -> DungeonsItems.HARM_SPELL_ITEM.get();
-		DisintegrateSpell.itemSupplier = () -> DungeonsItems.DISINTEGRATE_SPELL_ITEM.get();
-		DisarmSpell.itemSupplier = () -> DungeonsItems.DISARM_SPELL_ITEM.get();
-		CastSpellGoal.SpellLauncher paralysisSpell = (caster, target, x, y, z) -> {
-			ParalysisSpell spell = new ParalysisSpell(DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
-		CastSpellGoal.SpellLauncher harmSpell = (caster, target, x, y, z) -> {
-			HarmSpell spell = new HarmSpell(DungeonsEntities.HARM_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
-		CastSpellGoal.SpellLauncher disintegrateSpell = (caster, target, x, y, z) -> {
-			DisintegrateSpell spell = new DisintegrateSpell(DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
-		CastSpellGoal.SpellLauncher disarmSpell = (caster, target, x, y, z) -> {
-			DisarmSpell spell = new DisarmSpell(DungeonsEntities.DISARM_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
+		// The bodak's own gaze telegraphs itself, so the bolt has no charge color.
+		Bodak.spellCaster = GMMHurtingProjectile.launcher(DungeonsEntities.WITHERING_GAZE_SPELL_ENTITY.get(), -1);
 
 		// This mod's own spell, not ported: the annihilation ray (2026-09-10). A beam rather than a
 		// bolt, and it burns through walls -- see AnnihilationRay. The goal's computed spawn point
@@ -285,31 +233,24 @@ public class CommonSetup {
 		// This is only its LINE-OF-SIGHT half. CastSpellGoal charges only while the caster can see
 		// its target, so from the pool the beam could never fire through a wall or out of a sealed
 		// room. BeholderkinBeamEvent injects BeamBreachGoal for exactly those cases.
-		CastSpellGoal.SpellLauncher annihilationRay = (caster, target, x, y, z) ->
-				AnnihilationRay.fire(caster, AnnihilationRay.aimAt(caster, target),
-						AnnihilationRay.Mode.STRIKE);
+		CastSpellGoal.SpellLauncher annihilationRay = CastSpellGoal.telegraphed(AnnihilationRay.COLOR,
+				(caster, target, x, y, z) -> AnnihilationRay.fire(caster,
+						AnnihilationRay.aimAt(caster, target), AnnihilationRay.Mode.STRIKE));
 
-		// Weights match Dungeon Denizens exactly -- mostly paralysis, harm as the common follow-up,
-		// disintegrate/disarm as rare escalations -- plus the beam at 2: the signature attack, so
-		// more often than the escalations, never more than the paralysis it opens with.
-		WeightedCollection<Integer, CastSpellGoal.SpellLauncher> beholderSpells = new WeightedCollection<>();
-		beholderSpells.add(3, paralysisSpell);
-		beholderSpells.add(2, harmSpell);
-		beholderSpells.add(1, disintegrateSpell);
-		beholderSpells.add(1, disarmSpell);
+		// GMM's own spell lists, plus the ray for the two bosses. The Spectator is a summon, not a
+		// boss, and does not get it.
+		WeightedCollection<Integer, CastSpellGoal.SpellLauncher> beholderSpells = Beholder.createSpells(
+				DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(), DungeonsEntities.ENERVATION_SPELL_ENTITY.get(),
+				DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(), DungeonsEntities.DISARM_SPELL_ENTITY.get());
 		beholderSpells.add(2, annihilationRay);
 		Beholder.spellCaster = beholderSpells;
-		// DeathTyrant casts one spell in Dungeon Denizens, and its hook is typed for ONE launcher, not
-		// a pool. The beam made it two, so the launcher it is handed draws from a pool itself:
-		// paralysis stays the reliable cast the wiki describes, the beam is the one in four.
-		WeightedCollection<Integer, CastSpellGoal.SpellLauncher> deathTyrantSpells = new WeightedCollection<>();
-		deathTyrantSpells.add(3, paralysisSpell);
+		WeightedCollection<Integer, CastSpellGoal.SpellLauncher> deathTyrantSpells = DeathTyrant.createSpells(
+				DungeonsEntities.HARM_SPELL_ENTITY.get(), DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(),
+				DungeonsEntities.FINGER_OF_DEATH_SPELL_ENTITY.get());
 		deathTyrantSpells.add(1, annihilationRay);
-		DeathTyrant.spellCaster = (caster, target, x, y, z) ->
-				deathTyrantSpells.next().cast(caster, target, x, y, z);
-		// Spectator: the single Paralysis cast DeathTyrant had before the beam. It is a summon, not
-		// a boss, and does not get the ray.
-		Spectator.spellCaster = paralysisSpell;
+		DeathTyrant.spells = deathTyrantSpells;
+		Spectator.spells = Spectator.createSpells(DungeonsEntities.HARM_SPELL_ENTITY.get(),
+				DungeonsEntities.PARALYSIS_SPELL_ENTITY.get());
 
 		// The mages. Each glows in its spell's colour while it charges, throws from the hand rather
 		// than the goal's own spawn point, and calls one kind of mephit.
@@ -331,14 +272,12 @@ public class CommonSetup {
 
 		BlackMage.summonMobs = new WeightedCollection<>();
 		BlackMage.summonMobs.add(1.0D, DungeonsEntities.SMOKE_MEPHIT_ENTITY.get());
-		BlackMage.spellCaster = new WeightedCollection<>();
-		BlackMage.spellCaster.add(3, CastSpellGoal.telegraphed(HarmSpell.COLOR, (caster, target, x, y, z) ->
-				GMMHurtingProjectile.launch(new HarmSpell(DungeonsEntities.HARM_SPELL_ENTITY.get(), caster.level()), caster, target)));
-		BlackMage.spellCaster.add(2, CastSpellGoal.telegraphed(ParalysisSpell.COLOR, (caster, target, x, y, z) ->
-				GMMHurtingProjectile.launch(new ParalysisSpell(DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(), caster.level()), caster, target)));
-		BlackMage.spellCaster.add(1, CastSpellGoal.telegraphed(DisintegrateSpell.COLOR, (caster, target, x, y, z) ->
-				GMMHurtingProjectile.launch(new DisintegrateSpell(DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(), caster.level()), caster, target)));
+		BlackMage.spellCaster = BlackMage.createSpells(DungeonsEntities.HARM_SPELL_ENTITY.get(),
+				DungeonsEntities.DARK_STAR_SPELL_ENTITY.get(), DungeonsEntities.ENERVATION_SPELL_ENTITY.get(),
+				DungeonsEntities.FINGER_OF_DEATH_SPELL_ENTITY.get());
 
+		// For a target out of reach of its fire spouts.
+		Daemon.fireballLauncher = Daemon.createFireball(DungeonsEntities.FIREBALL_SPELL_ENTITY.get());
 		// Daemon's fire-spout: a DIFFERENT shape than CastSpellGoal.SpellLauncher (Daemon.
 		// FireSpoutLauncher takes both the origin AND the target point, since DaemonShootSpellsGoal
 		// walks the arc itself rather than aiming a single bolt) -- GMM owns no concrete projectile

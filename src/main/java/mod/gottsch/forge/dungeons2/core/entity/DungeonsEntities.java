@@ -87,6 +87,9 @@ import mod.gottsch.forge.gmm.core.entity.monster.canine.Hellhound;
 import mod.gottsch.forge.gmm.core.entity.projectile.MagicMissileSpell;
 import mod.gottsch.forge.gmm.core.entity.projectile.ScorchingRaySpell;
 import mod.gottsch.forge.gmm.core.entity.projectile.FireballSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.DarkStarSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.EnervationSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.FingerOfDeathSpell;
 import mod.gottsch.forge.gmm.core.entity.projectile.FirewallColumnSpell;
 import mod.gottsch.forge.gmm.core.entity.monster.plant.Shrieker;
 import mod.gottsch.forge.gmm.core.entity.monster.plant.VioletFungus;
@@ -957,6 +960,11 @@ public class DungeonsEntities {
     public static final String SCORCHING_RAY_SPELL = "scorching_ray_spell";
     public static final String FIREBALL_SPELL = "fireball_spell";
     public static final String FIREWALL_SPELL = "firewall_spell";
+    public static final String DARK_STAR_SPELL = "dark_star_spell";
+    /** The Beholder's too. */
+    public static final String ENERVATION_SPELL = "enervation_spell";
+    /** The Death Tyrant's too. */
+    public static final String FINGER_OF_DEATH_SPELL = "finger_of_death_spell";
 
     public static final RegistryObject<EntityType<MagicMissileSpell>> MAGIC_MISSILE_SPELL_ENTITY =
             Registration.ENTITIES.register(MAGIC_MISSILE_SPELL,
@@ -990,6 +998,32 @@ public class DungeonsEntities {
                             .updateInterval(2)
                             .build(FIREWALL_SPELL));
 
+    public static final RegistryObject<EntityType<DarkStarSpell>> DARK_STAR_SPELL_ENTITY =
+            Registration.ENTITIES.register(DARK_STAR_SPELL,
+                    () -> EntityType.Builder.<DarkStarSpell>of(DarkStarSpell::new, MobCategory.MISC)
+                            .sized(0.3F, 0.3F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(DARK_STAR_SPELL));
+
+    /** {@code noSave}: a beam reloaded without its caster holding it would hang in the air. */
+    public static final RegistryObject<EntityType<EnervationSpell>> ENERVATION_SPELL_ENTITY =
+            Registration.ENTITIES.register(ENERVATION_SPELL,
+                    () -> EntityType.Builder.<EnervationSpell>of(EnervationSpell::new, MobCategory.MISC)
+                            .noSave()
+                            .sized(0.2F, 0.2F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(ENERVATION_SPELL));
+
+    public static final RegistryObject<EntityType<FingerOfDeathSpell>> FINGER_OF_DEATH_SPELL_ENTITY =
+            Registration.ENTITIES.register(FINGER_OF_DEATH_SPELL,
+                    () -> EntityType.Builder.<FingerOfDeathSpell>of(FingerOfDeathSpell::new, MobCategory.MISC)
+                            .sized(0.4F, 0.4F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build(FINGER_OF_DEATH_SPELL));
+
     public static final String SLING_STONE = "sling_stone";
 
     /** What a kobold slings when it is not brave enough to close in. */
@@ -1014,47 +1048,45 @@ public class DungeonsEntities {
     public static final RegistryObject<EntityType<WitheringGazeSpell>> WITHERING_GAZE_SPELL_ENTITY =
             Registration.ENTITIES.register(WITHERING_GAZE_SPELL,
                     () -> EntityType.Builder.<WitheringGazeSpell>of(WitheringGazeSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(WITHERING_GAZE_SPELL));
 
     /**
-     * Beholder/DeathTyrant's spell kit, ported from Dungeon Denizens. Sizing/tracking matches DD's
-     * own registration exactly. Each is drawn as a thrown ITEM whose art {@code CommonSetup} wires
-     * through the spell's {@code itemSupplier} (2026-09-10; before that, a fire charge each) &mdash;
-     * see {@code DungeonsItems.PARALYSIS_SPELL_ITEM}.
+     * Beholder/DeathTyrant's spell kit, ported from Dungeon Denizens. Each is a small bolt drawn by
+     * GMM's own 3D model (2026-12-28; before that, a thrown item in a 1-block box).
      */
     public static final RegistryObject<EntityType<ParalysisSpell>> PARALYSIS_SPELL_ENTITY =
             Registration.ENTITIES.register(PARALYSIS_SPELL,
                     () -> EntityType.Builder.<ParalysisSpell>of(ParalysisSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(PARALYSIS_SPELL));
 
     public static final RegistryObject<EntityType<HarmSpell>> HARM_SPELL_ENTITY =
             Registration.ENTITIES.register(HARM_SPELL,
                     () -> EntityType.Builder.<HarmSpell>of(HarmSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(HARM_SPELL));
 
     public static final RegistryObject<EntityType<DisintegrateSpell>> DISINTEGRATE_SPELL_ENTITY =
             Registration.ENTITIES.register(DISINTEGRATE_SPELL,
                     () -> EntityType.Builder.<DisintegrateSpell>of(DisintegrateSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(DISINTEGRATE_SPELL));
 
     public static final RegistryObject<EntityType<DisarmSpell>> DISARM_SPELL_ENTITY =
             Registration.ENTITIES.register(DISARM_SPELL,
                     () -> EntityType.Builder.<DisarmSpell>of(DisarmSpell::new, MobCategory.MISC)
-                            .sized(1F, 1F)
+                            .sized(0.3F, 0.3F)
                             .clientTrackingRange(12)
-                            .setShouldReceiveVelocityUpdates(false)
+                            .updateInterval(2)
                             .build(DISARM_SPELL));
 
     /** Daemon's fire-spout arc. */

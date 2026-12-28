@@ -73,6 +73,13 @@ import mod.gottsch.forge.gmm.core.client.model.HellhoundModel;
 import mod.gottsch.forge.gmm.core.client.model.MagicMissileModel;
 import mod.gottsch.forge.gmm.core.client.model.ScorchingRayModel;
 import mod.gottsch.forge.gmm.core.client.model.FireballModel;
+import mod.gottsch.forge.gmm.core.client.model.DarkStarModel;
+import mod.gottsch.forge.gmm.core.client.model.FingerOfDeathModel;
+import mod.gottsch.forge.gmm.core.client.model.HarmModel;
+import mod.gottsch.forge.gmm.core.client.model.ParalysisModel;
+import mod.gottsch.forge.gmm.core.client.model.DisintegrateModel;
+import mod.gottsch.forge.gmm.core.client.model.DisarmModel;
+import mod.gottsch.forge.gmm.core.client.model.WitheringGazeModel;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.BrownMageRenderer;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.RedMageRenderer;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.BlackMageRenderer;
@@ -83,6 +90,14 @@ import mod.gottsch.forge.gmm.core.client.renderer.entity.HellhoundRenderer;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.MagicMissileRenderer;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.ScorchingRayRenderer;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.FireballRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.DarkStarRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.EnervationRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.FingerOfDeathRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.HarmRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.ParalysisRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.DisintegrateRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.DisarmRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.WitheringGazeRenderer;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.FirewallColumnRenderer;
 import mod.gottsch.forge.gmm.core.client.model.SkeletonChampionModel;
 import mod.gottsch.forge.gmm.core.client.model.SkeletonWarriorModel;
@@ -250,6 +265,13 @@ public class ClientSetup {
         event.registerLayerDefinition(MagicMissileModel.LAYER_LOCATION, MagicMissileModel::createBodyLayer);
         event.registerLayerDefinition(ScorchingRayModel.LAYER_LOCATION, ScorchingRayModel::createBodyLayer);
         event.registerLayerDefinition(FireballModel.LAYER_LOCATION, FireballModel::createBodyLayer);
+        event.registerLayerDefinition(DarkStarModel.LAYER_LOCATION, DarkStarModel::createBodyLayer);
+        event.registerLayerDefinition(FingerOfDeathModel.LAYER_LOCATION, FingerOfDeathModel::createBodyLayer);
+        event.registerLayerDefinition(HarmModel.LAYER_LOCATION, HarmModel::createBodyLayer);
+        event.registerLayerDefinition(ParalysisModel.LAYER_LOCATION, ParalysisModel::createBodyLayer);
+        event.registerLayerDefinition(DisintegrateModel.LAYER_LOCATION, DisintegrateModel::createBodyLayer);
+        event.registerLayerDefinition(DisarmModel.LAYER_LOCATION, DisarmModel::createBodyLayer);
+        event.registerLayerDefinition(WitheringGazeModel.LAYER_LOCATION, WitheringGazeModel::createBodyLayer);
         event.registerLayerDefinition(AlligatorGarModel.LAYER_LOCATION, AlligatorGarModel::createBodyLayer);
         event.registerLayerDefinition(LeechModel.LAYER_LOCATION, LeechModel::createBodyLayer);
 
@@ -329,6 +351,9 @@ public class ClientSetup {
         event.registerEntityRenderer(DungeonsEntities.SCORCHING_RAY_SPELL_ENTITY.get(), ScorchingRayRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.FIREBALL_SPELL_ENTITY.get(), FireballRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.FIREWALL_SPELL_ENTITY.get(), FirewallColumnRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.DARK_STAR_SPELL_ENTITY.get(), DarkStarRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.ENERVATION_SPELL_ENTITY.get(), EnervationRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.FINGER_OF_DEATH_SPELL_ENTITY.get(), FingerOfDeathRenderer::new);
         // No layer registration of its own: OrcWarlordRenderer re-bakes OrcModel.LAYER_LOCATION,
         // already registered above for the Orc. A renderer whose layer is registered nowhere
         // crashes on first SIGHT of the mob rather than at load, which is the worst place to find
@@ -342,11 +367,9 @@ public class ClientSetup {
                         new ResourceLocation(GMM.MOD_ID, "textures/entity/giant_leech.png"), 2.0F));
 
         // The projectiles. The Orc's rock is the kobold's sling stone, only bigger, and shares its
-        // model layer. The withering gaze is a spinning ITEM, which is what its `itemSupplier` hook
-        // is for; the second argument is the render scale of that item.
+        // model layer.
         event.registerEntityRenderer(DungeonsEntities.ROCK_ENTITY.get(), RockRenderer::new);
-        event.registerEntityRenderer(DungeonsEntities.WITHERING_GAZE_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 0.6F, true));
+        event.registerEntityRenderer(DungeonsEntities.WITHERING_GAZE_SPELL_ENTITY.get(), WitheringGazeRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.BONE_SHARD_ENTITY.get(), BoneShardRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.BLOATER_ARM_ENTITY.get(), BloaterArmRenderer::new);
         // Like Spike Growth below, this draws a real BlockState rather than a mesh -- the shard
@@ -360,17 +383,12 @@ public class ClientSetup {
                 SpikeGrowthSpellRenderer::new);
         // The Beholder-kin and Daemon spells (2026-09-04) were registered as entity types with NO
         // renderer, which crashes the client the first time one comes into view -- found 2026-09-10
-        // when a Beholder cast its first Paralysis bolt. All five are thrown ITEMS (each implements
-        // ItemSupplier and falls back to a fire charge); scale and full-bright match Dungeon
-        // Denizens' own registration. RendererCoverageTest now fails the build on the next one.
-        event.registerEntityRenderer(DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 1.25F, true));
-        event.registerEntityRenderer(DungeonsEntities.HARM_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 1.25F, true));
-        event.registerEntityRenderer(DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 1.25F, true));
-        event.registerEntityRenderer(DungeonsEntities.DISARM_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 1.25F, true));
+        // when a Beholder cast its first Paralysis bolt. Only the fire spout is still a thrown ITEM (a
+        // fire charge); the rest are GMM's 3D models. RendererCoverageTest now fails the build on the next one.
+        event.registerEntityRenderer(DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(), ParalysisRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.HARM_SPELL_ENTITY.get(), HarmRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(), DisintegrateRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.DISARM_SPELL_ENTITY.get(), DisarmRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.FIRESPOUT_SPELL_ENTITY.get(),
                 provider -> new ThrownItemRenderer<>(provider, 1.5F, true));
         // No layer to register: the beam is raw additive quads, not a model.

@@ -159,6 +159,9 @@ class ShippedBlockIdsTest {
             // all once the layouts became registry ids; as a bare word it was invisible here.
             "layout",
             // content references
+            // `entities` and `potion` are dungeons2:potion_bottles' (2026-12-28). PotionBottleProcessorTest
+            // checks that every potion exists and does something.
+            "entities", "potion",
             "entity", "loot_table", "fine_loot_table", "function", "condition", "random_sequence",
             // ADVANCEMENT ids, on dungeons2:grant_advancement - a lore book marks itself found as it
             // rolls (2026-10-25). BossTierBooksTest checks each one against the entry's own guard.
