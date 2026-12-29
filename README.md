@@ -1,10 +1,10 @@
-![Dungeons2](https://raw.githubusercontent.com/wiki/gottsch/gottsch-minecraft-Dungeons2/images/curseforge/title_2.png)
+![Gottsch's Dungeons](https://raw.githubusercontent.com/wiki/gottsch/gottsch-minecraft-Dungeons2/images/curseforge/title_2.png)
 
 [![Discord](https://img.shields.io/discord/596352475204943873.svg?style=for-the-badge&logo=discord)](https://discord.gg/CpWXamx) [![Wiki](https://img.shields.io/badge/Wiki-docs-2EA44F?style=for-the-badge&logo=github)](https://github.com/gottsch/gottsch-minecraft-Dungeons2/wiki)
 
-**Dungeons2** is a Minecraft mod that builds sprawling, multi-floor dungeons deep underground, full of monsters, traps, treasure and secrets, with a boss waiting at the bottom.
+**Gottsch's Dungeons** (formerly Dungeons2) is a Minecraft mod that builds sprawling, multi-floor dungeons deep underground, full of monsters, traps, treasure and secrets, with a boss waiting at the bottom.
 
-![Inside a Dungeons2 dungeon](https://raw.githubusercontent.com/wiki/gottsch/gottsch-minecraft-Dungeons2/images/curseforge/dungeon_1.png)
+![Inside a dungeon](https://raw.githubusercontent.com/wiki/gottsch/gottsch-minecraft-Dungeons2/images/curseforge/dungeon_1.png)
 
 ## Features
 
@@ -22,7 +22,7 @@ Version 3.0.0 is a ground-up rewrite, built on Minecraft's own structure system.
 
 ## Requirements
 
-Dungeons2 3.0.0 runs on **Forge 1.20.1**, on both the client and the server.
+Gottsch's Dungeons 3.1.0 runs on **Forge 1.20.1**, on both the client and the server.
 
 | Mod | Version | |
 |---|---|---|

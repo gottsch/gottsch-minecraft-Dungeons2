@@ -20,7 +20,7 @@ modId="dungeons2" #mandatory
 version="${mod_version}" #mandatory
 
 # A display name for the mod
-displayName="Dungeons2" #mandatory
+displayName="Gottsch's Dungeons" #mandatory
 
 # A URL to query for updates for this mod. See the JSON update specification <here>
 updateJSONURL="https://raw.githubusercontent.com/gottsch/gottsch-minecraft-Dungeons2/1.20.1-main/update.json" #optional

@@ -1,4 +1,4 @@
-# Changelog for Dungeons2 for Forge 1.20.1
+# Changelog for Gottsch's Dungeons (formerly Dungeons2) for Forge 1.20.1
 
 All notable changes to this project will be documented in this file.
 
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tapestry markers for room builders, 4x3 and 3x3. Each becomes a random tapestry of its size, from a list in the weathering file.
 
 ### Changed
+- **Dungeons2 is now called Gottsch's Dungeons.** Only the name is new: the mod ID is still `dungeons2`, so your worlds, configs and datapacks carry on as before.
 - Potion bottles standing around the dungeon now all hold a potion, good or bad. Many used to be empty.
 - The rocks Orcs throw are now tumbling 3D stones.
 - New spells for the eye tyrants and the Daemon. The color of the motes around them shows which is coming:
