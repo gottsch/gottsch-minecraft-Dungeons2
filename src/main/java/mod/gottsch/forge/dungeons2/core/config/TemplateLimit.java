@@ -42,16 +42,29 @@ import java.util.Optional;
  * pack disables a base mod's room without rewriting its template pool. That is why the range starts
  * at 0 rather than 1.</p>
  *
+ * <h2>A group is counted together</h2>
+ * <p>Templates naming the same {@code group} share one count, so two sizes of library capped at one
+ * per floor give one library, not one of each. Each entry's own bounds are checked against that
+ * shared count.</p>
+ *
  * @author Mark Gottschling on Aug 17, 2026
  */
-public record TemplateLimit(Optional<Integer> maxPerFloor, Optional<Integer> maxPerDungeon) {
+public record TemplateLimit(Optional<Integer> maxPerFloor, Optional<Integer> maxPerDungeon,
+                            Optional<String> group) {
+
+    /** A limit on one template alone. */
+    public TemplateLimit(Optional<Integer> maxPerFloor, Optional<Integer> maxPerDungeon) {
+        this(maxPerFloor, maxPerDungeon, Optional.empty());
+    }
 
     // Codecs.closed -- see RoomScheme.CODEC.
     public static final Codec<TemplateLimit> CODEC = Codecs.closed(RecordCodecBuilder.<TemplateLimit>mapCodec(instance -> instance.group(
             Codecs.strictOptionalFieldOf(Codec.intRange(0, Integer.MAX_VALUE), "max_per_floor")
                     .forGetter(TemplateLimit::maxPerFloor),
             Codecs.strictOptionalFieldOf(Codec.intRange(0, Integer.MAX_VALUE), "max_per_dungeon")
-                    .forGetter(TemplateLimit::maxPerDungeon)
+                    .forGetter(TemplateLimit::maxPerDungeon),
+            Codecs.strictOptionalFieldOf(Codec.STRING, "group")
+                    .forGetter(TemplateLimit::group)
     ).apply(instance, TemplateLimit::new))).flatXmap(TemplateLimit::validate, TemplateLimit::validate);
 
     private static DataResult<TemplateLimit> validate(TemplateLimit limit) {
@@ -63,7 +76,8 @@ public record TemplateLimit(Optional<Integer> maxPerFloor, Optional<Integer> max
     }
 
     /**
-     * Whether one more copy may be placed, given how many are already committed.
+     * Whether one more copy may be placed, given how many are already committed: of this template, or
+     * of its whole {@link #group}.
      *
      * <p>Both counts are of <em>committed</em> placements, not attempts: an assembly the planner
      * measured and then rejected never existed as far as a player is concerned, so it must not

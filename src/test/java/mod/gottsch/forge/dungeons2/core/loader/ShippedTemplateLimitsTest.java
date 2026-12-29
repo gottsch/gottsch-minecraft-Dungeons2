@@ -91,6 +91,32 @@ class ShippedTemplateLimitsTest {
         }
     }
 
+    /** Every library a pool can draw is in the one group, or a level can hold two again. */
+    @Test
+    void everyPooledLibraryIsInTheLibraryGroup() {
+        Set<String> grouped = new LinkedHashSet<>();
+        for (Path file : jsonFilesUnder(MOTIF_CONFIGS)) {
+            JsonObject fragment = parse(file).getAsJsonObject();
+            if (!fragment.has("template_limits")) {
+                continue;
+            }
+            for (Map.Entry<String, JsonElement> limit
+                    : fragment.getAsJsonObject("template_limits").entrySet()) {
+                JsonObject entry = limit.getValue().getAsJsonObject();
+                if (entry.has("group") && "library".equals(entry.get("group").getAsString())
+                        && entry.has("max_per_floor") && entry.get("max_per_floor").getAsInt() == 1) {
+                    grouped.add(limit.getKey());
+                }
+            }
+        }
+        Set<String> libraries = new LinkedHashSet<>(pooledTemplateIds());
+        libraries.removeIf(id -> !id.contains("library"));
+        org.junit.jupiter.api.Assertions.assertFalse(libraries.isEmpty(), "no library is in any pool");
+        libraries.removeAll(grouped);
+        org.junit.jupiter.api.Assertions.assertTrue(libraries.isEmpty(),
+                "add these to template_limits in classic/base.json, in the library group: " + libraries);
+    }
+
     /** Every {@code location} any shipped template pool names, in any category. */
     private static Set<String> pooledTemplateIds() {
         Set<String> ids = new LinkedHashSet<>();
