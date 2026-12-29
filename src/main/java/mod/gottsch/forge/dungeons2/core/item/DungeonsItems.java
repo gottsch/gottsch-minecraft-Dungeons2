@@ -552,6 +552,14 @@ public class DungeonsItems {
             "pot_marker",
             () -> new BlockItem(DungeonsBlocks.POT_MARKER.get(), new Item.Properties()));
 
+    /** The item forms of the tapestry markers, hung on a wall as a tapestry is. */
+    public static final RegistryObject<Item> TAPESTRY_MARKER = Registration.ITEMS.register(
+            "tapestry_marker",
+            () -> new BlockItem(DungeonsBlocks.TAPESTRY_MARKER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SQUARE_TAPESTRY_MARKER = Registration.ITEMS.register(
+            "square_tapestry_marker",
+            () -> new BlockItem(DungeonsBlocks.SQUARE_TAPESTRY_MARKER.get(), new Item.Properties()));
+
     /**
      * The item form of the tomb marker. Placed like a bed: the head goes one block further in
      * the direction the author looks, which is the only way to set its facing by hand.
@@ -634,6 +642,8 @@ public class DungeonsItems {
             event.accept(CHEST_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(POT_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(SARCOPHAGUS_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(TAPESTRY_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(SQUARE_TAPESTRY_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(MINING_CHEST.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
     }

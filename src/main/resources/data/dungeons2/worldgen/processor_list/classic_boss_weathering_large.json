@@ -600,6 +600,34 @@
         { "potion": "minecraft:harming", "weight": 2 }
       ]
     },
+    // dungeons2:tapestries: hangs one of these where a template has a tapestry marker, one entry per
+    // marker size. A real tapestry in a template is left as it is.
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_hunt_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:hunt_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_dragon_tapestry", "weight": 6 },
+        { "block": "dungeonblocks:dragon_tapestry", "weight": 2 },
+        { "block": "dungeonblocks:worn_necromancer_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:necromancer_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:worn_summoning_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:summoning_tapestry", "weight": 3 }
+      ]
+    },
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:square_tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_tree_of_life_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:tree_of_life_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_celestial_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:celestial_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_shadow_king_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:shadow_king_tapestry", "weight": 3 }
+      ]
+    },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk
     // (/d2-generate, /place) never rolled its LootTable -- its block entity loaded before the
     // table was written. Schedules the roll; a no-op in ordinary generation. See the class doc.

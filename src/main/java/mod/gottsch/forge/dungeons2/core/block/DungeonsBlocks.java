@@ -17,11 +17,14 @@
  */
 package mod.gottsch.forge.dungeons2.core.block;
 
+import mod.gottsch.forge.dungeonblocks.core.block.SquareTapestryBlock;
+import mod.gottsch.forge.dungeonblocks.core.block.TapestryBlock;
 import mod.gottsch.forge.dungeons2.core.setup.Registration;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
@@ -130,6 +133,22 @@ public class DungeonsBlocks {
             () -> new SarcophagusMarkerBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE).strength(2.5F)
                     .sound(SoundType.STONE).noLootTable()));
+
+    /**
+     * The tapestry authoring markers, one per tapestry size: 4 wide and 3 tall, and 3 by 3. Dungeon
+     * Blocks' own tapestries in a blank cloth, so they are hung as those are and cover exactly what
+     * the finished one will. {@code dungeons2:tapestries} swaps in one of the pool's list; there is
+     * nothing to set on the marker. To fix which tapestry a room gets, hang that tapestry instead.
+     */
+    public static final RegistryObject<Block> TAPESTRY_MARKER = Registration.BLOCKS.register(
+            "tapestry_marker", () -> new TapestryBlock(tapestryMarkerProperties()));
+    public static final RegistryObject<Block> SQUARE_TAPESTRY_MARKER = Registration.BLOCKS.register(
+            "square_tapestry_marker", () -> new SquareTapestryBlock(tapestryMarkerProperties()));
+
+    private static BlockBehaviour.Properties tapestryMarkerProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).strength(0.8F).sound(SoundType.WOOL)
+                .noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).noLootTable();
+    }
 
     /**
      * The Mining Chest, the one chest per dungeon that holds the estimated mining haul.

@@ -11,6 +11,8 @@
   "block.dungeons2.spawner_marker": "Spawner Marker",
   "block.dungeons2.chest_marker": "Chest Marker",
   "block.dungeons2.pot_marker": "Pot Marker",
+  "block.dungeons2.tapestry_marker": "Tapestry Marker (4x3)",
+  "block.dungeons2.square_tapestry_marker": "Tapestry Marker (3x3)",
   "block.dungeons2.sarcophagus_marker": "Sarcophagus Marker",
   "block.dungeons2.mining_chest": "Mining Chest",
   "container.dungeons2.mining_chest": "Mining Chest",

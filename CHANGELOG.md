@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Spawn eggs of the new monsters show the monster's face.
 - Now and then a Brown Mage roams the dungeon, outside its library.
 - Monster spawners on the first three levels can release packs of Kobolds, a pack sometimes takes the place of the Orcs or vermin in a hand-built room on any level, and vermin spawners can release the new bugs alongside the rats.
+- Tapestry markers for room builders, 4x3 and 3x3. Each becomes a random tapestry of its size, from a list in the weathering file.
 
 ### Changed
 - Potion bottles standing around the dungeon now all hold a potion, good or bad. Many used to be empty.
