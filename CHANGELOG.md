@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Two hidden monster spawners that never released anything now do: Orcs in the first level's barracks, and an Orc Shaman at the altar on the fifth.
 - Lichen, mold and webs no longer grow over the front of barrels, where they had to be broken before the barrel would open.
+- Large stone and mud bricks keep their direction when they turn mossy, so the two halves of a mossy brick meet on every wall, not just the ones facing north.
 
 ### Requirements
 - GottschCore 2.11.0+, Dungeon Blocks 3.3.0+ and Gottsch's Monster Manual 1.2.0+.

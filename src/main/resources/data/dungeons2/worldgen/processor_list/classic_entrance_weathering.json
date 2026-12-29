@@ -1094,9 +1094,9 @@
       // ===================================================================================
       // left_/right_large_stone_brick live HERE, not in dungeons2:aging.
       //
-      // WHY: aging exists to carry a block's PROPERTIES across a substitution -- facing, half,
-      // shape, waterlogged -- which is what stairs, slabs and walls need. A large stone brick is
-      // a plain full cube with nothing to carry, so it needs none of it.
+      // WHY IT IS SAFE: a rule drops a block's facing, and these halves have one. But no mossy half
+      // survives this list -- a later rule turns every one into mossy cobblestone, because each rule
+      // processor rolls the same number for the same position. LargeBrickDirectionTest checks that.
       //
       // HOW THE SHAPE TRANSLATES. Both processors fall through on a probability MISS, and
       // neither re-reads what it just produced (VanillaRuleChainingTest proves both halves):

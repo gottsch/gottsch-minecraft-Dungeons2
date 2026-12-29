@@ -43,9 +43,8 @@
     },
     {
       // Shaped blocks (stairs/slabs/walls) carry their properties across the substitution, which
-      // is the one thing this processor does that minecraft:rule cannot. Only square_stone_brick
-      // and minecraft:stone_bricks are here; left_/right_large_stone_brick are plain full cubes
-      // and live in the minecraft:rule processor below, exactly as in classic_weathering.
+      // is the one thing this processor does that minecraft:rule cannot. left_/right_large_stone_brick
+      // need that too, but have an aging processor of their own, after the rule ones.
       "processor_type": "dungeons2:aging",
       // 2, not 3: the deep-decay third stages are not carried over. Raise it if you author a
       // three-stage chain here -- a chain only ever applies as many stages as it lists, so this
@@ -320,48 +319,9 @@
     },
 
     {
-      // The two large stone bricks. Plain full cubes with no properties to carry, so a vanilla
-      // rule is the right tool -- see classic_weathering's long note on why they moved here.
-      // Rates match classic_weathering's so the boss room's stonework reads as the same age as
-      // the corridor outside its door.
+      // Plain cubes only. The large stone bricks have a facing, so they are aged further down.
       "processor_type": "minecraft:rule",
       "rules": [
-        {
-          "input_predicate": {
-            "predicate_type": "minecraft:random_block_match",
-            "block": "dungeonblocks:left_large_stone_brick",
-            "probability": 0.3
-          },
-          "location_predicate": { "predicate_type": "minecraft:always_true" },
-          "output_state": { "Name": "dungeonblocks:mossy_left_large_stone_brick" }
-        },
-        {
-          "input_predicate": {
-            "predicate_type": "minecraft:random_block_match",
-            "block": "dungeonblocks:left_large_stone_brick",
-            "probability": 0.14
-          },
-          "location_predicate": { "predicate_type": "minecraft:always_true" },
-          "output_state": { "Name": "minecraft:cobblestone" }
-        },
-        {
-          "input_predicate": {
-            "predicate_type": "minecraft:random_block_match",
-            "block": "dungeonblocks:right_large_stone_brick",
-            "probability": 0.3
-          },
-          "location_predicate": { "predicate_type": "minecraft:always_true" },
-          "output_state": { "Name": "dungeonblocks:mossy_right_large_stone_brick" }
-        },
-        {
-          "input_predicate": {
-            "predicate_type": "minecraft:random_block_match",
-            "block": "dungeonblocks:right_large_stone_brick",
-            "probability": 0.14
-          },
-          "location_predicate": { "predicate_type": "minecraft:always_true" },
-          "output_state": { "Name": "minecraft:cobblestone" }
-        },
         {
           "input_predicate": {
             "predicate_type": "minecraft:random_block_match",
@@ -401,6 +361,42 @@
           "output_state": {
             "Name": "minecraft:dirt"
           }
+        }
+      ]
+    },
+    {
+      // THE LARGE STONE BRICKS. Each is half of a brick two blocks long, and its facing is what makes
+      // the halves meet, so they need aging, which carries it across. As minecraft:rule entries every
+      // mossy one came out facing north. LargeBrickDirectionTest keeps them out of there.
+      //
+      // Dirt, not cobblestone: the cobblestone they used to turn into always went on to dirt in the
+      // rule processor above, so this is what the boss rooms have always shown. Mossy 30%, dirt 9.8%.
+      "processor_type": "dungeons2:aging",
+      "agings": 1,
+      "rules": [
+        {
+          "block": "dungeonblocks:left_large_stone_brick",
+          "output_blocks": [
+            { "block": "dungeonblocks:mossy_left_large_stone_brick", "probability": 0.3 }
+          ]
+        },
+        {
+          "block": "dungeonblocks:left_large_stone_brick",
+          "output_blocks": [
+            { "block": "minecraft:dirt", "probability": 0.14 }
+          ]
+        },
+        {
+          "block": "dungeonblocks:right_large_stone_brick",
+          "output_blocks": [
+            { "block": "dungeonblocks:mossy_right_large_stone_brick", "probability": 0.3 }
+          ]
+        },
+        {
+          "block": "dungeonblocks:right_large_stone_brick",
+          "output_blocks": [
+            { "block": "minecraft:dirt", "probability": 0.14 }
+          ]
         }
       ]
     },
