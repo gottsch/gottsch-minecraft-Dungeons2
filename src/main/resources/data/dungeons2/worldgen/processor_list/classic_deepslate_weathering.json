@@ -605,6 +605,13 @@
         },
         {
           "surface": "any",
+          "block": "dungeonblocks:threadbare_deep_blue_carpet",
+          "output_blocks": [
+            { "block": "minecraft:spruce_planks", "probability": 0.1 }
+          ]
+        },
+        {
+          "surface": "any",
           "block": "dungeonblocks:stripped_spruce_corbel_block",
           "output_blocks": [
             { "block": "minecraft:air", "probability": 0.1 }
