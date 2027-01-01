@@ -22,9 +22,11 @@
   "template_limits": {
     "dungeons2:rooms/classic/15x15_library_1": { "max_per_floor": 1, "group": "library" },
     "dungeons2:rooms/classic/19x19_library_1": { "max_per_floor": 1, "group": "library" },
+    "dungeons2:rooms/classic/25x25_library_1": { "max_per_floor": 1, "group": "library" },
     "dungeons2:rooms/classic/mud/15x15_library_1": { "max_per_floor": 1, "group": "library" },
     "dungeons2:rooms/classic/deepslate/15x15_library_1": { "max_per_floor": 1, "group": "library" },
-    "dungeons2:rooms/classic/deepslate/19x19_library_1": { "max_per_floor": 1, "group": "library" }
+    "dungeons2:rooms/classic/deepslate/19x19_library_1": { "max_per_floor": 1, "group": "library" },
+    "dungeons2:rooms/classic/deepslate/25x25_library_1": { "max_per_floor": 1, "group": "library" }
   },
   "palette": {
     "base": "minecraft:stone_bricks",

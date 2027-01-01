@@ -702,58 +702,8 @@
             { "block": "minecraft:air", "probability": 0.1 }
           ]
         },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:stripped_spruce_corbel_block",
-          "output_blocks": [
-            { "block": "minecraft:air", "probability": 0.1 }
-          ]
-        },
-        // ===================================================================================
-        // THE LIBRARIES (15x15_library_1, 19x19_library_1). Their joinery wears to the plain planks it was made from:
-        // the moulding, inlay or weave is gone and the boards are left. Never to air, because the
-        // corbels, the ladder and the chandelier's chain are fixed to the panelling and the ceiling,
-        // and the parquet and carpet are the floor itself, with only the terrain under them.
-        //
-        // Left alone on purpose: the bookcases (no worn cut to go to, and the ladder leans on
-        // them), the fresco (one picture over twelve blocks), the furniture that holds loot, and
-        // the stripped spruce beams.
-        // ===================================================================================
-        {
-          "surface": "any",
-          "block": "dungeonblocks:dark_oak_panelling",
-          "output_blocks": [
-            { "block": "minecraft:dark_oak_planks", "probability": 0.1 }
-          ]
-        },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:dark_oak_coffered_ceiling",
-          "output_blocks": [
-            { "block": "minecraft:dark_oak_planks", "probability": 0.15 }
-          ]
-        },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:spruce_parquet",
-          "output_blocks": [
-            { "block": "minecraft:spruce_planks", "probability": 0.2 }
-          ]
-        },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:threadbare_crimson_carpet",
-          "output_blocks": [
-            { "block": "minecraft:spruce_planks", "probability": 0.1 }
-          ]
-        },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:threadbare_deep_blue_carpet",
-          "output_blocks": [
-            { "block": "minecraft:spruce_planks", "probability": 0.1 }
-          ]
-        },
+        // The libraries' wood and carpet age by their own lists, library_spruce_floor and
+        // library_dark_oak_floor, which a library's pool entry names under "extra_processors".
         // ===================================================================================
         // DARK IRON -- the rust ladder. dungeonblocks cuts three aged stages for the grate and
         // the heavy trapdoor and for nothing else in the dark iron family, so these two blocks

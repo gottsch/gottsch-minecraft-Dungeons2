@@ -151,7 +151,7 @@ class ShippedBlockIdsTest {
      */
     private static final Set<String> NON_BLOCK_KEYS = Set.of(
             // jigsaw / structure plumbing
-            "name", "location", "fallback", "processors", "element_type", "processor_type",
+            "name", "location", "fallback", "processors", "extra_processors", "element_type", "processor_type",
             "predicate_type", "type", "structure", "feature", "features", "biomes", "values",
             // The `platforms` slot's dispatch axis. It is a registered PLATFORM LAYOUT id, not a
             // block -- the one slot that spells its type key something other than `type`, because

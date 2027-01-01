@@ -22,6 +22,8 @@ import mod.gottsch.forge.dungeonblocks.core.block.PatternTileBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
@@ -86,7 +88,8 @@ public class PatternTileProcessor extends StructureProcessor {
         List<StructureTemplate.StructureBlockInfo> out = null;
         for (int i = 0; i < processed.size(); i++) {
             StructureTemplate.StructureBlockInfo info = processed.get(i);
-            BlockState aligned = aligned(info.state(), info.pos());
+            BlockState aligned = aligned(info.state(), info.pos(),
+                    settings.getMirror(), settings.getRotation());
             if (aligned == info.state()) {
                 if (out != null) {
                     out.add(info);
@@ -106,16 +109,25 @@ public class PatternTileProcessor extends StructureProcessor {
      * is a pattern tile that does not align to the world (a ritual circle, Dungeon Blocks 3.1.0): it
      * keeps the tile its template gave it, and its own {@code rotate}/{@code mirror} turn that tile
      * with the template when vanilla rotates this processor's output.
+     *
+     * <p>A carpet does align to the world and turns its tile too, so the tile set here is the one that
+     * is right AFTER vanilla has mirrored and rotated it. Flagstones and parquet do not turn theirs,
+     * and get the world's tile as it is.
      */
-    static BlockState aligned(BlockState state, BlockPos worldPos) {
+    static BlockState aligned(BlockState state, BlockPos worldPos, Mirror mirror, Rotation rotation) {
         if (!(state.getBlock() instanceof PatternTileBlock patternTile)
                 || !patternTile.alignsToWorld()
                 || !state.hasProperty(PatternTileBlock.TILE)) {
             return state;
         }
         int tile = PatternTileBlock.tileAt(worldPos);
-        return state.getValue(PatternTileBlock.TILE) == tile ? state
-                : state.setValue(PatternTileBlock.TILE, tile);
+        for (int candidate : PatternTileBlock.TILE.getPossibleValues()) {
+            BlockState turned = state.setValue(PatternTileBlock.TILE, candidate);
+            if (turned.mirror(mirror).rotate(rotation).getValue(PatternTileBlock.TILE) == tile) {
+                return turned;
+            }
+        }
+        return state;
     }
 
     @Override
