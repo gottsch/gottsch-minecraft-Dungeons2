@@ -122,7 +122,7 @@ public final class MarkerScreen extends PanelScreen {
         int above = headingHeight() + 3 + (hasTabs ? TAB + 1 : 0);
         int below = (hasPreview() ? PREVIEW + 3 : 0) + 5 + Look.CONTROL + Look.MARGIN;
         // as high as the longest page needs, so that it does not jump from one page to the next
-        int longest = type.pages().stream().mapToInt(p -> p.options().size()).max().orElse(0);
+        int longest = type.pages().stream().mapToInt(MarkerScreen::roomFor).max().orElse(0);
         place(WIDTH, above + CardList.heightFor(longest, ROW) + below);
 
         int x = left + Look.MARGIN;
@@ -171,11 +171,16 @@ public final class MarkerScreen extends PanelScreen {
         refresh();
     }
 
+    /** How many rows to leave room for. A weighted list grows, and scrolls when it outgrows this. */
+    private static int roomFor(MarkerType.Page page) {
+        return page.options().stream().mapToInt(option -> option.isWeighted() ? 5 : 1).sum();
+    }
+
     /** A row for each option, except that a weighted list has one for everything on it. */
     private List<Row> rows(MarkerType.Page page) {
         List<Row> rows = new ArrayList<>();
         for (MarkerOption option : page.options()) {
-            if (option.kind() == MarkerOption.Kind.VARIANTS) {
+            if (option.isWeighted()) {
                 for (int i = 0; i < WeightedId.read(values.get(option.key())).size(); i++) {
                     rows.add(new WeightedRow(option, i));
                 }

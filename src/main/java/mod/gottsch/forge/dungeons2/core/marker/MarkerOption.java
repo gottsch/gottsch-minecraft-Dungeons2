@@ -69,6 +69,8 @@ public record MarkerOption(String key, Kind kind, String choices, double min, do
         CYCLE,
         /** {@code id x3, id}: weighted pot entities. */
         VARIANTS,
+        /** {@code id x3, id}: weighted blocks. */
+        BLOCKS,
         /** {@code id amplifier ticks, id}: potion effects. */
         EFFECTS
     }
@@ -91,7 +93,17 @@ public record MarkerOption(String key, Kind kind, String choices, double min, do
 
     /** Whether picking from the list adds to the value rather than replacing it. */
     public boolean isList() {
-        return kind == Kind.VARIANTS || kind == Kind.EFFECTS;
+        return isWeighted() || kind == Kind.EFFECTS;
+    }
+
+    /** Whether the value is a {@link WeightedId} list. */
+    public boolean isWeighted() {
+        return kind == Kind.VARIANTS || kind == Kind.BLOCKS;
+    }
+
+    /** What a weighted entry calls its id. */
+    private String idKey() {
+        return kind == Kind.BLOCKS ? "block" : "entity";
     }
 
     /** {@code text} moved by {@code steps}: of 1, or of 0.05 for a chance. */
@@ -123,9 +135,9 @@ public record MarkerOption(String key, Kind kind, String choices, double min, do
             case DECIMAL -> value instanceof NumericTag number ? decimalText(number) : "";
             case FLAG -> tag.getBoolean(key) ? ON : "";
             case TRISTATE -> tag.getBoolean(key) ? ON : OFF;
-            case VARIANTS -> joined(tag, entry -> {
+            case VARIANTS, BLOCKS -> joined(tag, entry -> {
                 int weight = entry.contains("weight") ? entry.getInt("weight") : 1;
-                return entry.getString("entity") + (weight == 1 ? "" : " x" + weight);
+                return entry.getString(idKey()) + (weight == 1 ? "" : " x" + weight);
             });
             case EFFECTS -> joined(tag, entry -> entry.getString("effect")
                     + " " + entry.getInt("amplifier")
@@ -175,7 +187,7 @@ public record MarkerOption(String key, Kind kind, String choices, double min, do
                 }
                 case FLAG -> value.equals(ON) ? Optional.of(ByteTag.ONE) : Optional.empty();
                 case TRISTATE -> Optional.of(ByteTag.valueOf(value.equals(ON)));
-                case VARIANTS, EFFECTS -> parseList(value);
+                case VARIANTS, BLOCKS, EFFECTS -> parseList(value);
             };
         } catch (NumberFormatException notANumber) {
             return Optional.empty();
@@ -198,7 +210,7 @@ public record MarkerOption(String key, Kind kind, String choices, double min, do
                 return Optional.empty();
             }
             CompoundTag entry = new CompoundTag();
-            if (kind == Kind.VARIANTS) {
+            if (isWeighted()) {
                 if (words.length > 2 || words.length == 2 && !words[1].startsWith("x")) {
                     return Optional.empty();
                 }
@@ -206,7 +218,7 @@ public record MarkerOption(String key, Kind kind, String choices, double min, do
                 if (weight < 1) {
                     return Optional.empty();
                 }
-                entry.putString("entity", words[0]);
+                entry.putString(idKey(), words[0]);
                 entry.putInt("weight", weight);
             } else {
                 int amplifier = words.length > 1 ? Integer.parseInt(words[1]) : 0;

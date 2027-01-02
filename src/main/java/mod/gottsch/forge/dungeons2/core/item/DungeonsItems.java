@@ -560,6 +560,14 @@ public class DungeonsItems {
             "square_tapestry_marker",
             () -> new BlockItem(DungeonsBlocks.SQUARE_TAPESTRY_MARKER.get(), new Item.Properties()));
 
+    /** The item forms of the banner and pennant markers, hung on a wall as those are. */
+    public static final RegistryObject<Item> BANNER_MARKER = Registration.ITEMS.register(
+            "banner_marker",
+            () -> new BlockItem(DungeonsBlocks.BANNER_MARKER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PENNANT_MARKER = Registration.ITEMS.register(
+            "pennant_marker",
+            () -> new BlockItem(DungeonsBlocks.PENNANT_MARKER.get(), new Item.Properties()));
+
     /**
      * The item form of the tomb marker. Placed like a bed: the head goes one block further in
      * the direction the author looks, which is the only way to set its facing by hand.
@@ -644,6 +652,8 @@ public class DungeonsItems {
             event.accept(SARCOPHAGUS_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(TAPESTRY_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(SQUARE_TAPESTRY_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(BANNER_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(PENNANT_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(MINING_CHEST.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
     }

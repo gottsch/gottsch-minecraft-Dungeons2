@@ -1,0 +1,110 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "cloth": "dungeons2:block/pennant_marker",
+    "particle": "dungeons2:block/pennant_marker"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        14,
+        14
+      ],
+      "to": [
+        14,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            0.0,
+            12.0,
+            1.0
+          ],
+          "texture": "#cloth"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            0.0,
+            12.0,
+            1.0
+          ],
+          "texture": "#cloth"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            0.0,
+            12.0,
+            1.0
+          ],
+          "texture": "#cloth"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            0.0,
+            12.0,
+            1.0
+          ],
+          "texture": "#cloth"
+        },
+        "east": {
+          "uv": [
+            6.0,
+            0.0,
+            7.0,
+            1.0
+          ],
+          "texture": "#cloth"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            0.0,
+            7.0,
+            1.0
+          ],
+          "texture": "#cloth"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        15
+      ],
+      "to": [
+        13,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            5.0,
+            7.0
+          ],
+          "texture": "#cloth"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            0.0,
+            0.0,
+            7.0
+          ],
+          "texture": "#cloth"
+        }
+      }
+    }
+  ]
+}

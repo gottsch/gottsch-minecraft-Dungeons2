@@ -82,7 +82,9 @@ class MarkerProcessorWiringTest {
             "dungeons2:pot",
             "dungeons2:chest",
             // Its marker left standing is a tomb's foot with no tomb.
-            "dungeons2:sarcophagus");
+            "dungeons2:sarcophagus",
+            "dungeons2:tapestries",
+            "dungeons2:banners");
 
     /** Every shipped list, checked against the directory by {@link #everyShippedListIsChecked}. */
     private static final Set<String> SHIPPED = Set.of(

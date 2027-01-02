@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.2.0] - Unreleased
 
 ### Added
-- **Setup screens for room markers.** In creative, right-click a spawner, chest, pot or sarcophagus marker to set its options.
+- **Setup screens for room markers.** In creative, right-click a spawner, chest, pot, sarcophagus, banner or pennant marker to set its options.
+- **Banner and pennant markers.** They become random banners and pennants, all of one design in each room.
 
 ## [3.1.0] - 2027-01-02
 

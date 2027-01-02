@@ -17,6 +17,8 @@
  */
 package mod.gottsch.forge.dungeons2.core.marker;
 
+import mod.gottsch.forge.dungeonblocks.core.block.PennantBlock;
+import mod.gottsch.forge.dungeons2.core.block.entity.BannerMarkerBlockEntity;
 import mod.gottsch.forge.dungeons2.core.block.entity.ChestMarkerBlockEntity;
 import mod.gottsch.forge.dungeons2.core.block.entity.PotMarkerBlockEntity;
 import mod.gottsch.forge.dungeons2.core.block.entity.SarcophagusMarkerBlockEntity;
@@ -83,7 +85,15 @@ public enum MarkerType {
                     MarkerOption.whole(SarcophagusMarkerBlockEntity.EMPTY_WEIGHT, 0, 1000, 1))),
             new Page("strength", List.of(
                     MarkerOption.whole(SarcophagusMarkerBlockEntity.FLOOR_INDEX, 0, 64, 0),
-                    MarkerOption.text(SarcophagusMarkerBlockEntity.MOTIF, MarkerChoices.MOTIFS))));
+                    MarkerOption.text(SarcophagusMarkerBlockEntity.MOTIF, MarkerChoices.MOTIFS)))),
+
+    BANNER(new Page("banner", List.of(
+            MarkerOption.decimal(BannerMarkerBlockEntity.PROBABILITY, 0, 1, 1),
+            MarkerOption.of(BannerMarkerBlockEntity.VARIANTS, Kind.BLOCKS, MarkerChoices.BANNERS)))),
+
+    PENNANT(new Page("pennant", List.of(
+            MarkerOption.decimal(BannerMarkerBlockEntity.PROBABILITY, 0, 1, 1),
+            MarkerOption.of(BannerMarkerBlockEntity.VARIANTS, Kind.BLOCKS, MarkerChoices.PENNANTS))));
 
     /**
      * Options that are shown together, under a tab when a marker has more than one page.
@@ -126,6 +136,9 @@ public enum MarkerType {
         }
         if (blockEntity instanceof SarcophagusMarkerBlockEntity) {
             return Optional.of(SARCOPHAGUS);
+        }
+        if (blockEntity instanceof BannerMarkerBlockEntity) {
+            return Optional.of(blockEntity.getBlockState().getBlock() instanceof PennantBlock ? PENNANT : BANNER);
         }
         return Optional.empty();
     }

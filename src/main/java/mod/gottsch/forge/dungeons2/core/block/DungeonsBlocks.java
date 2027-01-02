@@ -145,6 +145,15 @@ public class DungeonsBlocks {
     public static final RegistryObject<Block> SQUARE_TAPESTRY_MARKER = Registration.BLOCKS.register(
             "square_tapestry_marker", () -> new SquareTapestryBlock(tapestryMarkerProperties()));
 
+    /**
+     * The banner and pennant authoring markers, hung as Dungeon Blocks' own are. {@code dungeons2:banners}
+     * turns all of a room's into one design, unless a marker lists its own.
+     */
+    public static final RegistryObject<Block> BANNER_MARKER = Registration.BLOCKS.register(
+            "banner_marker", () -> new BannerMarkerBlock(tapestryMarkerProperties()));
+    public static final RegistryObject<Block> PENNANT_MARKER = Registration.BLOCKS.register(
+            "pennant_marker", () -> new PennantMarkerBlock(tapestryMarkerProperties()));
+
     private static BlockBehaviour.Properties tapestryMarkerProperties() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).strength(0.8F).sound(SoundType.WOOL)
                 .noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).noLootTable();

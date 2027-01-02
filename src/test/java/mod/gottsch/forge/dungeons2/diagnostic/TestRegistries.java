@@ -322,6 +322,14 @@ public final class TestRegistries {
                 new ResourceLocation(Dungeons.MOD_ID, Registration.TAPESTRIES_PROCESSOR_NAME),
                 tapestryType);
 
+        StructureProcessorType<?>[] bannerSelf = new StructureProcessorType<?>[1];
+        Codec<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.BannerMarkerProcessor> bannerCodec = mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.BannerMarkerProcessor.codec(() -> bannerSelf[0]);
+        StructureProcessorType<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.BannerMarkerProcessor> bannerType = () -> bannerCodec;
+        bannerSelf[0] = bannerType;
+        Registry.register(registry,
+                new ResourceLocation(Dungeons.MOD_ID, Registration.BANNERS_PROCESSOR_NAME),
+                bannerType);
+
         StructureProcessorType<?>[] pedestalSelf = new StructureProcessorType<?>[1];
         Codec<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PedestalLootProcessor> pedestalCodec =
                 mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PedestalLootProcessor.codec(() -> pedestalSelf[0]);

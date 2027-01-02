@@ -93,6 +93,16 @@ public class DungeonsBlockEntities {
 					() -> BlockEntityType.Builder.of(SarcophagusMarkerBlockEntity::new,
 							DungeonsBlocks.SARCOPHAGUS_MARKER.get()).build(null));
 
+	/** One class for both, under a type each. See {@link BannerMarkerBlockEntity}. */
+	public static final RegistryObject<BlockEntityType<BannerMarkerBlockEntity>> BANNER_MARKER =
+			Registration.BLOCK_ENTITIES.register("banner_marker",
+					() -> BlockEntityType.Builder.of(BannerMarkerBlockEntity::new,
+							DungeonsBlocks.BANNER_MARKER.get()).build(null));
+	public static final RegistryObject<BlockEntityType<BannerMarkerBlockEntity>> PENNANT_MARKER =
+			Registration.BLOCK_ENTITIES.register("pennant_marker",
+					() -> BlockEntityType.Builder.of(BannerMarkerBlockEntity::new,
+							DungeonsBlocks.PENNANT_MARKER.get()).build(null));
+
 	/** The Mining Chest. A vanilla chest entity under its own type, for its own renderer. */
 	public static final RegistryObject<BlockEntityType<MiningChestBlockEntity>> MINING_CHEST =
 			Registration.BLOCK_ENTITIES.register("mining_chest",

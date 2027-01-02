@@ -1,0 +1,42 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "cloth": "dungeons2:block/banner_marker",
+    "particle": "dungeons2:block/banner_marker"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        15
+      ],
+      "to": [
+        13,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            7.0,
+            5.0,
+            15.0
+          ],
+          "texture": "#cloth"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            7.0,
+            0.0,
+            15.0
+          ],
+          "texture": "#cloth"
+        }
+      }
+    }
+  ]
+}

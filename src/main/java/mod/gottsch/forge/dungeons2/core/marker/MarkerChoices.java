@@ -17,6 +17,10 @@
  */
 package mod.gottsch.forge.dungeons2.core.marker;
 
+import mod.gottsch.forge.dungeonblocks.core.block.DungeonBannerBlock;
+import mod.gottsch.forge.dungeonblocks.core.block.PennantBlock;
+import mod.gottsch.forge.dungeons2.core.block.BannerMarkerBlock;
+import mod.gottsch.forge.dungeons2.core.block.PennantMarkerBlock;
 import mod.gottsch.forge.dungeons2.core.enums.DungeonMotif;
 import mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.SpawnerMarkerProcessor;
 import mod.gottsch.forge.gottschcore.mobset.MobSetDataRegistry;
@@ -25,6 +29,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -35,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -56,6 +62,8 @@ public record MarkerChoices(Map<String, List<String>> lists, List<SpawnerPool> s
     public static final String MOTIFS = "motifs";
     public static final String MOBS = "mobs";
     public static final String POTS = "pots";
+    public static final String BANNERS = "banners";
+    public static final String PENNANTS = "pennants";
     public static final String EFFECTS = "effects";
     public static final String SPAWNER_TYPES = "spawner_types";
 
@@ -93,6 +101,8 @@ public record MarkerChoices(Map<String, List<String>> lists, List<SpawnerPool> s
                 .map(entry -> entry.getKey().location())));
         lists.put(POTS, sorted(ForgeRegistries.ENTITY_TYPES.getKeys().stream()
                 .filter(id -> id.getNamespace().equals("dungeonblocks") && !id.getPath().endsWith("_shard"))));
+        lists.put(BANNERS, blocks(block -> block instanceof DungeonBannerBlock && !(block instanceof BannerMarkerBlock)));
+        lists.put(PENNANTS, blocks(block -> block instanceof PennantBlock && !(block instanceof PennantMarkerBlock)));
         lists.put(EFFECTS, sorted(ForgeRegistries.MOB_EFFECTS.getKeys().stream()));
         lists.put(SPAWNER_TYPES, List.of("proximity", "vanilla"));
         return new MarkerChoices(lists, pools);
@@ -100,6 +110,11 @@ public record MarkerChoices(Map<String, List<String>> lists, List<SpawnerPool> s
 
     private static ResourceLocation mobSetId(ResourceLocation file) {
         return file.withPath(path -> path.substring(MOB_SET_FOLDER.length() + 1, path.length() - JSON.length()));
+    }
+
+    private static List<String> blocks(Predicate<Block> wanted) {
+        return sorted(ForgeRegistries.BLOCKS.getEntries().stream().filter(entry -> wanted.test(entry.getValue()))
+                .map(entry -> entry.getKey().location()));
     }
 
     private static List<String> sorted(Stream<?> ids) {

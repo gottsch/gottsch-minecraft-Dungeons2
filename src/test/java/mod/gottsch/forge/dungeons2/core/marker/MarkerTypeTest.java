@@ -19,6 +19,7 @@ package mod.gottsch.forge.dungeons2.core.marker;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import mod.gottsch.forge.dungeons2.core.block.entity.BannerMarkerBlockEntity;
 import mod.gottsch.forge.dungeons2.core.block.entity.ChestMarkerBlockEntity;
 import mod.gottsch.forge.dungeons2.core.block.entity.PotMarkerBlockEntity;
 import mod.gottsch.forge.dungeons2.core.block.entity.SarcophagusMarkerBlockEntity;
@@ -56,10 +57,12 @@ class MarkerTypeTest {
             MarkerType.SPAWNER, SpawnerMarkerBlockEntity.class,
             MarkerType.CHEST, ChestMarkerBlockEntity.class,
             MarkerType.POT, PotMarkerBlockEntity.class,
-            MarkerType.SARCOPHAGUS, SarcophagusMarkerBlockEntity.class);
+            MarkerType.SARCOPHAGUS, SarcophagusMarkerBlockEntity.class,
+            MarkerType.BANNER, BannerMarkerBlockEntity.class,
+            MarkerType.PENNANT, BannerMarkerBlockEntity.class);
 
-    /** Keys inside a pot's variants and effects, not options of their own. */
-    private static final Set<String> NESTED = Set.of("entity", "weight", "effect", "amplifier", "duration");
+    /** Keys inside variants and effects, not options of their own. */
+    private static final Set<String> NESTED = Set.of("entity", "block", "weight", "effect", "amplifier", "duration");
 
     private static CompoundTag tag(String snbt) throws Exception {
         return TagParser.parseTag(snbt);
@@ -172,6 +175,11 @@ class MarkerTypeTest {
         assertEquals(tag("{variants:[{entity:'dungeonblocks:stone_pot',weight:3},{entity:'dungeonblocks:pot',weight:1}]}"), tag);
         assertEquals(text, pots.format(tag));
         assertEquals(List.of("dungeonblocks:stone_pot", "dungeonblocks:pot"), pots.ids(text));
+
+        MarkerOption banners = option(MarkerType.BANNER, "variants");
+        tag.put("variants", banners.parse("dungeonblocks:orc_banner x2").orElseThrow());
+        assertEquals(tag("{variants:[{block:'dungeonblocks:orc_banner',weight:2}]}"), tag);
+        assertEquals("dungeonblocks:orc_banner x2", banners.format(tag));
 
         MarkerOption effects = option(MarkerType.POT, "effects");
         tag.put("effects", effects.parse("minecraft:poison 1 100, minecraft:speed").orElseThrow());

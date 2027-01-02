@@ -1017,6 +1017,58 @@
         { "potion": "minecraft:harming", "weight": 2 }
       ]
     },
+    // dungeons2:banners: hangs banners and pennants where a template has their markers. The room draws
+    // one design and all its markers hang that one. A real banner in a template is left as it is.
+    {
+      "processor_type": "dungeons2:banners",
+      "designs": [
+        {
+          "weight": 3,
+          "banners": [
+            { "block": "dungeonblocks:orc_banner", "weight": 1 },
+            { "block": "dungeonblocks:tattered_orc_banner", "weight": 3 },
+            { "block": "dungeonblocks:bloodstained_orc_banner", "weight": 2 }
+          ],
+          "pennants": [ { "block": "dungeonblocks:orc_pennant", "weight": 1 } ]
+        },
+        {
+          "weight": 3,
+          "banners": [
+            { "block": "dungeonblocks:undead_banner", "weight": 1 },
+            { "block": "dungeonblocks:tattered_undead_banner", "weight": 3 },
+            { "block": "dungeonblocks:bloodstained_undead_banner", "weight": 2 }
+          ],
+          "pennants": [ { "block": "dungeonblocks:undead_pennant", "weight": 1 } ]
+        },
+        {
+          "weight": 2,
+          "banners": [
+            { "block": "dungeonblocks:plague_banner", "weight": 1 },
+            { "block": "dungeonblocks:tattered_plague_banner", "weight": 3 },
+            { "block": "dungeonblocks:bloodstained_plague_banner", "weight": 2 }
+          ],
+          "pennants": [ { "block": "dungeonblocks:plague_pennant", "weight": 1 } ]
+        },
+        {
+          "weight": 2,
+          "banners": [
+            { "block": "dungeonblocks:cult_banner", "weight": 1 },
+            { "block": "dungeonblocks:tattered_cult_banner", "weight": 3 },
+            { "block": "dungeonblocks:bloodstained_cult_banner", "weight": 2 }
+          ],
+          "pennants": [ { "block": "dungeonblocks:cult_pennant", "weight": 1 } ]
+        },
+        {
+          "weight": 2,
+          "banners": [
+            { "block": "dungeonblocks:dungeon_banner", "weight": 1 },
+            { "block": "dungeonblocks:grimy_banner", "weight": 3 },
+            { "block": "dungeonblocks:tattered_banner", "weight": 2 }
+          ],
+          "pennants": [ { "block": "dungeonblocks:dungeon_pennant", "weight": 1 } ]
+        }
+      ]
+    },
     // dungeons2:tapestries: hangs one of these where a template has a tapestry marker, one entry per
     // marker size. A real tapestry in a template is left as it is.
     {

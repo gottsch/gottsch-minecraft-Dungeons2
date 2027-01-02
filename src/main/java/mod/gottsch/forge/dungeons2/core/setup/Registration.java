@@ -334,6 +334,18 @@ public class Registration {
 				return () -> codec;
 			});
 
+	/** Registry name of {@code BannerMarkerProcessor} under this mod's namespace. */
+	public static final String BANNERS_PROCESSOR_NAME = "banners";
+
+	/** Turns banner and pennant markers into the room's banners. See {@code BannerMarkerProcessor}. */
+	public static final RegistryObject<StructureProcessorType<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.BannerMarkerProcessor>> BANNERS_PROCESSOR =
+			STRUCTURE_PROCESSORS.register(BANNERS_PROCESSOR_NAME, () -> {
+				Codec<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.BannerMarkerProcessor> codec =
+						mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.BannerMarkerProcessor
+								.codec(() -> Registration.BANNERS_PROCESSOR.get());
+				return () -> codec;
+			});
+
 	/** Registry name of {@code PedestalLootProcessor} under this mod's namespace. */
 	public static final String PEDESTAL_LOOT_PROCESSOR_NAME = "pedestal_loot";
 

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,half=upper": {
+      "model": "dungeons2:block/banner_marker_upper"
+    },
+    "facing=north,half=lower": {
+      "model": "dungeons2:block/banner_marker_lower"
+    },
+    "facing=east,half=upper": {
+      "model": "dungeons2:block/banner_marker_upper",
+      "y": 90
+    },
+    "facing=east,half=lower": {
+      "model": "dungeons2:block/banner_marker_lower",
+      "y": 90
+    },
+    "facing=south,half=upper": {
+      "model": "dungeons2:block/banner_marker_upper",
+      "y": 180
+    },
+    "facing=south,half=lower": {
+      "model": "dungeons2:block/banner_marker_lower",
+      "y": 180
+    },
+    "facing=west,half=upper": {
+      "model": "dungeons2:block/banner_marker_upper",
+      "y": 270
+    },
+    "facing=west,half=lower": {
+      "model": "dungeons2:block/banner_marker_lower",
+      "y": 270
+    }
+  }
+}
