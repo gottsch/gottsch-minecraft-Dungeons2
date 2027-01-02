@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Setup screens for room markers.** In creative, right-click a spawner, chest, pot, sarcophagus, banner or pennant marker to set its options.
 - **Banner and pennant markers.** They become random banners and pennants, all of one design in each room.
 
+### Requirements
+- GottschCore 2.12.0+.
+
 ## [3.1.0] - 2027-01-02
 
 ### Added

@@ -119,7 +119,7 @@ dependencies {
     // The userdev artifact is a special name and will get all sorts of transformations applied to it.
     //minecraft "net.minecraftforge:forge:${mc_version}-${forge_version}"
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-	implementation fg.deobf("gottsch:gottschcore:1.20.1-2.11.0")
+	implementation fg.deobf("gottsch:gottschcore:1.20.1-2.12.0")
     implementation fg.deobf("gottsch:dungeonblocks:1.20.1-3.3.0")
     // Gottsch Books, nested in the jar (lore books found in dungeon loot): Forge loads the highest
     // nested/installed copy that fits every range. REQUIRED, not optional, because a loot table that

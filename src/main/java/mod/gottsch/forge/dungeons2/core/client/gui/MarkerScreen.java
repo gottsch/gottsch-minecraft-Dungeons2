@@ -26,12 +26,21 @@ import mod.gottsch.forge.dungeons2.core.marker.WeightedId;
 import mod.gottsch.forge.dungeons2.core.network.DungeonsNetwork;
 import mod.gottsch.forge.dungeons2.core.network.OpenMarkerMessage;
 import mod.gottsch.forge.dungeons2.core.network.SaveMarkerMessage;
+import mod.gottsch.forge.gottschcore.client.gui.CardList;
+import mod.gottsch.forge.gottschcore.client.gui.Choice;
+import mod.gottsch.forge.gottschcore.client.gui.FlatButton;
+import mod.gottsch.forge.gottschcore.client.gui.Look;
+import mod.gottsch.forge.gottschcore.client.gui.PanelPlace;
+import mod.gottsch.forge.gottschcore.client.gui.PanelScreen;
+import mod.gottsch.forge.gottschcore.client.gui.PickListScreen;
+import mod.gottsch.forge.gottschcore.client.gui.TextBox;
+import mod.gottsch.forge.gottschcore.client.gui.Theme;
+import mod.gottsch.forge.gottschcore.client.gui.Toggle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -46,6 +55,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -60,6 +70,9 @@ import java.util.function.Supplier;
  */
 public final class MarkerScreen extends PanelScreen {
 
+    private static final Theme THEME = DungeonsTheme.OBSIDIAN;
+    /** Shared by all markers, until the game is closed. */
+    private static final PanelPlace PLACE = PanelPlace.untilClosed();
     private static final int WIDTH = 290;
     /** From one card to the next. */
     private static final int ROW = 20;
@@ -91,7 +104,7 @@ public final class MarkerScreen extends PanelScreen {
     private boolean hasMouseMoved;
 
     public MarkerScreen(BlockPos pos, MarkerType type, CompoundTag options, MarkerChoices choices) {
-        super(Component.translatable("block.dungeons2." + type.id() + "_marker"));
+        super(Component.translatable("block.dungeons2." + type.id() + "_marker"), THEME, PLACE);
         this.pos = pos;
         this.type = type;
         this.choices = choices;
@@ -123,7 +136,7 @@ public final class MarkerScreen extends PanelScreen {
         int below = (hasPreview() ? PREVIEW + 3 : 0) + 5 + Look.CONTROL + Look.MARGIN;
         // as high as the longest page needs, so that it does not jump from one page to the next
         int longest = type.pages().stream().mapToInt(MarkerScreen::roomFor).max().orElse(0);
-        place(WIDTH, above + CardList.heightFor(longest, ROW) + below);
+        fit(WIDTH, above + CardList.heightFor(longest, ROW) + below);
 
         int x = left + Look.MARGIN;
         int inner = panelWidth - 2 * Look.MARGIN;
@@ -131,7 +144,7 @@ public final class MarkerScreen extends PanelScreen {
             int tabWidth = inner / type.pages().size();
             for (int i = 0; i < type.pages().size(); i++) {
                 int number = i;
-                FlatButton tab = addRenderableWidget(new FlatButton(x + i * tabWidth, top + headingHeight() + 2,
+                FlatButton tab = addRenderableWidget(new FlatButton(THEME, x + i * tabWidth, top + headingHeight() + 2,
                         i == type.pages().size() - 1 ? inner - i * tabWidth : tabWidth, TAB, FlatButton.Kind.TAB,
                         Component.translatable("gui.dungeons2.marker.page." + type.pages().get(i).id()), button -> {
                             page = number;
@@ -142,7 +155,7 @@ public final class MarkerScreen extends PanelScreen {
             }
         }
         int listTop = top + above;
-        list = addWidget(new CardList<>(minecraft, x, listTop, inner, panelHeight - above - below, ROW,
+        list = addRenderableWidget(new CardList<>(minecraft, x, listTop, inner, panelHeight - above - below, ROW,
                 rows(type.pages().get(page))));
         list.setScrollAmount(showsEnd ? Integer.MAX_VALUE : scroll);
         showsEnd = false;
@@ -150,22 +163,22 @@ public final class MarkerScreen extends PanelScreen {
         int footer = top + panelHeight - Look.MARGIN - Look.CONTROL;
         if (hasPreview()) {
             previewTop = footer - 5 - PREVIEW;
-            addRenderableWidget(new FlatButton(x + inner - 50, previewTop + 5, 45, Look.CONTROL + 1,
+            addRenderableWidget(new FlatButton(THEME, x + inner - 50, previewTop + 5, 45, Look.CONTROL + 1,
                     FlatButton.Kind.PLAIN, Component.translatable("gui.dungeons2.marker.change"),
                     button -> minecraft.setScreen(new PickListScreen(this,
-                            Component.translatable("gui.dungeons2.marker.preview_list"),
+                            Component.translatable("gui.dungeons2.marker.preview_list"), THEME, PLACE,
                             choices.spawnerPools().stream().map(SpawnerPool::list).toList(), pool().list(),
                             name -> previewList = name))));
         }
         int third = (inner - 2 * Look.GAP) / 3;
-        addRenderableWidget(new FlatButton(x, footer, third, Look.CONTROL, FlatButton.Kind.PLAIN,
+        addRenderableWidget(new FlatButton(THEME, x, footer, third, Look.CONTROL, FlatButton.Kind.PLAIN,
                 Component.translatable("gui.dungeons2.marker.clear"), button -> {
                     values.replaceAll((key, value) -> "");
                     rebuildWidgets();
                 }));
-        addRenderableWidget(new FlatButton(x + third + Look.GAP, footer, third, Look.CONTROL, FlatButton.Kind.PLAIN,
+        addRenderableWidget(new FlatButton(THEME, x + third + Look.GAP, footer, third, Look.CONTROL, FlatButton.Kind.PLAIN,
                 CommonComponents.GUI_CANCEL, button -> onClose()));
-        save = addRenderableWidget(new FlatButton(x + 2 * (third + Look.GAP), footer, inner - 2 * (third + Look.GAP),
+        save = addRenderableWidget(new FlatButton(THEME, x + 2 * (third + Look.GAP), footer, inner - 2 * (third + Look.GAP),
                 Look.CONTROL, FlatButton.Kind.PRIMARY, Component.translatable("gui.dungeons2.marker.save"),
                 button -> save()));
         refresh();
@@ -222,27 +235,18 @@ public final class MarkerScreen extends PanelScreen {
             isStale = false;
             rebuildWidgets();
         }
-        list.children().forEach(Row::tick);
-    }
-
-    /** A box in another row would otherwise keep its cursor: each row tracks only its own focus. */
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        list.children().forEach(row -> row.setFocused(null));
-        return super.mouseClicked(mouseX, mouseY, button);
+        super.tick();
     }
 
     // ------------------------------------------------------------------ drawing it
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void drawContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (restX < 0) {
             restX = mouseX;
             restY = mouseY;
         }
         hasMouseMoved |= mouseX != restX || mouseY != restY;
-        renderPanel(graphics, mouseX, mouseY);
-        list.render(graphics, mouseX, mouseY, partialTick);
         int x = left + Look.MARGIN;
         int inner = panelWidth - 2 * Look.MARGIN;
         if (hasPreview()) {
@@ -250,7 +254,6 @@ public final class MarkerScreen extends PanelScreen {
         }
         int line = top + panelHeight - Look.MARGIN - Look.CONTROL - 3;
         graphics.fill(x, line, x + inner, line + 1, Look.FRAME);
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private SpawnerPool pool() {
@@ -265,7 +268,7 @@ public final class MarkerScreen extends PanelScreen {
                 && choices.list(MarkerChoices.MOB_SETS).contains(answer.mobSet());
         Look.box(graphics, x, previewTop, inner, PREVIEW, Look.CARD);
         graphics.fill(x, previewTop + 2, x + 2, previewTop + PREVIEW - 2,
-                isFine ? Look.ACCENT : 0xFF000000 | Look.BAD);
+                isFine ? THEME.accent() : 0xFF000000 | Look.BAD);
         String list = brief(pool().list());
         int room = inner - 62;
         drawCut(graphics, Component.translatable("gui.dungeons2.marker.releases", brief(answer.mobSet())), x + 6,
@@ -283,9 +286,7 @@ public final class MarkerScreen extends PanelScreen {
     }
 
     private void drawCut(GuiGraphics graphics, Component text, int x, int y, int room, int rgb) {
-        String all = text.getString();
-        graphics.drawString(font, font.width(all) <= room ? all
-                : font.plainSubstrByWidth(all, room - font.width("...")) + "...", x, y, rgb, false);
+        graphics.drawString(font, Look.fit(font, text, room), x, y, rgb, false);
     }
 
     /**
@@ -318,34 +319,24 @@ public final class MarkerScreen extends PanelScreen {
             return "gui.dungeons2.marker." + type.id() + "." + option.key();
         }
 
-        private void tick() {
-            for (AbstractWidget widget : widgets) {
-                if (widget instanceof EditBox box) {
-                    box.tick();
-                }
-            }
-        }
-
         @Override
         public void render(GuiGraphics graphics, int index, int rowTop, int rowLeft, int rowWidth, int rowHeight,
                            int mouseX, int mouseY, boolean hovered, float partialTick) {
             Look.box(graphics, rowLeft, rowTop, rowWidth, CARD, Look.CARD);
             if (!value().isBlank()) {
-                graphics.fill(rowLeft, rowTop + 2, rowLeft + 2, rowTop + CARD - 2, Look.ACCENT);
+                graphics.fill(rowLeft, rowTop + 2, rowLeft + 2, rowTop + CARD - 2, THEME.accent());
             }
-            // What is scrolled out of sight must not light up under the mouse.
-            boolean isOver = list.isMouseOver(mouseX, mouseY);
             int controls = widgets.stream().mapToInt(widget -> widget.getWidth() + gap).sum() - gap;
             int x = rowLeft + rowWidth - 4 - controls;
             int firstX = x;
             drawCut(graphics, label(), rowLeft + 6, rowTop + 5, firstX - rowLeft - 10, labelColor());
             for (AbstractWidget widget : widgets) {
                 widget.setPosition(x, rowTop + (CARD - widget.getHeight()) / 2);
-                widget.render(graphics, isOver ? mouseX : -1, isOver ? mouseY : -1, partialTick);
+                widget.render(graphics, mouseX, mouseY, partialTick);
                 x += widget.getWidth() + gap;
             }
             // The mouse starts in the middle, where a tooltip would cover the options unasked.
-            if (hovered && isOver && hasMouseMoved && mouseX < firstX) {
+            if (hovered && hasMouseMoved && mouseX < firstX) {
                 setTooltipForNextRenderPass(tooltip());
             }
         }
@@ -375,7 +366,7 @@ public final class MarkerScreen extends PanelScreen {
             super(option);
             this.index = index;
             less = stepButton("-", -1);
-            FlatButton remove = new FlatButton(0, 0, STEP, Look.CONTROL, FlatButton.Kind.PLAIN,
+            FlatButton remove = new FlatButton(THEME, STEP, FlatButton.Kind.PLAIN,
                     Component.literal("x"), button -> remove());
             remove.setTooltip(Tooltip.create(Component.translatable("gui.dungeons2.marker.remove")));
             widgets.add(new Readout(32, false, () -> entry().share(entries())));
@@ -399,7 +390,7 @@ public final class MarkerScreen extends PanelScreen {
         }
 
         private FlatButton stepButton(String sign, int direction) {
-            return new FlatButton(0, 0, STEP, Look.CONTROL, FlatButton.Kind.PLAIN, Component.literal(sign), button -> {
+            return new FlatButton(THEME, STEP, FlatButton.Kind.PLAIN, Component.literal(sign), button -> {
                 if (!isGone()) {
                     List<WeightedId> changed = entries();
                     changed.set(index, entry().stepped(hasShiftDown() ? 10 * direction : direction));
@@ -463,7 +454,7 @@ public final class MarkerScreen extends PanelScreen {
 
         private AddRow(MarkerOption option) {
             super(option);
-            widgets.add(new FlatButton(0, 0, 80, Look.CONTROL, FlatButton.Kind.PLAIN,
+            widgets.add(new FlatButton(THEME, 80, FlatButton.Kind.PLAIN,
                     Component.translatable(langKey() + ".add"), button -> add()));
         }
 
@@ -471,7 +462,7 @@ public final class MarkerScreen extends PanelScreen {
         private void add() {
             List<WeightedId> entries = WeightedId.read(value());
             List<String> taken = entries.stream().map(WeightedId::id).toList();
-            minecraft.setScreen(new PickListScreen(MarkerScreen.this, Component.translatable(langKey() + ".add"),
+            minecraft.setScreen(new PickListScreen(MarkerScreen.this, Component.translatable(langKey() + ".add"), THEME, PLACE,
                     choices.list(option.choices()).stream().filter(id -> !taken.contains(id)).toList(), "", id -> {
                         entries.add(new WeightedId(id, 1));
                         values.put(option.key(), WeightedId.write(entries));
@@ -540,7 +531,8 @@ public final class MarkerScreen extends PanelScreen {
             super(option);
             this.label = Component.translatable(langKey());
             switch (option.kind()) {
-                case FLAG -> widgets.add(new Toggle(!value().isEmpty(), on -> set(option, on ? MarkerOption.ON : "")));
+                case FLAG -> widgets.add(new Toggle(THEME, 0, 0, () -> !value().isEmpty(),
+                        on -> set(option, on ? MarkerOption.ON : "")));
                 case TRISTATE -> addChoices(List.of("", MarkerOption.ON, MarkerOption.OFF));
                 case CYCLE -> {
                     List<String> offered = new ArrayList<>(List.of(""));
@@ -556,7 +548,7 @@ public final class MarkerScreen extends PanelScreen {
                 default -> {
                     gap = Look.GAP;
                     widgets.add(box(FIELD));
-                    widgets.add(new FlatButton(0, 0, 16, Look.CONTROL, FlatButton.Kind.PLAIN,
+                    widgets.add(new FlatButton(THEME, 16, FlatButton.Kind.PLAIN,
                             Component.literal("..."), button -> pick()));
                 }
             }
@@ -574,16 +566,25 @@ public final class MarkerScreen extends PanelScreen {
 
         private void addChoices(List<String> offered) {
             gap = 0;
-            widgets.addAll(Choice.row(font, offered, value -> switch (value) {
-                case "" -> Component.translatable("gui.dungeons2.marker.default");
-                case MarkerOption.ON -> CommonComponents.GUI_YES;
-                case MarkerOption.OFF -> CommonComponents.GUI_NO;
-                default -> Component.translatableWithFallback("gui.dungeons2.marker.value." + value, value);
-            }, this::value, value -> set(option, value)));
+            widgets.addAll(Choice.row(font, offered.stream().map(this::choice).toList()));
+        }
+
+        /** Blank is no setting, so choosing it is shown quietly. */
+        private Choice.Option choice(String offered) {
+            BooleanSupplier isChosen = () -> value().equals(offered);
+            Runnable choose = () -> set(option, offered);
+            return switch (offered) {
+                case "" -> Choice.Option.quiet(Component.translatable("gui.dungeons2.marker.default"), null,
+                        isChosen, choose);
+                case MarkerOption.ON -> Choice.Option.of(THEME, CommonComponents.GUI_YES, null, isChosen, choose);
+                case MarkerOption.OFF -> Choice.Option.of(THEME, CommonComponents.GUI_NO, null, isChosen, choose);
+                default -> Choice.Option.of(THEME, Component.translatableWithFallback(
+                        "gui.dungeons2.marker.value." + offered, offered), null, isChosen, choose);
+            };
         }
 
         private TextBox box(int boxWidth) {
-            TextBox box = new TextBox(font, boxWidth, Look.CONTROL, label);
+            TextBox box = new TextBox(THEME, font, boxWidth, Look.CONTROL, label);
             box.setMaxLength(2048);
             box.setHint(Component.translatable("gui.dungeons2.marker.unset")
                     .withStyle(style -> style.withColor(Look.FAINT)));
@@ -598,13 +599,13 @@ public final class MarkerScreen extends PanelScreen {
         }
 
         private FlatButton stepButton(String sign, TextBox box, int direction) {
-            return new FlatButton(0, 0, STEP, Look.CONTROL, FlatButton.Kind.PLAIN, Component.literal(sign),
+            return new FlatButton(THEME, STEP, FlatButton.Kind.PLAIN, Component.literal(sign),
                     button -> box.setValue(option.stepped(box.getValue(), hasShiftDown() ? 10 * direction : direction)));
         }
 
         private void pick() {
             String value = value();
-            minecraft.setScreen(new PickListScreen(MarkerScreen.this, label, choices.list(option.choices()),
+            minecraft.setScreen(new PickListScreen(MarkerScreen.this, label, THEME, PLACE, choices.list(option.choices()),
                     option.isList() ? "" : value, id -> values.put(option.key(),
                             option.isList() && !value.isBlank() ? value.trim() + ", " + id : id)));
         }
