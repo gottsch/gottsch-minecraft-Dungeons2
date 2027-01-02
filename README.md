@@ -22,7 +22,7 @@ Version 3.0.0 is a ground-up rewrite, built on Minecraft's own structure system.
 
 ## Requirements
 
-Gottsch's Dungeons 3.1.0 runs on **Forge 1.20.1**, on both the client and the server.
+Gottsch's Dungeons 3.2.0 runs on **Forge 1.20.1**, on both the client and the server.
 
 | Mod | Version | |
 |---|---|---|

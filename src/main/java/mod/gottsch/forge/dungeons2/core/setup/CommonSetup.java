@@ -128,6 +128,7 @@ public class CommonSetup {
 		// Advancement criteria (for the mood biomes). Vanilla's trigger map is a plain HashMap, so on the
 		// main thread rather than from the (parallel) mod constructor; datapacks load after this.
 		event.enqueueWork(mod.gottsch.forge.dungeons2.core.advancement.DungeonsTriggers::register);
+		event.enqueueWork(mod.gottsch.forge.dungeons2.core.network.DungeonsNetwork::register);
 		wireRangedAttacks();
 		wireGroundSlam();
 		// add mod specific logging

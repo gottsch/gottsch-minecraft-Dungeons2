@@ -26,6 +26,7 @@ import mod.gottsch.forge.dungeons2.core.block.entity.SpawnerMarkerBlockEntity;
 import mod.gottsch.forge.dungeons2.core.config.Codecs;
 import mod.gottsch.forge.dungeons2.core.config.MobRange;
 import mod.gottsch.forge.dungeons2.core.config.SpawnerConfig;
+import mod.gottsch.forge.dungeons2.core.marker.SpawnerPool;
 import mod.gottsch.forge.dungeons2.core.event.EchelonSpawnEvent;
 import mod.gottsch.forge.dungeons2.core.util.VanillaSpawnerNbt;
 import mod.gottsch.forge.gottschcore.mobset.MobSetDataRegistry;
@@ -257,6 +258,20 @@ public class SpawnerMarkerProcessor extends StructureProcessor implements LevelI
         this.ignoreLight = ignoreLight;
         this.roleMobSets = Map.copyOf(roleMobSets);
         this.mobSetSwaps = Map.copyOf(mobSetSwaps);
+    }
+
+    /** What this processor answers a marker with, for the marker setup screen. */
+    public SpawnerPool describe(ResourceLocation list) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString(SpawnerPool.LIST, list.toString());
+        tag.putString(SpawnerPool.MOB_SET, mobSet.toString());
+        bossMobSet.ifPresent(set -> tag.putString(SpawnerPool.BOSS, set.toString()));
+        escortMobSet.ifPresent(set -> tag.putString(SpawnerPool.ESCORT, set.toString()));
+        rangedEscortMobSet.ifPresent(set -> tag.putString(SpawnerPool.RANGED, set.toString()));
+        CompoundTag roles = new CompoundTag();
+        roleMobSets.forEach((role, set) -> roles.putString(role, set.toString()));
+        tag.put(SpawnerPool.ROLES, roles);
+        return new SpawnerPool(tag);
     }
 
     /** The tier's boss set, if this list names one. Read at planning time to draw the boss. */
