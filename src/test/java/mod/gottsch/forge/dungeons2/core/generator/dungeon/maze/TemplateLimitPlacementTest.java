@@ -62,6 +62,7 @@ class TemplateLimitPlacementTest {
      */
     private static final class CountingAssembler implements DungeonStackPlanner.RoomAssembler {
         private final List<String> committed = new ArrayList<>();
+        private final Map<Integer, Integer> committedPerFloor = new java.util.HashMap<>();
         /** Every floorIndex the planner asked for -- the strata's contract, see the test below. */
         private final List<Integer> floorsAsked = new ArrayList<>();
         private final List<String> only;
@@ -80,10 +81,15 @@ class TemplateLimitPlacementTest {
             Rectangle2D footprint = new Rectangle2D(worldX, worldZ, 7, 7);
             if (commit) {
                 committed.add(id);
+                committedPerFloor.merge(floorIndex, 1, Integer::sum);
             }
             return Optional.of(new DungeonStackPlanner.AssembledRoom(footprint,
                     List.of(new Coords2D(worldX, worldZ + 3), new Coords2D(worldX + 3, worldZ)),
                     List.of(), List.of(id)));
+        }
+
+        int mostOnOneFloor() {
+            return committedPerFloor.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         }
 
         int countOf(String id) {
@@ -171,6 +177,29 @@ class TemplateLimitPlacementTest {
         assertTrue(sawMoreThanOne > 0,
                 "no seed ever placed the template on two different floors, so this test cannot"
                         + " tell a per-floor cap from a per-dungeon one");
+    }
+
+    /** Two templates in one group are counted together: one between them, not one of each. */
+    @Test
+    void aGroupSharesOneCount() {
+        TemplateLimit alone = new TemplateLimit(Optional.of(1), Optional.empty());
+        TemplateLimit grouped = new TemplateLimit(Optional.of(1), Optional.empty(), Optional.of("library"));
+
+        int mostUngrouped = 0;
+        int mostGrouped = 0;
+        for (long seed = 0; seed < 30; seed++) {
+            CountingAssembler ungrouped = new CountingAssembler(List.of(ALPHA, BETA));
+            if (plan(seed, ungrouped, Map.of(ALPHA, alone, BETA, alone)).isPresent()) {
+                mostUngrouped = Math.max(mostUngrouped, ungrouped.mostOnOneFloor());
+            }
+            CountingAssembler assembler = new CountingAssembler(List.of(ALPHA, BETA));
+            if (plan(seed, assembler, Map.of(ALPHA, grouped, BETA, grouped)).isPresent()) {
+                mostGrouped = Math.max(mostGrouped, assembler.mostOnOneFloor());
+            }
+        }
+        assertEquals(1, mostGrouped, "a group capped at one per floor must place one between them");
+        assertEquals(2, mostUngrouped, "ungrouped, one of each should share a floor on some seed, or"
+                + " the assertion above proves nothing");
     }
 
     /** {@code maxPerDungeon: 0} keeps a template out entirely. */

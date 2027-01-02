@@ -298,6 +298,9 @@ Pools live under `data/dungeons2/worldgen/template_pool/transitions/<motif>/` (c
 `dungeons2:dry_single_pool_element` (the dry pool element), not `minecraft:single_pool_element`: the vanilla
 type waterlogs any stair or slab placed where the ground had water.
 
+An element may also name `extra_processors`: a second list, run after `processors`, for a room with blocks
+of its own. Every library names one, by its floor: `library_spruce_floor` or `library_dark_oak_floor`.
+
 | Pool | Role | Contents |
 |------|------|----------|
 | `dungeons2:transitions/<motif>/shaft_bottom` | **start pool** (what the planner assembles from, at the lower floor's plane) | Either a **complete, self-contained piece** with no outgoing joint — this is exactly what `ladder1.nbt`/`stairs_1.nbt` already are, registered here unchanged — or a **bottom segment**: `dungeons2:door` candidates at its own (lower) floor level + one **upward** assembly joint into that chain's own segment pool. |
@@ -2004,6 +2007,21 @@ drawn mob set's own `count` — tune a set's crowd size there, not per marker. T
 and `type` (`proximity` or `vanilla`) — spelled exactly as the finished spawner's own block-entity
 tag, so `/data get block` reads the same names before and after placement. A malformed value logs a
 `[D2-SPAWNER]` WARN and falls back to the pool rather than throwing on a worldgen thread.
+
+**A mage spawner states a role, not a set.** One hand-built room can land on any level, so it cannot
+name the right mage itself. Write `role` and each level's processor list answers it:
+
+```
+/data merge block <x> <y> <z> {role:"mage"}
+```
+
+The answer is the list's `role_mob_sets`, e.g. `"role_mob_sets": { "mage": "dungeons2:classic_mage" }`.
+Classic answers `mage` with `classic_lesser_mage` on level 1, `classic_mage` on levels 2-4 and
+`classic_greater_mage` on level 5, so a room has to be in the `mud`, `normal` and `deepslate` pools,
+each with its own processor list, to turn up on every level. A role outranks `mobSetName`. A role the
+list does not answer logs a `[D2-SPAWNER]` WARN and releases the list's ordinary set. The mage sets are
+made of **groups** (a leader with optional companions), which a `vanilla` cage cannot hold: leave `type`
+alone on a mage marker.
 
 **A boss spawner may also carry `pinnedMob`, and you never author it.** A dungeon's
 boss is drawn when the dungeon is PLANNED (so loot placed long before the fight can depend on it), and

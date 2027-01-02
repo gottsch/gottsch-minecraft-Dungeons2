@@ -305,6 +305,23 @@ public final class TestRegistries {
                 new ResourceLocation(Dungeons.MOD_ID, Registration.BARREL_LOOT_PROCESSOR_NAME),
                 barrelType);
 
+        StructureProcessorType<?>[] bottleSelf = new StructureProcessorType<?>[1];
+        Codec<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PotionBottleProcessor> bottleCodec =
+                mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PotionBottleProcessor.codec(() -> bottleSelf[0]);
+        StructureProcessorType<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PotionBottleProcessor> bottleType = () -> bottleCodec;
+        bottleSelf[0] = bottleType;
+        Registry.register(registry,
+                new ResourceLocation(Dungeons.MOD_ID, Registration.POTION_BOTTLES_PROCESSOR_NAME),
+                bottleType);
+
+        StructureProcessorType<?>[] tapestrySelf = new StructureProcessorType<?>[1];
+        Codec<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.TapestryMarkerProcessor> tapestryCodec = mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.TapestryMarkerProcessor.codec(() -> tapestrySelf[0]);
+        StructureProcessorType<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.TapestryMarkerProcessor> tapestryType = () -> tapestryCodec;
+        tapestrySelf[0] = tapestryType;
+        Registry.register(registry,
+                new ResourceLocation(Dungeons.MOD_ID, Registration.TAPESTRIES_PROCESSOR_NAME),
+                tapestryType);
+
         StructureProcessorType<?>[] pedestalSelf = new StructureProcessorType<?>[1];
         Codec<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PedestalLootProcessor> pedestalCodec =
                 mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PedestalLootProcessor.codec(() -> pedestalSelf[0]);

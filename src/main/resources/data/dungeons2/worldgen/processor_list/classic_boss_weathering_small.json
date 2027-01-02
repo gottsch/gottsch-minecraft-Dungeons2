@@ -43,9 +43,8 @@
     },
     {
       // Shaped blocks (stairs/slabs/walls) carry their properties across the substitution, which
-      // is the one thing this processor does that minecraft:rule cannot. Only square_stone_brick
-      // and minecraft:stone_bricks are here; left_/right_large_stone_brick are plain full cubes
-      // and live in the minecraft:rule processor below, exactly as in classic_weathering.
+      // is the one thing this processor does that minecraft:rule cannot. left_/right_large_stone_brick
+      // need that too, but have an aging processor of their own, after the rule ones.
       "processor_type": "dungeons2:aging",
       // 2, not 3: the deep-decay third stages are not carried over. Raise it if you author a
       // three-stage chain here -- a chain only ever applies as many stages as it lists, so this
@@ -320,48 +319,9 @@
     },
 
     {
-      // The two large stone bricks. Plain full cubes with no properties to carry, so a vanilla
-      // rule is the right tool -- see classic_weathering's long note on why they moved here.
-      // Rates match classic_weathering's so the boss room's stonework reads as the same age as
-      // the corridor outside its door.
+      // Plain cubes only. The large stone bricks have a facing, so they are aged further down.
       "processor_type": "minecraft:rule",
       "rules": [
-        {
-          "input_predicate": {
-            "predicate_type": "minecraft:random_block_match",
-            "block": "dungeonblocks:left_large_stone_brick",
-            "probability": 0.3
-          },
-          "location_predicate": { "predicate_type": "minecraft:always_true" },
-          "output_state": { "Name": "dungeonblocks:mossy_left_large_stone_brick" }
-        },
-        {
-          "input_predicate": {
-            "predicate_type": "minecraft:random_block_match",
-            "block": "dungeonblocks:left_large_stone_brick",
-            "probability": 0.14
-          },
-          "location_predicate": { "predicate_type": "minecraft:always_true" },
-          "output_state": { "Name": "minecraft:cobblestone" }
-        },
-        {
-          "input_predicate": {
-            "predicate_type": "minecraft:random_block_match",
-            "block": "dungeonblocks:right_large_stone_brick",
-            "probability": 0.3
-          },
-          "location_predicate": { "predicate_type": "minecraft:always_true" },
-          "output_state": { "Name": "dungeonblocks:mossy_right_large_stone_brick" }
-        },
-        {
-          "input_predicate": {
-            "predicate_type": "minecraft:random_block_match",
-            "block": "dungeonblocks:right_large_stone_brick",
-            "probability": 0.14
-          },
-          "location_predicate": { "predicate_type": "minecraft:always_true" },
-          "output_state": { "Name": "minecraft:cobblestone" }
-        },
         {
           "input_predicate": {
             "predicate_type": "minecraft:random_block_match",
@@ -401,6 +361,42 @@
           "output_state": {
             "Name": "minecraft:dirt"
           }
+        }
+      ]
+    },
+    {
+      // THE LARGE STONE BRICKS. Each is half of a brick two blocks long, and its facing is what makes
+      // the halves meet, so they need aging, which carries it across. As minecraft:rule entries every
+      // mossy one came out facing north. LargeBrickDirectionTest keeps them out of there.
+      //
+      // Dirt, not cobblestone: the cobblestone they used to turn into always went on to dirt in the
+      // rule processor above, so this is what the boss rooms have always shown. Mossy 30%, dirt 9.8%.
+      "processor_type": "dungeons2:aging",
+      "agings": 1,
+      "rules": [
+        {
+          "block": "dungeonblocks:left_large_stone_brick",
+          "output_blocks": [
+            { "block": "dungeonblocks:mossy_left_large_stone_brick", "probability": 0.3 }
+          ]
+        },
+        {
+          "block": "dungeonblocks:left_large_stone_brick",
+          "output_blocks": [
+            { "block": "minecraft:dirt", "probability": 0.14 }
+          ]
+        },
+        {
+          "block": "dungeonblocks:right_large_stone_brick",
+          "output_blocks": [
+            { "block": "dungeonblocks:mossy_right_large_stone_brick", "probability": 0.3 }
+          ]
+        },
+        {
+          "block": "dungeonblocks:right_large_stone_brick",
+          "output_blocks": [
+            { "block": "minecraft:dirt", "probability": 0.14 }
+          ]
         }
       ]
     },
@@ -565,6 +561,74 @@
       "processor_type": "dungeons2:barrel_loot",
       "loot_table": "dungeons2:barrels/classic"
     },
+    // The same for the furniture of a library, from its own table.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [
+        "dungeonblocks:library_cabinet", "dungeonblocks:book_coffer",
+        "dungeonblocks:dark_oak_desk", "dungeonblocks:spruce_desk",
+        "dungeonblocks:dark_oak_side_table", "dungeonblocks:spruce_side_table"
+      ],
+      "loot_table": "dungeons2:libraries/classic"
+    },
+    // The curio in a display case with no item of its own. The case rolls it a tick after it is placed.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [ "dungeonblocks:display_case" ],
+      "loot_table": "dungeons2:libraries/classic_display"
+    },
+    // dungeons2:potion_bottles: gives a template's potion bottle with no potion of its own a random
+    // one. For a bottle that must stay harmless, set its potion to minecraft:water.
+    {
+      "processor_type": "dungeons2:potion_bottles",
+      "entities": [
+        "dungeonblocks:big_red_potion", "dungeonblocks:big_yellow_potion",
+        "dungeonblocks:big_blue_potion", "dungeonblocks:big_green_potion",
+        "dungeonblocks:red_flask", "dungeonblocks:yellow_flask",
+        "dungeonblocks:blue_flask", "dungeonblocks:green_flask"
+      ],
+      "potions": [
+        { "potion": "minecraft:healing", "weight": 3 },
+        { "potion": "minecraft:regeneration", "weight": 3 },
+        { "potion": "minecraft:swiftness", "weight": 3 },
+        { "potion": "minecraft:strength", "weight": 2 },
+        { "potion": "minecraft:fire_resistance", "weight": 2 },
+        { "potion": "minecraft:night_vision", "weight": 2 },
+        { "potion": "minecraft:invisibility", "weight": 1 },
+        { "potion": "minecraft:poison", "weight": 3 },
+        { "potion": "minecraft:slowness", "weight": 3 },
+        { "potion": "minecraft:weakness", "weight": 3 },
+        { "potion": "minecraft:harming", "weight": 2 }
+      ]
+    },
+    // dungeons2:tapestries: hangs one of these where a template has a tapestry marker, one entry per
+    // marker size. A real tapestry in a template is left as it is.
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_hunt_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:hunt_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_dragon_tapestry", "weight": 6 },
+        { "block": "dungeonblocks:dragon_tapestry", "weight": 2 },
+        { "block": "dungeonblocks:worn_necromancer_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:necromancer_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:worn_summoning_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:summoning_tapestry", "weight": 3 }
+      ]
+    },
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:square_tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_tree_of_life_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:tree_of_life_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_celestial_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:celestial_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_shadow_king_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:shadow_king_tapestry", "weight": 3 }
+      ]
+    },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk
     // (/d2-generate, /place) never rolled its LootTable -- its block entity loaded before the
     // table was written. Schedules the roll; a no-op in ordinary generation. See the class doc.
@@ -583,6 +647,21 @@
       // against stale ground.
       // =====================================================================================
       "processor_type": "dungeons2:decoration_sweep",
+
+      // Furniture a player opens. Growth never clings to it, and no web fills the cell in front:
+      // either has to be broken before the furniture can be used. New storage furniture goes here.
+      "keep_clear": {
+        "blocks": [
+          "minecraft:barrel",
+          "dungeonblocks:library_cabinet",
+          "dungeonblocks:book_coffer",
+          "dungeonblocks:dark_oak_desk",
+          "dungeonblocks:spruce_desk",
+          "dungeonblocks:dark_oak_side_table",
+          "dungeonblocks:spruce_side_table",
+          "dungeonblocks:scroll_rack"
+        ]
+      },
 
       // wall_growth. Multiface, so this repairs FACE BY FACE: a patch wrapping a corner keeps the
       // faces whose walls survived and loses only the dead one.
@@ -668,6 +747,8 @@
           "minecraft:lantern",
           "minecraft:soul_lantern",
           "dungeonblocks:chandelier",
+          "dungeonblocks:medium_chandelier",
+          "dungeonblocks:large_chandelier",
           "dungeonblocks:gibbet",
           "dungeonblocks:meat_hook",
           "dungeonblocks:censer",

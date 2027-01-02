@@ -1,10 +1,10 @@
-![Dungeons2](https://raw.githubusercontent.com/wiki/gottsch/gottsch-minecraft-Dungeons2/images/curseforge/title_2.png)
+![Gottsch's Dungeons](https://raw.githubusercontent.com/wiki/gottsch/gottsch-minecraft-Dungeons2/images/curseforge/title_2.png)
 
 [![Discord](https://img.shields.io/discord/596352475204943873.svg?style=for-the-badge&logo=discord)](https://discord.gg/CpWXamx) [![Wiki](https://img.shields.io/badge/Wiki-docs-2EA44F?style=for-the-badge&logo=github)](https://github.com/gottsch/gottsch-minecraft-Dungeons2/wiki)
 
-**Dungeons2** is a Minecraft mod that builds sprawling, multi-floor dungeons deep underground, full of monsters, traps, treasure and secrets, with a boss waiting at the bottom.
+**Gottsch's Dungeons** (formerly Dungeons2) is a Minecraft mod that builds sprawling, multi-floor dungeons deep underground, full of monsters, traps, treasure and secrets, with a boss waiting at the bottom.
 
-![Inside a Dungeons2 dungeon](https://raw.githubusercontent.com/wiki/gottsch/gottsch-minecraft-Dungeons2/images/curseforge/dungeon_1.png)
+![Inside a dungeon](https://raw.githubusercontent.com/wiki/gottsch/gottsch-minecraft-Dungeons2/images/curseforge/dungeon_1.png)
 
 ## Features
 
@@ -22,13 +22,13 @@ Version 3.0.0 is a ground-up rewrite, built on Minecraft's own structure system.
 
 ## Requirements
 
-Dungeons2 3.0.0 runs on **Forge 1.20.1**, on both the client and the server.
+Gottsch's Dungeons 3.1.0 runs on **Forge 1.20.1**, on both the client and the server.
 
 | Mod | Version | |
 |---|---|---|
-| [GottschCore](https://www.curseforge.com/minecraft/mc-mods/gottschcore) | 2.9.0+ | Required |
-| [DungeonBlocks](https://www.curseforge.com/minecraft/mc-mods/dungeonblocks) | 3.1.0+ | Required |
-| [Gottsch's Monster Manual](https://www.curseforge.com/minecraft/mc-mods/gottschs-monster-manual) | 1.1.0+ | Required |
+| [GottschCore](https://www.curseforge.com/minecraft/mc-mods/gottschcore) | 2.11.0+ | Required |
+| [DungeonBlocks](https://www.curseforge.com/minecraft/mc-mods/dungeonblocks) | 3.3.0+ | Required |
+| [Gottsch's Monster Manual](https://www.curseforge.com/minecraft/mc-mods/gottschs-monster-manual) | 1.2.0+ | Required |
 | [Treasure2](https://www.curseforge.com/minecraft/mc-mods/treasure2) | 4.1.0+ | Optional: the boss chest becomes a Treasure2 chest |
 | Enemy Echelons API | 1.1.0+ | Optional: the dungeon's monsters get tougher the deeper you go |
 

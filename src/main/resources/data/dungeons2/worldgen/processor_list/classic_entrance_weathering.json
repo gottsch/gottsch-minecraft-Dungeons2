@@ -36,7 +36,7 @@
 //   2. mossy_stone_bricks and cracked_stone_bricks crumble onward instead of terminating, so the
 //      0.5 pass feeds the debris route rather than parking blocks in an "aged" dead end.
 //   3. Debris (rubble / mossy_rubble / gravel) blows away on the SAME gradient, steeper: 0.85 at
-//      the crown down to 0.15 at the base. It was a flat 0.8 in a processor of its own, which
+//      the crown down to 0.15 at the base. It was a flat 0.7 in a processor of its own, which
 //      quietly undid the base band -- see the debris note in the collapse section. Every chain in
 //      the aging processor whose LAST stage is air ends at 0.8 rather than 0.5.
 //
@@ -792,10 +792,10 @@
           ]
         },
 
-        // DEBRIS, on the same gradient but steeper. It was a flat 0.8 in a processor of its
+        // DEBRIS, on the same gradient but steeper. It was a flat 0.7 in a processor of its
         // own once, and that is why the footings came back as scattered blocks in
         // a dirt pit rather than as the outline of a building: the band gate said 0.05 at the
-        // base and an ungated 0.8 downstream undid it. Rubble and gravel at ground level are
+        // base and an ungated 0.7 downstream undid it. Rubble and gravel at ground level are
         // the spoil heap a collapse leaves behind, so most of it stays there now.
         {
           "surface": "any",
@@ -1094,9 +1094,9 @@
       // ===================================================================================
       // left_/right_large_stone_brick live HERE, not in dungeons2:aging.
       //
-      // WHY: aging exists to carry a block's PROPERTIES across a substitution -- facing, half,
-      // shape, waterlogged -- which is what stairs, slabs and walls need. A large stone brick is
-      // a plain full cube with nothing to carry, so it needs none of it.
+      // WHY IT IS SAFE: a rule drops a block's facing, and these halves have one. But no mossy half
+      // survives this list -- a later rule turns every one into mossy cobblestone, because each rule
+      // processor rolls the same number for the same position. LargeBrickDirectionTest checks that.
       //
       // HOW THE SHAPE TRANSLATES. Both processors fall through on a probability MISS, and
       // neither re-reads what it just produced (VanillaRuleChainingTest proves both halves):
@@ -1624,6 +1624,74 @@
       "processor_type": "dungeons2:barrel_loot",
       "loot_table": "dungeons2:barrels/classic"
     },
+    // The same for the furniture of a library, from its own table.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [
+        "dungeonblocks:library_cabinet", "dungeonblocks:book_coffer",
+        "dungeonblocks:dark_oak_desk", "dungeonblocks:spruce_desk",
+        "dungeonblocks:dark_oak_side_table", "dungeonblocks:spruce_side_table"
+      ],
+      "loot_table": "dungeons2:libraries/classic"
+    },
+    // The curio in a display case with no item of its own. The case rolls it a tick after it is placed.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [ "dungeonblocks:display_case" ],
+      "loot_table": "dungeons2:libraries/classic_display"
+    },
+    // dungeons2:potion_bottles: gives a template's potion bottle with no potion of its own a random
+    // one. For a bottle that must stay harmless, set its potion to minecraft:water.
+    {
+      "processor_type": "dungeons2:potion_bottles",
+      "entities": [
+        "dungeonblocks:big_red_potion", "dungeonblocks:big_yellow_potion",
+        "dungeonblocks:big_blue_potion", "dungeonblocks:big_green_potion",
+        "dungeonblocks:red_flask", "dungeonblocks:yellow_flask",
+        "dungeonblocks:blue_flask", "dungeonblocks:green_flask"
+      ],
+      "potions": [
+        { "potion": "minecraft:healing", "weight": 3 },
+        { "potion": "minecraft:regeneration", "weight": 3 },
+        { "potion": "minecraft:swiftness", "weight": 3 },
+        { "potion": "minecraft:strength", "weight": 2 },
+        { "potion": "minecraft:fire_resistance", "weight": 2 },
+        { "potion": "minecraft:night_vision", "weight": 2 },
+        { "potion": "minecraft:invisibility", "weight": 1 },
+        { "potion": "minecraft:poison", "weight": 3 },
+        { "potion": "minecraft:slowness", "weight": 3 },
+        { "potion": "minecraft:weakness", "weight": 3 },
+        { "potion": "minecraft:harming", "weight": 2 }
+      ]
+    },
+    // dungeons2:tapestries: hangs one of these where a template has a tapestry marker, one entry per
+    // marker size. A real tapestry in a template is left as it is.
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_hunt_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:hunt_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:worn_dragon_tapestry", "weight": 6 },
+        { "block": "dungeonblocks:dragon_tapestry", "weight": 2 },
+        { "block": "dungeonblocks:worn_necromancer_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:necromancer_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_summoning_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:summoning_tapestry", "weight": 1 }
+      ]
+    },
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:square_tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_tree_of_life_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:tree_of_life_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:worn_celestial_tapestry", "weight": 6 },
+        { "block": "dungeonblocks:celestial_tapestry", "weight": 2 },
+        { "block": "dungeonblocks:worn_shadow_king_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:shadow_king_tapestry", "weight": 1 }
+      ]
+    },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk
     // (/d2-generate, /place) never rolled its LootTable -- its block entity loaded before the
     // table was written. Schedules the roll; a no-op in ordinary generation. See the class doc.
@@ -1661,6 +1729,21 @@
     // =========================================================================================
     {
       "processor_type": "dungeons2:decoration_sweep",
+
+      // Furniture a player opens. Growth never clings to it, and no web fills the cell in front:
+      // either has to be broken before the furniture can be used. New storage furniture goes here.
+      "keep_clear": {
+        "blocks": [
+          "minecraft:barrel",
+          "dungeonblocks:library_cabinet",
+          "dungeonblocks:book_coffer",
+          "dungeonblocks:dark_oak_desk",
+          "dungeonblocks:spruce_desk",
+          "dungeonblocks:dark_oak_side_table",
+          "dungeonblocks:spruce_side_table",
+          "dungeonblocks:scroll_rack"
+        ]
+      },
 
       // wall_growth. Multiface, so this repairs FACE BY FACE: a patch wrapping a corner keeps the
       // faces whose walls survived and loses only the dead one. Air when nothing is left.
@@ -1764,6 +1847,8 @@
           "minecraft:lantern",
           "minecraft:soul_lantern",
           "dungeonblocks:chandelier",
+          "dungeonblocks:medium_chandelier",
+          "dungeonblocks:large_chandelier",
           "dungeonblocks:gibbet",
           "dungeonblocks:meat_hook",
           "dungeonblocks:censer",
@@ -1810,6 +1895,8 @@
       // Required -- a spawner with no set is a block that does nothing, and defaulting it would
       // make that failure silent. Shipped set is the dungeon's own vermin (the rat and giant rat).
       "mob_set": "dungeons2:classic_vermin",
+      // What a marker carrying role:"mage" releases on the levels this list serves.
+      "role_mob_sets": { "mage": "dungeons2:classic_lesser_mage" },
       // Defaults to dungeons2:spawner_marker; stated explicitly because it is the authored half
       // of this contract and a template author has to know what to place.
       "marker_block": "dungeons2:spawner_marker",

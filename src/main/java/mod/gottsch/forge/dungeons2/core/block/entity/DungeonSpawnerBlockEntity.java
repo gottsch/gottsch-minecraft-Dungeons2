@@ -19,9 +19,11 @@ package mod.gottsch.forge.dungeons2.core.block.entity;
 
 import mod.gottsch.forge.dungeons2.Dungeons;
 import mod.gottsch.forge.dungeons2.core.event.EchelonSpawnEvent;
+import mod.gottsch.forge.gmm.core.entity.ownership.Ownership;
 import mod.gottsch.forge.gottschcore.block.entity.ProximityMobSetSpawnerBlockEntity;
 import mod.gottsch.forge.gottschcore.mobset.MobSetData;
 import mod.gottsch.forge.gottschcore.mobset.MobSetDataRegistry;
+import mod.gottsch.forge.gottschcore.mobset.SpawnedGroup;
 import mod.gottsch.forge.gottschcore.mobset.WeightedMob;
 import mod.gottsch.forge.gottschcore.random.RandomHelper;
 import mod.gottsch.forge.gottschcore.size.IntegerRange;
@@ -46,6 +48,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -279,7 +282,7 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
             // placement and the cells are all moot. This line IS the answer when it happens.
             return;
         }
-        for (WeightedMob mob : data.get().getMobs()) {
+        for (WeightedMob mob : probeMobs(data.get())) {
             Optional<EntityType<?>> type = EntityType.byString(mob.id().toString());
             if (type.isEmpty()) {
                 Dungeons.LOGGER.debug("[D2-PROBE]   mob={} weight={} type=UNRESOLVED",
@@ -397,6 +400,29 @@ public class DungeonSpawnerBlockEntity extends ProximityMobSetSpawnerBlockEntity
         Dungeons.LOGGER.debug("[D2-PROBE]   after spawn at {}: alive={} removed={}",
                 pos.toShortString(), alive.isEmpty() ? "{}" : alive,
                 dead.isEmpty() ? "{}" : dead);
+    }
+
+    /** Every mob the set can release; a group's members are listed at their group's weight. */
+    private static List<WeightedMob> probeMobs(MobSetData data) {
+        List<WeightedMob> mobs = new ArrayList<>(data.getMobs());
+        data.getGroups().forEach(group -> {
+            mobs.add(new WeightedMob(group.leader(), group.weight()));
+            group.members().forEach(member -> mobs.add(new WeightedMob(member.id(), group.weight())));
+        });
+        return mobs;
+    }
+
+    /**
+     * Bonds a group's pets to its leader. Enthralled rather than summoned: a pet outlives its master,
+     * and a mage that counted its hound as a summons would never call its mephit.
+     */
+    @Override
+    protected void onGroupSpawned(ServerLevel level, SpawnedGroup group) {
+        for (LivingEntity pet : group.pets()) {
+            if (pet instanceof Mob mob) {
+                Ownership.enthrall(mob, group.leader());
+            }
+        }
     }
 
     /** How many cells {@code SpawnUtil} can reach, for the {@code okCells} denominator. */

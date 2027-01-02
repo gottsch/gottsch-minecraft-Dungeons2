@@ -151,7 +151,7 @@ class ShippedBlockIdsTest {
      */
     private static final Set<String> NON_BLOCK_KEYS = Set.of(
             // jigsaw / structure plumbing
-            "name", "location", "fallback", "processors", "element_type", "processor_type",
+            "name", "location", "fallback", "processors", "extra_processors", "element_type", "processor_type",
             "predicate_type", "type", "structure", "feature", "features", "biomes", "values",
             // The `platforms` slot's dispatch axis. It is a registered PLATFORM LAYOUT id, not a
             // block -- the one slot that spells its type key something other than `type`, because
@@ -159,6 +159,9 @@ class ShippedBlockIdsTest {
             // all once the layouts became registry ids; as a bare word it was invisible here.
             "layout",
             // content references
+            // `entities` and `potion` are dungeons2:potion_bottles' (2026-12-28). PotionBottleProcessorTest
+            // checks that every potion exists and does something.
+            "entities", "potion",
             "entity", "loot_table", "fine_loot_table", "function", "condition", "random_sequence",
             // ADVANCEMENT ids, on dungeons2:grant_advancement - a lore book marks itself found as it
             // rolls (2026-10-25). BossTierBooksTest checks each one against the entry's own guard.
@@ -178,6 +181,9 @@ class ShippedBlockIdsTest {
             // entry since 2026-08-31: the marker processor and a scheme's spawners slot used to
             // spell it `mob_set` and `mobSet` respectively, and this list carried both.
             "mob_set",
+            // A role in the spawner processor's role_mob_sets; its value is a mob set id too, and
+            // ShippedMobSetsTest checks it ships.
+            "mage",
             // The boss tier's set, 2026-09-04. Its own key rather than a second value under
             // mob_set, because the two answer different markers: mob_set is what an unnamed
             // spawner falls back to, while boss_mob_set fires only on a marker that declared

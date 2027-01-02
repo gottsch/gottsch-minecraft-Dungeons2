@@ -74,14 +74,31 @@ import mod.gottsch.forge.gmm.core.entity.projectile.BloaterArm;
 import mod.gottsch.forge.gmm.core.entity.projectile.BoneShard;
 import mod.gottsch.forge.gmm.core.entity.projectile.Rock;
 import mod.gottsch.forge.gmm.core.entity.projectile.SpikeGrowthSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.WitheringGazeSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.ParalysisSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.HarmSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.DisintegrateSpell;
-import mod.gottsch.forge.gmm.core.entity.projectile.DisarmSpell;
 import mod.gottsch.forge.gmm.core.entity.projectile.FireSpoutSpell;
 import mod.gottsch.forge.gottschcore.random.WeightedCollection;
 import mod.gottsch.forge.gmm.core.entity.monster.Rat;
+import mod.gottsch.forge.gmm.core.entity.monster.Kobold;
+import mod.gottsch.forge.gmm.core.entity.projectile.SlingStone;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.GiantCockroach;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.GiantCentipede;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.GiantBeetle;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.FireBeetle;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.BombardierBeetle;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.Stirge;
+import mod.gottsch.forge.gmm.core.entity.monster.Shadow;
+import mod.gottsch.forge.gmm.core.entity.monster.vermin.CarrionCrawler;
+import mod.gottsch.forge.gmm.core.entity.monster.mage.BrownMage;
+import mod.gottsch.forge.gmm.core.entity.monster.mage.RedMage;
+import mod.gottsch.forge.gmm.core.entity.monster.mage.BlackMage;
+import mod.gottsch.forge.gmm.core.entity.monster.mephit.MudMephit;
+import mod.gottsch.forge.gmm.core.entity.monster.mephit.MagmaMephit;
+import mod.gottsch.forge.gmm.core.entity.monster.mephit.SmokeMephit;
+import mod.gottsch.forge.gmm.core.entity.monster.canine.Hellhound;
+import mod.gottsch.forge.gmm.core.entity.projectile.MagicMissileSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.ScorchingRaySpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.FireballSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.FirewallColumnSpell;
+import mod.gottsch.forge.gmm.core.entity.projectile.GMMHurtingProjectile;
 import mod.gottsch.forge.gmm.core.entity.monster.plant.Shrieker;
 import mod.gottsch.forge.gmm.core.entity.monster.plant.VioletFungus;
 import net.minecraft.world.entity.EntityType;
@@ -195,65 +212,20 @@ public class CommonSetup {
 			rock.lobTo(shooter, target.getX(), target.getY(0.5D), target.getZ(), 0.8D);
 			shooter.level().addFreshEntity(rock);
 		};
-		// The in-flight visual. GMM falls back to a FIRE CHARGE when this is unset -- a working
-		// rock that looks like a fireball -- so both of the item-rendered projectiles get their real
-		// art here. See DungeonsItems.ROCK_ITEM for where each texture comes from.
+		// The rock is drawn as a model now, so nothing in this mod shows this item. It stays so that
+		// anything asking a Rock for its item gets a rock and not GMM's fire charge.
 		Rock.itemSupplier = () -> DungeonsItems.ROCK_ITEM.get();
+
+		Kobold.stoneLauncher = (kobold, target, x, y, z) ->
+				SlingStone.sling(DungeonsEntities.SLING_STONE_ENTITY.get(), kobold, target, x, y, z);
 
 		// Spike Growth's whole telegraph/chevron geometry lives in the spell's own static cast(),
 		// so the launcher delegates and ignores the goal's computed spawn point.
 		OrcShaman.spellCaster = (caster, target, x, y, z) ->
 				SpikeGrowthSpell.cast(DungeonsEntities.SPIKE_GROWTH_SPELL_ENTITY.get(), caster, target);
 
-		// The bodak's gaze is an ordinary direct-damage bolt, so unlike Spike Growth it is aimed
-		// here rather than by the spell.
-		WitheringGazeSpell.itemSupplier = () -> DungeonsItems.WITHERING_GAZE_SPELL_ITEM.get();
-		CastSpellGoal.SpellLauncher witheringGazeLauncher = (caster, target, x, y, z) -> {
-			WitheringGazeSpell spell = new WitheringGazeSpell(
-					DungeonsEntities.WITHERING_GAZE_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
-		Bodak.spellCaster = witheringGazeLauncher;
-
-		// Beholder/DeathTyrant's real kit, ported from Dungeon Denizens -- GMM's Beholderkin owns no
-		// concrete spell (spellCaster is nullable, and left unassigned would leave both mobs biting
-		// only, with none of a beholder's signature gaze attacks -- see Beholder#registerGoals).
-		//
-		// Their in-flight ART (2026-09-10). Until now all four fell back to GMM's fire charge, which
-		// made the shield rule unreadable: magic orbs go through an ordinary shield and fire does not,
-		// and a player cannot learn that when everything looks like fire. The textures are Dungeon
-		// Denizens' own, moved into GMM -- see DungeonsItems.PARALYSIS_SPELL_ITEM. Fire Spout keeps the
-		// fire charge on purpose: it is fire.
-		ParalysisSpell.itemSupplier = () -> DungeonsItems.PARALYSIS_SPELL_ITEM.get();
-		HarmSpell.itemSupplier = () -> DungeonsItems.HARM_SPELL_ITEM.get();
-		DisintegrateSpell.itemSupplier = () -> DungeonsItems.DISINTEGRATE_SPELL_ITEM.get();
-		DisarmSpell.itemSupplier = () -> DungeonsItems.DISARM_SPELL_ITEM.get();
-		CastSpellGoal.SpellLauncher paralysisSpell = (caster, target, x, y, z) -> {
-			ParalysisSpell spell = new ParalysisSpell(DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
-		CastSpellGoal.SpellLauncher harmSpell = (caster, target, x, y, z) -> {
-			HarmSpell spell = new HarmSpell(DungeonsEntities.HARM_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
-		CastSpellGoal.SpellLauncher disintegrateSpell = (caster, target, x, y, z) -> {
-			DisintegrateSpell spell = new DisintegrateSpell(DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
-		CastSpellGoal.SpellLauncher disarmSpell = (caster, target, x, y, z) -> {
-			DisarmSpell spell = new DisarmSpell(DungeonsEntities.DISARM_SPELL_ENTITY.get(), caster.level());
-			spell.init(caster, target.getX() - x, target.getY(0.5D) - y, target.getZ() - z);
-			spell.setPos(x, y, z);
-			caster.level().addFreshEntity(spell);
-		};
+		// The bodak's own gaze telegraphs itself, so the bolt has no charge color.
+		Bodak.spellCaster = GMMHurtingProjectile.launcher(DungeonsEntities.WITHERING_GAZE_SPELL_ENTITY.get(), -1);
 
 		// This mod's own spell, not ported: the annihilation ray (2026-09-10). A beam rather than a
 		// bolt, and it burns through walls -- see AnnihilationRay. The goal's computed spawn point
@@ -262,32 +234,51 @@ public class CommonSetup {
 		// This is only its LINE-OF-SIGHT half. CastSpellGoal charges only while the caster can see
 		// its target, so from the pool the beam could never fire through a wall or out of a sealed
 		// room. BeholderkinBeamEvent injects BeamBreachGoal for exactly those cases.
-		CastSpellGoal.SpellLauncher annihilationRay = (caster, target, x, y, z) ->
-				AnnihilationRay.fire(caster, AnnihilationRay.aimAt(caster, target),
-						AnnihilationRay.Mode.STRIKE);
+		CastSpellGoal.SpellLauncher annihilationRay = CastSpellGoal.telegraphed(AnnihilationRay.COLOR,
+				(caster, target, x, y, z) -> AnnihilationRay.fire(caster,
+						AnnihilationRay.aimAt(caster, target), AnnihilationRay.Mode.STRIKE));
 
-		// Weights match Dungeon Denizens exactly -- mostly paralysis, harm as the common follow-up,
-		// disintegrate/disarm as rare escalations -- plus the beam at 2: the signature attack, so
-		// more often than the escalations, never more than the paralysis it opens with.
-		WeightedCollection<Integer, CastSpellGoal.SpellLauncher> beholderSpells = new WeightedCollection<>();
-		beholderSpells.add(3, paralysisSpell);
-		beholderSpells.add(2, harmSpell);
-		beholderSpells.add(1, disintegrateSpell);
-		beholderSpells.add(1, disarmSpell);
+		// GMM's own spell lists, plus the ray for the two bosses. The Spectator is a summon, not a
+		// boss, and does not get it.
+		WeightedCollection<Integer, CastSpellGoal.SpellLauncher> beholderSpells = Beholder.createSpells(
+				DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(), DungeonsEntities.ENERVATION_SPELL_ENTITY.get(),
+				DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(), DungeonsEntities.DISARM_SPELL_ENTITY.get());
 		beholderSpells.add(2, annihilationRay);
 		Beholder.spellCaster = beholderSpells;
-		// DeathTyrant casts one spell in Dungeon Denizens, and its hook is typed for ONE launcher, not
-		// a pool. The beam made it two, so the launcher it is handed draws from a pool itself:
-		// paralysis stays the reliable cast the wiki describes, the beam is the one in four.
-		WeightedCollection<Integer, CastSpellGoal.SpellLauncher> deathTyrantSpells = new WeightedCollection<>();
-		deathTyrantSpells.add(3, paralysisSpell);
+		WeightedCollection<Integer, CastSpellGoal.SpellLauncher> deathTyrantSpells = DeathTyrant.createSpells(
+				DungeonsEntities.HARM_SPELL_ENTITY.get(), DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(),
+				DungeonsEntities.FINGER_OF_DEATH_SPELL_ENTITY.get());
 		deathTyrantSpells.add(1, annihilationRay);
-		DeathTyrant.spellCaster = (caster, target, x, y, z) ->
-				deathTyrantSpells.next().cast(caster, target, x, y, z);
-		// Spectator: the single Paralysis cast DeathTyrant had before the beam. It is a summon, not
-		// a boss, and does not get the ray.
-		Spectator.spellCaster = paralysisSpell;
+		DeathTyrant.spells = deathTyrantSpells;
+		Spectator.spells = Spectator.createSpells(DungeonsEntities.HARM_SPELL_ENTITY.get(),
+				DungeonsEntities.PARALYSIS_SPELL_ENTITY.get());
 
+		// The mages. Each glows in its spell's colour while it charges, throws from the hand rather
+		// than the goal's own spawn point, and calls one kind of mephit.
+		BrownMage.summonMobs = new WeightedCollection<>();
+		BrownMage.summonMobs.add(1.0D, DungeonsEntities.MUD_MEPHIT_ENTITY.get());
+		BrownMage.spellCaster = new WeightedCollection<>();
+		BrownMage.spellCaster.add(1, CastSpellGoal.telegraphed(MagicMissileSpell.COLOR, (caster, target, x, y, z) ->
+				MagicMissileSpell.cast(DungeonsEntities.MAGIC_MISSILE_SPELL_ENTITY.get(), caster, target)));
+
+		RedMage.summonMobs = new WeightedCollection<>();
+		RedMage.summonMobs.add(1.0D, DungeonsEntities.MAGMA_MEPHIT_ENTITY.get());
+		RedMage.spellCaster = new WeightedCollection<>();
+		RedMage.spellCaster.add(3, CastSpellGoal.telegraphed(ScorchingRaySpell.COLOR, (caster, target, x, y, z) ->
+				ScorchingRaySpell.cast(DungeonsEntities.SCORCHING_RAY_SPELL_ENTITY.get(), caster, target)));
+		RedMage.spellCaster.add(2, CastSpellGoal.telegraphed(FireballSpell.COLOR, (caster, target, x, y, z) ->
+				FireballSpell.cast(DungeonsEntities.FIREBALL_SPELL_ENTITY.get(), caster, target)));
+		RedMage.spellCaster.add(1, CastSpellGoal.telegraphed(FirewallColumnSpell.COLOR, (caster, target, x, y, z) ->
+				FirewallColumnSpell.cast(DungeonsEntities.FIREWALL_SPELL_ENTITY.get(), caster, target)));
+
+		BlackMage.summonMobs = new WeightedCollection<>();
+		BlackMage.summonMobs.add(1.0D, DungeonsEntities.SMOKE_MEPHIT_ENTITY.get());
+		BlackMage.spellCaster = BlackMage.createSpells(DungeonsEntities.HARM_SPELL_ENTITY.get(),
+				DungeonsEntities.DARK_STAR_SPELL_ENTITY.get(), DungeonsEntities.ENERVATION_SPELL_ENTITY.get(),
+				DungeonsEntities.FINGER_OF_DEATH_SPELL_ENTITY.get());
+
+		// For a target out of reach of its fire spouts.
+		Daemon.fireballLauncher = Daemon.createFireball(DungeonsEntities.FIREBALL_SPELL_ENTITY.get());
 		// Daemon's fire-spout: a DIFFERENT shape than CastSpellGoal.SpellLauncher (Daemon.
 		// FireSpoutLauncher takes both the origin AND the target point, since DaemonShootSpellsGoal
 		// walks the arc itself rather than aiming a single bolt) -- GMM owns no concrete projectile
@@ -390,6 +381,22 @@ public class CommonSetup {
 		event.put(DungeonsEntities.ORC_ENTITY.get(), Orc.createAttributes().build());
 		event.put(DungeonsEntities.MINOTAUR_ENTITY.get(), Minotaur.createAttributes().build());
 		event.put(DungeonsEntities.ORC_SHAMAN_ENTITY.get(), OrcShaman.createAttributes().build());
+		event.put(DungeonsEntities.KOBOLD_ENTITY.get(), Kobold.createAttributes().build());
+		event.put(DungeonsEntities.SHADOW_ENTITY.get(), Shadow.createAttributes().build());
+		event.put(DungeonsEntities.GIANT_COCKROACH_ENTITY.get(), GiantCockroach.createAttributes().build());
+		event.put(DungeonsEntities.GIANT_CENTIPEDE_ENTITY.get(), GiantCentipede.createAttributes().build());
+		event.put(DungeonsEntities.GIANT_BEETLE_ENTITY.get(), GiantBeetle.createAttributes().build());
+		event.put(DungeonsEntities.FIRE_BEETLE_ENTITY.get(), FireBeetle.createAttributes().build());
+		event.put(DungeonsEntities.BOMBARDIER_BEETLE_ENTITY.get(), BombardierBeetle.createAttributes().build());
+		event.put(DungeonsEntities.STIRGE_ENTITY.get(), Stirge.createAttributes().build());
+		event.put(DungeonsEntities.CARRION_CRAWLER_ENTITY.get(), CarrionCrawler.createAttributes().build());
+		event.put(DungeonsEntities.BROWN_MAGE_ENTITY.get(), BrownMage.createAttributes().build());
+		event.put(DungeonsEntities.RED_MAGE_ENTITY.get(), RedMage.createAttributes().build());
+		event.put(DungeonsEntities.BLACK_MAGE_ENTITY.get(), BlackMage.createAttributes().build());
+		event.put(DungeonsEntities.MUD_MEPHIT_ENTITY.get(), MudMephit.createAttributes().build());
+		event.put(DungeonsEntities.MAGMA_MEPHIT_ENTITY.get(), MagmaMephit.createAttributes().build());
+		event.put(DungeonsEntities.SMOKE_MEPHIT_ENTITY.get(), SmokeMephit.createAttributes().build());
+		event.put(DungeonsEntities.HELLHOUND_ENTITY.get(), Hellhound.createAttributes().build());
 		event.put(DungeonsEntities.ORC_WARLORD_ENTITY.get(), OrcWarlord.createAttributes().build());
 		event.put(DungeonsEntities.ALLIGATOR_GAR_ENTITY.get(), AlligatorGar.createAttributes().build());
 		// One class, two sizes -- but GMM ships the giant's attributes itself, unlike the giant rat's.
@@ -551,6 +558,58 @@ public class CommonSetup {
 				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
 				SpawnPlacementRegisterEvent.Operation.OR);
 		event.register(DungeonsEntities.ORC_SHAMAN_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+
+		// The mages and mephits: placement is what the spawner, the egg and a summons all go through.
+		event.register(DungeonsEntities.BROWN_MAGE_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.RED_MAGE_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.BLACK_MAGE_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.MUD_MEPHIT_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.MAGMA_MEPHIT_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.SMOKE_MEPHIT_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.HELLHOUND_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+
+		event.register(DungeonsEntities.SHADOW_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.KOBOLD_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		// The stirge flies but is placed on the ground: it finds its own roost above wherever it lands.
+		event.register(DungeonsEntities.GIANT_COCKROACH_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.GIANT_CENTIPEDE_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.GIANT_BEETLE_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.FIRE_BEETLE_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.BOMBARDIER_BEETLE_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.STIRGE_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+				SpawnPlacementRegisterEvent.Operation.OR);
+		event.register(DungeonsEntities.CARRION_CRAWLER_ENTITY.get(), SpawnPlacements.Type.ON_GROUND,
 				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
 				SpawnPlacementRegisterEvent.Operation.OR);
 

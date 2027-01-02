@@ -117,6 +117,9 @@ import java.util.List;
  */
 public class AnnihilationRay extends Entity {
 
+    /** The color of the charge for this spell: acid green. */
+    public static final int COLOR = 0x73FF4D;
+
     public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE,
             new ResourceLocation(Dungeons.MOD_ID, "annihilation_ray"));
 

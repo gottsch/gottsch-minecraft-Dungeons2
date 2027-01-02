@@ -17,6 +17,10 @@
       "required": false
     },
     {
+      "id": "dungeons2:black_mage",
+      "required": false
+    },
+    {
       "id": "dungeons2:black_pudding",
       "required": false
     },
@@ -29,11 +33,27 @@
       "required": false
     },
     {
+      "id": "dungeons2:bombardier_beetle",
+      "required": false
+    },
+    {
+      "id": "dungeons2:brown_mage",
+      "required": false
+    },
+    {
       "id": "dungeons2:burning_skeleton",
       "required": false
     },
     {
+      "id": "dungeons2:carrion_crawler",
+      "required": false
+    },
+    {
       "id": "dungeons2:electric_skeleton",
+      "required": false
+    },
+    {
+      "id": "dungeons2:fire_beetle",
       "required": false
     },
     {
@@ -46,6 +66,18 @@
     },
     {
       "id": "dungeons2:ghoul",
+      "required": false
+    },
+    {
+      "id": "dungeons2:giant_beetle",
+      "required": false
+    },
+    {
+      "id": "dungeons2:giant_centipede",
+      "required": false
+    },
+    {
+      "id": "dungeons2:giant_cockroach",
       "required": false
     },
     {
@@ -65,11 +97,23 @@
       "required": false
     },
     {
+      "id": "dungeons2:hellhound",
+      "required": false
+    },
+    {
       "id": "dungeons2:iron_skeleton",
       "required": false
     },
     {
+      "id": "dungeons2:kobold",
+      "required": false
+    },
+    {
       "id": "dungeons2:leech",
+      "required": false
+    },
+    {
+      "id": "dungeons2:magma_mephit",
       "required": false
     },
     {
@@ -78,6 +122,10 @@
     },
     {
       "id": "dungeons2:margoyle",
+      "required": false
+    },
+    {
+      "id": "dungeons2:mud_mephit",
       "required": false
     },
     {
@@ -97,7 +145,23 @@
       "required": false
     },
     {
+      "id": "dungeons2:red_mage",
+      "required": false
+    },
+    {
+      "id": "dungeons2:shadow",
+      "required": false
+    },
+    {
       "id": "dungeons2:skeleton_warrior",
+      "required": false
+    },
+    {
+      "id": "dungeons2:smoke_mephit",
+      "required": false
+    },
+    {
+      "id": "dungeons2:stirge",
       "required": false
     },
     {

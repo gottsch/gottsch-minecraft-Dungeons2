@@ -17,6 +17,7 @@
  */
 package mod.gottsch.forge.dungeons2.core.world.structure.templatesystem;
 
+import mod.gottsch.forge.dungeons2.core.world.structure.LibraryWeatheringTest;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -128,6 +129,7 @@ class MarkerProcessorWiringTest {
         Set<String> onDisk = listDirectory();
         Set<String> unchecked = new LinkedHashSet<>(onDisk);
         unchecked.removeAll(SHIPPED);
+        unchecked.removeAll(LibraryWeatheringTest.ADD_ON_LISTS);
         assertTrue(unchecked.isEmpty(),
                 "processor list(s) " + unchecked + " ship but are not in SHIPPED, so nothing checks"
                         + " that their markers are wired. Add them.");

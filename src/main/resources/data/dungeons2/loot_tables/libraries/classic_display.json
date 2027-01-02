@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "dungeons2:libraries/classic_display",
+  "pools": [
+    {
+      "//": "THE CURIO under the glass of a library's display case. One roll and no empty entry: a case shows only the first stack its table gives. What a mage would show off: instruments, maps, oddities. Worth less than an altar's offering, since a case opens to anyone's hand. No dungeons2:dungeon_map here: it gives nothing if the floor is not on record yet when the case is filled, and the case would stand empty.",
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "dungeons2:blank_dungeon_map", "weight": 10 },
+        { "type": "minecraft:item", "name": "minecraft:spyglass", "weight": 10 },
+        { "type": "minecraft:item", "name": "minecraft:clock", "weight": 10 },
+        { "type": "minecraft:item", "name": "minecraft:amethyst_shard", "weight": 10 },
+        { "//": "a plain book: enchanted_book itself has no enchantment value and would stay blank",
+          "type": "minecraft:item", "name": "minecraft:book", "weight": 10,
+          "functions": [ { "function": "minecraft:enchant_with_levels", "levels": { "min": 5.0, "max": 15.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:emerald", "weight": 8 },
+        { "type": "minecraft:item", "name": "minecraft:skeleton_skull", "weight": 8 },
+        { "type": "minecraft:item", "name": "minecraft:ender_pearl", "weight": 8 },
+        { "type": "minecraft:item", "name": "minecraft:nautilus_shell", "weight": 6 },
+        { "type": "minecraft:item", "name": "minecraft:golden_sword", "weight": 6 },
+        { "type": "minecraft:item", "name": "minecraft:echo_shard", "weight": 4 },
+        { "type": "minecraft:item", "name": "dungeons2:dungeon_compass", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:diamond", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:golden_apple", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:heart_of_the_sea", "weight": 1 }
+      ]
+    }
+  ]
+}

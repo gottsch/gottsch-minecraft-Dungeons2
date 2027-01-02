@@ -1,0 +1,8 @@
+{
+  "parent": "dungeonblocks:block/dragon_tapestry_0_1",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cloth": "dungeons2:block/tapestry_marker",
+    "particle": "dungeons2:block/tapestry_marker"
+  }
+}

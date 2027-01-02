@@ -1,0 +1,14 @@
+{
+  "id": "dungeons2:classic_shadow",
+  "category": "classic",
+  "count": {
+    "min": 1,
+    "max": 1
+  },
+  "mobs": [
+    {
+      "id": "dungeons2:shadow",
+      "weight": 1
+    }
+  ]
+}

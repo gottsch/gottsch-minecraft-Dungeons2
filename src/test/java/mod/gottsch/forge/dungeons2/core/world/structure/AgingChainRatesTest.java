@@ -74,13 +74,9 @@ class AgingChainRatesTest {
      * Blocks the deep-decay chains are authored for.
      *
      * <p>{@code left_/right_large_stone_brick} are deliberately <strong>absent</strong>: as of
-     * 2026-08-05 they weather through the {@code minecraft:rule} processor instead, being plain
-     * full cubes with no properties for {@code AgingProcessor} to carry. Their rates are asserted by
-     * {@link #largeStoneBrickKeepsItsRatesAfterTheMoveToVanillaRules} against that processor.
-     *
-     * <p><strong>Moving a block out of aging silently removes it from every assertion in this
-     * class</strong>, which is the trap this note exists to close. Anything else that migrates needs
-     * a rates test on the other side before it leaves, not after.
+     * 2026-12-29 they have an aging processor of their own, which stops at mossy and cobblestone and
+     * so never reaches the dirt this set is about. Their rates are asserted by
+     * {@link #theLargeBrickPairsWeatherToMossyAndCobbleAndStopThere}.
      */
     private static final Set<String> DEEP_DECAY_SOURCES = Set.of(
             "minecraft:stone_bricks",
@@ -178,7 +174,7 @@ class AgingChainRatesTest {
      * its own rule list, and would be wrong across two.
      *
      * <p>{@code null} when nothing ages {@code source}, which several tests here assert on purpose:
-     * ladders, doors and the stripped variants are all deliberately un-aged.</p>
+     * ladders and doors are deliberately un-aged.</p>
      */
     private static JsonObject agingProcessorFor(String source) {
         for (JsonObject processor : agingProcessors()) {
@@ -273,15 +269,9 @@ class AgingChainRatesTest {
     }
 
     /**
-     * The composed rates for the blocks that weather through {@code minecraft:rule} rather than
-     * through the aging chains: the two large STONE bricks (moved 2026-08-05) and the two large MUD
-     * bricks (authored 2026-09-01, on the stone pair's own pattern).
-     *
-     * <p>The arithmetic is the same shape as {@link #composedRates}: rules are tried in order and
-     * each is reached only when every earlier one missed. It differs in one way that matters -- a
-     * {@code minecraft:rule} processor never re-reads its own output, so there are no stages to
-     * compound, only alternatives. That is why the authored probabilities look unrelated to the
-     * aging numbers they replaced.
+     * The composed rates for the large STONE bricks and the large MUD bricks. They were in
+     * {@code minecraft:rule} from 2026-08-05 to 2026-12-29, which dropped their facing; see
+     * {@code LargeBrickDirectionTest}. The rates did not change either way.
      *
      * <h2>The chain now stops at cobblestone, and that is a DECISION</h2>
      * <p>Until 2026-09-01 each of these carried four rules and ran all the way to
@@ -295,7 +285,7 @@ class AgingChainRatesTest {
      * <p>Asserted ABSENT rather than simply dropped, so that re-adding a direct
      * block {@literal ->} dirt route (the shape being moved away from) fails here instead of quietly
      * doubling up with the new processors. Note that this reads only rules whose INPUT is the source
-     * block, so the coming mossy/cobblestone rules will not trip it.</p>
+     * block, so mossy/cobblestone rules will not trip it.</p>
      */
     @Test
     void theLargeBrickPairsWeatherToMossyAndCobbleAndStopThere() {
@@ -303,7 +293,7 @@ class AgingChainRatesTest {
                 "dungeonblocks:right_large_stone_brick",
                 "dungeonblocks:left_large_mud_brick",
                 "dungeonblocks:right_large_mud_brick")) {
-            Map<String, Double> rates = vanillaRuleRates(source);
+            Map<String, Double> rates = composedRates(source);
             String mossy = source.replace("dungeonblocks:", "dungeonblocks:mossy_");
             // Mud crumbles to packed mud where stone crumbles to cobble -- the same rule at the same
             // rate in the material of the band.
@@ -343,40 +333,9 @@ class AgingChainRatesTest {
                 "dungeonblocks:right_large_mud_brick")) {
             String mossy = source.replace("dungeonblocks:", "dungeonblocks:mossy_");
             assertTrue(known.contains(mossy), mossy + " is not one of the four ids that exist");
-            assertTrue(vanillaRuleRates(source).containsKey(mossy),
+            assertTrue(composedRates(source).containsKey(mossy),
                     source + " no longer weathers to " + mossy);
         }
-    }
-
-    /**
-     * Absolute probability of each output for {@code source} in the {@code minecraft:rule}
-     * processor. Rules are tried in authored order and a probability miss falls through to the next,
-     * so rule <i>k</i> fires with {@code p_k} times the product of {@code (1 - p_j)} before it.
-     */
-    private static Map<String, Double> vanillaRuleRates(String source) {
-        JsonObject processor = null;
-        for (var element : readJson().getAsJsonArray("processors")) {
-            JsonObject candidate = element.getAsJsonObject();
-            if ("minecraft:rule".equals(candidate.get("processor_type").getAsString())) {
-                processor = candidate;
-            }
-        }
-        assertNotNull(processor, "no minecraft:rule processor in the shipped list");
-
-        Map<String, Double> rates = new LinkedHashMap<>();
-        double remaining = 1.0;
-        for (var element : processor.getAsJsonArray("rules")) {
-            JsonObject input = element.getAsJsonObject().getAsJsonObject("input_predicate");
-            if (!input.has("block") || !source.equals(input.get("block").getAsString())) {
-                continue;
-            }
-            double p = input.has("probability") ? input.get("probability").getAsDouble() : 1.0;
-            String out = element.getAsJsonObject().getAsJsonObject("output_state")
-                    .get("Name").getAsString();
-            rates.merge(out, remaining * p, Double::sum);
-            remaining *= (1.0 - p);
-        }
-        return rates;
     }
 
     /**
@@ -396,7 +355,7 @@ class AgingChainRatesTest {
      */
     @Test
     void authoredProbabilitiesAreConditionalNotAbsolute() {
-        Map<String, Double> rates = vanillaRuleRates("dungeonblocks:left_large_stone_brick");
+        Map<String, Double> rates = composedRates("dungeonblocks:left_large_stone_brick");
 
         // Authored 0.14, and it lands lower than it reads because the mossy rule above it consumes
         // 30% of the block first. (Two more rules used to make this point three times over; they
@@ -582,25 +541,6 @@ class AgingChainRatesTest {
                             + " doors already have a 'sometimes absent' feature in the motif's door"
                             + " probability -- ageing one to air double-counts it. See the TIMBER"
                             + " block in classic_weathering.json.");
-        }
-    }
-
-    /**
-     * The stripped variants must not become aging sources. They appear in eight authored
-     * templates where the author chose them; a standalone rule would age that content too. The unreachable aging rules is
-     * the same trap seen from the other end &mdash; three rules believed dead were live precisely
-     * because prefab palettes author their inputs.
-     *
-     * <p>They are no longer produced as a stage either, which is a separate assertion &mdash; see
-     * {@link #timberNeverWeathersToStrippedWood}.</p>
-     */
-    @Test
-    void strippedTimberIsNeverAnAgingSource() {
-        for (String stage : Set.of("minecraft:stripped_spruce_log",
-                "dungeonblocks:stripped_spruce_corbel_block")) {
-            assertTrue(composedRates(stage).isEmpty(),
-                    stage + " has become an aging source. It is authored directly in shipped"
-                            + " templates, so a rule keyed on it ages the author's own choice.");
         }
     }
 

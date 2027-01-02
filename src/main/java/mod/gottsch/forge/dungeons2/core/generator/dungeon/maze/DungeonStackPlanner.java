@@ -1507,8 +1507,22 @@ public class DungeonStackPlanner {
         if (limit == null) {
             return true;
         }
-        return limit.allows(onFloor.getOrDefault(templateId.get(), 0),
-                inDungeon.getOrDefault(templateId.get(), 0));
+        return limit.allows(copies(templateId.get(), limit, onFloor),
+                copies(templateId.get(), limit, inDungeon));
+    }
+
+    /** How many of this template are placed, or of every template sharing its limit's group. */
+    private int copies(String templateId, TemplateLimit limit, Map<String, Integer> placed) {
+        if (limit.group().isEmpty()) {
+            return placed.getOrDefault(templateId, 0);
+        }
+        int count = 0;
+        for (Map.Entry<String, TemplateLimit> entry : templateLimits.entrySet()) {
+            if (limit.group().equals(entry.getValue().group())) {
+                count += placed.getOrDefault(entry.getKey(), 0);
+            }
+        }
+        return count;
     }
 
     private CorridorStyleWeight rollCorridorStyle(int floorIndex) {

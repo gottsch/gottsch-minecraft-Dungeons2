@@ -128,6 +128,16 @@ public class SpawnerMarkerBlockEntity extends BlockEntity {
      * visible authoring decision quietly undone by a schema convenience.</p>
      */
     public static final String RANGED_ESCORT = "ranged_escort";
+    /**
+     * A named part this spawner plays, e.g. {@code mage}, answered by the processor's
+     * {@code role_mob_sets}. One template can then hold a brown mage near the surface and a black one
+     * at the bottom, because each level's processor list answers the same role with its own set.
+     *
+     * <p>Outranks {@link #MOB_SET_NAME}, as {@link #BOSS} does and for the same reason. A role the
+     * list does not answer is a WARN and the ordinary chain. The three flags above predate this and
+     * stay as they are: they are saved into shipped templates.</p>
+     */
+    public static final String ROLE = "role";
 
     /**
      * The dungeon floor this spawner's mobs are scaled for, 0 at the entrance &mdash; Enemy Echelons
@@ -155,6 +165,7 @@ public class SpawnerMarkerBlockEntity extends BlockEntity {
     private boolean boss;
     private boolean escort;
     private boolean rangedEscort;
+    private String role;
     private Integer floorIndex;
     private String motif;
     /** Boxed: absent ("the pool's") and false ("honour light here") are different statements. */
@@ -200,6 +211,9 @@ public class SpawnerMarkerBlockEntity extends BlockEntity {
         }
         if (tag.contains(RANGED_ESCORT)) {
             this.rangedEscort = tag.getBoolean(RANGED_ESCORT);
+        }
+        if (tag.contains(ROLE, Tag.TAG_STRING)) {
+            this.role = tag.getString(ROLE);
         }
         // Fields, not pass-through keys: a key this entity has no field for is dropped at its next
         // save, which here means BEFORE the structure block writes the template -- the /data merge
@@ -247,6 +261,9 @@ public class SpawnerMarkerBlockEntity extends BlockEntity {
         }
         if (rangedEscort) {
             tag.putBoolean(RANGED_ESCORT, true);
+        }
+        if (role != null && !role.isEmpty()) {
+            tag.putString(ROLE, role);
         }
         if (floorIndex != null) {
             tag.putInt(FLOOR_INDEX, floorIndex);
@@ -348,6 +365,14 @@ public class SpawnerMarkerBlockEntity extends BlockEntity {
 
     public void setEscort(boolean escort) {
         this.escort = escort;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public Boolean getIgnoreLight() {

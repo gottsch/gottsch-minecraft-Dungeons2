@@ -1,0 +1,73 @@
+// Libraries with a dark oak floor and spruce walls: 25x25_library_1.
+//
+// An add-on: a library's pool entry names it under "extra_processors", and it runs after the level's
+// own weathering list, which still does the stone, loot, markers and growth. It holds only blocks that
+// no level list ages, so nothing is aged twice.
+//
+// Joinery wears to the plain planks it was made from, never to air: the corbels, the ladder and the
+// chandelier's chain are fixed to it, and the parquet and carpet are the floor itself, with only the
+// terrain under them. Carpet wears through to the parquet under it, then to planks. The second chance
+// counts only where the first happened. Tapestries, frescoes, storage and stripped beams never age.
+//
+// Every rule must say "any" (or a floor surface): dungeons2:pattern_tile, last in the level's list,
+// has to see the parquet this makes, so that it lines up with the floor around it.
+{
+  "processors": [
+    {
+      "processor_type": "dungeons2:surface_aging",
+      "rules": [
+        {
+          "surface": "any",
+          "block": "dungeonblocks:stripped_dark_oak_corbel_block",
+          "output_blocks": [
+            { "block": "minecraft:air", "probability": 0.1 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:spruce_panelling",
+          "output_blocks": [
+            { "block": "minecraft:spruce_planks", "probability": 0.1 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:dark_oak_panelling",
+          "output_blocks": [
+            { "block": "minecraft:dark_oak_planks", "probability": 0.1 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:spruce_coffered_ceiling",
+          "output_blocks": [
+            { "block": "minecraft:spruce_planks", "probability": 0.15 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:dark_oak_parquet",
+          "output_blocks": [
+            { "block": "minecraft:dark_oak_planks", "probability": 0.2 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:threadbare_crimson_carpet",
+          "output_blocks": [
+            { "block": "dungeonblocks:dark_oak_parquet", "probability": 0.1 },
+            { "block": "minecraft:dark_oak_planks", "probability": 0.2 }
+          ]
+        },
+        {
+          "surface": "any",
+          "block": "dungeonblocks:threadbare_deep_blue_carpet",
+          "output_blocks": [
+            { "block": "dungeonblocks:dark_oak_parquet", "probability": 0.1 },
+            { "block": "minecraft:dark_oak_planks", "probability": 0.2 }
+          ]
+        }
+      ]
+    }
+  ]
+}

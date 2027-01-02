@@ -49,6 +49,9 @@ import net.minecraftforge.registries.RegistryObject;
 @Mod.EventBusSubscriber(modid = Dungeons.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class DungeonsItems {
 
+    /** Both colours of an egg whose model is one of GMM's pictures, {@code gmm:item/egg/<mob>}: any other would tint it. */
+    private static final int PICTURE = 0xFFFFFF;
+
     public static final RegistryObject<Item> RAT_EGG = Registration.ITEMS.register(
             DungeonsEntities.RAT + "_egg",
             () -> new ForgeSpawnEggItem(DungeonsEntities.RAT_ENTITY, 0x5a4a3f, 0x2e2620, new Item.Properties()));
@@ -255,6 +258,86 @@ public class DungeonsItems {
             () -> new ForgeSpawnEggItem(DungeonsEntities.ORC_SHAMAN_ENTITY, 0x6b8e4e, 0x4b2e83,
                     new Item.Properties()));
 
+    public static final RegistryObject<Item> BROWN_MAGE_EGG = Registration.ITEMS.register(
+            DungeonsEntities.BROWN_MAGE + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.BROWN_MAGE_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> RED_MAGE_EGG = Registration.ITEMS.register(
+            DungeonsEntities.RED_MAGE + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.RED_MAGE_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> BLACK_MAGE_EGG = Registration.ITEMS.register(
+            DungeonsEntities.BLACK_MAGE + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.BLACK_MAGE_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> MUD_MEPHIT_EGG = Registration.ITEMS.register(
+            DungeonsEntities.MUD_MEPHIT + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.MUD_MEPHIT_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> MAGMA_MEPHIT_EGG = Registration.ITEMS.register(
+            DungeonsEntities.MAGMA_MEPHIT + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.MAGMA_MEPHIT_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> SMOKE_MEPHIT_EGG = Registration.ITEMS.register(
+            DungeonsEntities.SMOKE_MEPHIT + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.SMOKE_MEPHIT_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> HELLHOUND_EGG = Registration.ITEMS.register(
+            DungeonsEntities.HELLHOUND + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.HELLHOUND_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> GIANT_COCKROACH_EGG = Registration.ITEMS.register(
+            DungeonsEntities.GIANT_COCKROACH + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.GIANT_COCKROACH_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> GIANT_CENTIPEDE_EGG = Registration.ITEMS.register(
+            DungeonsEntities.GIANT_CENTIPEDE + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.GIANT_CENTIPEDE_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> GIANT_BEETLE_EGG = Registration.ITEMS.register(
+            DungeonsEntities.GIANT_BEETLE + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.GIANT_BEETLE_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> FIRE_BEETLE_EGG = Registration.ITEMS.register(
+            DungeonsEntities.FIRE_BEETLE + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.FIRE_BEETLE_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> BOMBARDIER_BEETLE_EGG = Registration.ITEMS.register(
+            DungeonsEntities.BOMBARDIER_BEETLE + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.BOMBARDIER_BEETLE_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> STIRGE_EGG = Registration.ITEMS.register(
+            DungeonsEntities.STIRGE + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.STIRGE_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> CARRION_CRAWLER_EGG = Registration.ITEMS.register(
+            DungeonsEntities.CARRION_CRAWLER + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.CARRION_CRAWLER_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> KOBOLD_EGG = Registration.ITEMS.register(
+            DungeonsEntities.KOBOLD + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.KOBOLD_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> SHADOW_EGG = Registration.ITEMS.register(
+            DungeonsEntities.SHADOW + "_egg",
+            () -> new ForgeSpawnEggItem(DungeonsEntities.SHADOW_ENTITY, PICTURE, PICTURE,
+                    new Item.Properties()));
+
     public static final RegistryObject<Item> ALLIGATOR_GAR_EGG = Registration.ITEMS.register(
             DungeonsEntities.ALLIGATOR_GAR + "_egg",
             () -> new ForgeSpawnEggItem(DungeonsEntities.ALLIGATOR_GAR_ENTITY, 0x4a5c3a, 0x8f9f6b,
@@ -271,8 +354,9 @@ public class DungeonsItems {
                     new Item.Properties()));
 
     /**
-     * The two projectiles that render as a spinning <em>item</em> rather than a model, and the
-     * items they render as.
+     * The items two projectiles are drawn as when they are drawn as a spinning <em>item</em>. The
+     * withering gaze still is. The Orc's rock has been a model ({@code RockRenderer}) since
+     * 2026-12-27; its item stays registered so existing worlds do not lose the id.
      *
      * <p>GMM's {@code Rock} and {@code WitheringGazeSpell} each expose an {@code itemSupplier} hook
      * and fall back to a FIRE CHARGE when it is unset &mdash; a working projectile that looks like a
@@ -468,6 +552,14 @@ public class DungeonsItems {
             "pot_marker",
             () -> new BlockItem(DungeonsBlocks.POT_MARKER.get(), new Item.Properties()));
 
+    /** The item forms of the tapestry markers, hung on a wall as a tapestry is. */
+    public static final RegistryObject<Item> TAPESTRY_MARKER = Registration.ITEMS.register(
+            "tapestry_marker",
+            () -> new BlockItem(DungeonsBlocks.TAPESTRY_MARKER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SQUARE_TAPESTRY_MARKER = Registration.ITEMS.register(
+            "square_tapestry_marker",
+            () -> new BlockItem(DungeonsBlocks.SQUARE_TAPESTRY_MARKER.get(), new Item.Properties()));
+
     /**
      * The item form of the tomb marker. Placed like a bed: the head goes one block further in
      * the direction the author looks, which is the only way to set its facing by hand.
@@ -550,6 +642,8 @@ public class DungeonsItems {
             event.accept(CHEST_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(POT_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(SARCOPHAGUS_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(TAPESTRY_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(SQUARE_TAPESTRY_MARKER.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(MINING_CHEST.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
     }

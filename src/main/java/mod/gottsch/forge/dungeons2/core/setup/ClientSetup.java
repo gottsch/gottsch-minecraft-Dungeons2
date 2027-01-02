@@ -48,6 +48,59 @@ import mod.gottsch.forge.gmm.core.client.model.MinotaurModel;
 import mod.gottsch.forge.gmm.core.client.model.OrcModel;
 import mod.gottsch.forge.gmm.core.client.model.StoneColossusModel;
 import mod.gottsch.forge.gmm.core.client.model.OrcShamanModel;
+import mod.gottsch.forge.gmm.core.client.model.KoboldModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.KoboldRenderer;
+import mod.gottsch.forge.gmm.core.client.model.SlingStoneModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.SlingStoneRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.RockRenderer;
+import mod.gottsch.forge.gmm.core.client.model.GiantCockroachModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.GiantCockroachRenderer;
+import mod.gottsch.forge.gmm.core.client.model.GiantCentipedeModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.GiantCentipedeRenderer;
+import mod.gottsch.forge.gmm.core.client.model.GiantBeetleModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.GiantBeetleRenderer;
+import mod.gottsch.forge.gmm.core.client.model.FireBeetleModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.FireBeetleRenderer;
+import mod.gottsch.forge.gmm.core.client.model.BombardierBeetleModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.BombardierBeetleRenderer;
+import mod.gottsch.forge.gmm.core.client.model.ShadowModel;
+import mod.gottsch.forge.gmm.core.client.model.StirgeModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.ShadowRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.StirgeRenderer;
+import mod.gottsch.forge.gmm.core.client.model.CarrionCrawlerModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.CarrionCrawlerRenderer;
+import mod.gottsch.forge.gmm.core.client.model.MageModel;
+import mod.gottsch.forge.gmm.core.client.model.MephitModel;
+import mod.gottsch.forge.gmm.core.client.model.HellhoundModel;
+import mod.gottsch.forge.gmm.core.client.model.MagicMissileModel;
+import mod.gottsch.forge.gmm.core.client.model.ScorchingRayModel;
+import mod.gottsch.forge.gmm.core.client.model.FireballModel;
+import mod.gottsch.forge.gmm.core.client.model.DarkStarModel;
+import mod.gottsch.forge.gmm.core.client.model.FingerOfDeathModel;
+import mod.gottsch.forge.gmm.core.client.model.HarmModel;
+import mod.gottsch.forge.gmm.core.client.model.ParalysisModel;
+import mod.gottsch.forge.gmm.core.client.model.DisintegrateModel;
+import mod.gottsch.forge.gmm.core.client.model.DisarmModel;
+import mod.gottsch.forge.gmm.core.client.model.WitheringGazeModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.BrownMageRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.RedMageRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.BlackMageRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.MudMephitRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.MagmaMephitRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.SmokeMephitRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.HellhoundRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.MagicMissileRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.ScorchingRayRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.FireballRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.DarkStarRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.EnervationRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.FingerOfDeathRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.HarmRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.ParalysisRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.DisintegrateRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.DisarmRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.WitheringGazeRenderer;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.FirewallColumnRenderer;
 import mod.gottsch.forge.gmm.core.client.model.SkeletonChampionModel;
 import mod.gottsch.forge.gmm.core.client.model.SkeletonWarriorModel;
 import mod.gottsch.forge.gmm.core.client.model.TaintedSkeletonModel;
@@ -199,6 +252,29 @@ public class ClientSetup {
         event.registerLayerDefinition(StoneColossusModel.LAYER_LOCATION, StoneColossusModel::createBodyLayer);
         event.registerLayerDefinition(OrcModel.LAYER_LOCATION, OrcModel::createBodyLayer);
         event.registerLayerDefinition(OrcShamanModel.LAYER_LOCATION, OrcShamanModel::createBodyLayer);
+        event.registerLayerDefinition(KoboldModel.LAYER_LOCATION, KoboldModel::createBodyLayer);
+        event.registerLayerDefinition(SlingStoneModel.LAYER_LOCATION, SlingStoneModel::createBodyLayer);
+        event.registerLayerDefinition(GiantCockroachModel.LAYER_LOCATION, GiantCockroachModel::createBodyLayer);
+        event.registerLayerDefinition(GiantCentipedeModel.LAYER_LOCATION, GiantCentipedeModel::createBodyLayer);
+        event.registerLayerDefinition(GiantBeetleModel.LAYER_LOCATION, GiantBeetleModel::createBodyLayer);
+        event.registerLayerDefinition(FireBeetleModel.LAYER_LOCATION, FireBeetleModel::createBodyLayer);
+        event.registerLayerDefinition(BombardierBeetleModel.LAYER_LOCATION, BombardierBeetleModel::createBodyLayer);
+        event.registerLayerDefinition(ShadowModel.LAYER_LOCATION, ShadowModel::createBodyLayer);
+        event.registerLayerDefinition(StirgeModel.LAYER_LOCATION, StirgeModel::createBodyLayer);
+        event.registerLayerDefinition(CarrionCrawlerModel.LAYER_LOCATION, CarrionCrawlerModel::createBodyLayer);
+        event.registerLayerDefinition(MageModel.LAYER_LOCATION, MageModel::createBodyLayer);
+        event.registerLayerDefinition(MephitModel.LAYER_LOCATION, MephitModel::createBodyLayer);
+        event.registerLayerDefinition(HellhoundModel.LAYER_LOCATION, HellhoundModel::createBodyLayer);
+        event.registerLayerDefinition(MagicMissileModel.LAYER_LOCATION, MagicMissileModel::createBodyLayer);
+        event.registerLayerDefinition(ScorchingRayModel.LAYER_LOCATION, ScorchingRayModel::createBodyLayer);
+        event.registerLayerDefinition(FireballModel.LAYER_LOCATION, FireballModel::createBodyLayer);
+        event.registerLayerDefinition(DarkStarModel.LAYER_LOCATION, DarkStarModel::createBodyLayer);
+        event.registerLayerDefinition(FingerOfDeathModel.LAYER_LOCATION, FingerOfDeathModel::createBodyLayer);
+        event.registerLayerDefinition(HarmModel.LAYER_LOCATION, HarmModel::createBodyLayer);
+        event.registerLayerDefinition(ParalysisModel.LAYER_LOCATION, ParalysisModel::createBodyLayer);
+        event.registerLayerDefinition(DisintegrateModel.LAYER_LOCATION, DisintegrateModel::createBodyLayer);
+        event.registerLayerDefinition(DisarmModel.LAYER_LOCATION, DisarmModel::createBodyLayer);
+        event.registerLayerDefinition(WitheringGazeModel.LAYER_LOCATION, WitheringGazeModel::createBodyLayer);
         event.registerLayerDefinition(AlligatorGarModel.LAYER_LOCATION, AlligatorGarModel::createBodyLayer);
         event.registerLayerDefinition(LeechModel.LAYER_LOCATION, LeechModel::createBodyLayer);
 
@@ -258,6 +334,30 @@ public class ClientSetup {
         event.registerEntityRenderer(DungeonsEntities.MINOTAUR_ENTITY.get(), ScaledMinotaurRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.STONE_COLOSSUS_ENTITY.get(), ScaledStoneColossusRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.ORC_SHAMAN_ENTITY.get(), OrcShamanRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.KOBOLD_ENTITY.get(), KoboldRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.SLING_STONE_ENTITY.get(), SlingStoneRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.GIANT_COCKROACH_ENTITY.get(), GiantCockroachRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.GIANT_CENTIPEDE_ENTITY.get(), GiantCentipedeRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.GIANT_BEETLE_ENTITY.get(), GiantBeetleRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.FIRE_BEETLE_ENTITY.get(), FireBeetleRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.BOMBARDIER_BEETLE_ENTITY.get(), BombardierBeetleRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.SHADOW_ENTITY.get(), ShadowRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.STIRGE_ENTITY.get(), StirgeRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.CARRION_CRAWLER_ENTITY.get(), CarrionCrawlerRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.BROWN_MAGE_ENTITY.get(), BrownMageRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.RED_MAGE_ENTITY.get(), RedMageRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.BLACK_MAGE_ENTITY.get(), BlackMageRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.MUD_MEPHIT_ENTITY.get(), MudMephitRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.MAGMA_MEPHIT_ENTITY.get(), MagmaMephitRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.SMOKE_MEPHIT_ENTITY.get(), SmokeMephitRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.HELLHOUND_ENTITY.get(), HellhoundRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.MAGIC_MISSILE_SPELL_ENTITY.get(), MagicMissileRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.SCORCHING_RAY_SPELL_ENTITY.get(), ScorchingRayRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.FIREBALL_SPELL_ENTITY.get(), FireballRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.FIREWALL_SPELL_ENTITY.get(), FirewallColumnRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.DARK_STAR_SPELL_ENTITY.get(), DarkStarRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.ENERVATION_SPELL_ENTITY.get(), EnervationRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.FINGER_OF_DEATH_SPELL_ENTITY.get(), FingerOfDeathRenderer::new);
         // No layer registration of its own: OrcWarlordRenderer re-bakes OrcModel.LAYER_LOCATION,
         // already registered above for the Orc. A renderer whose layer is registered nowhere
         // crashes on first SIGHT of the mob rather than at load, which is the worst place to find
@@ -270,13 +370,10 @@ public class ClientSetup {
                 context -> new LeechRenderer<>(context,
                         new ResourceLocation(GMM.MOD_ID, "textures/entity/giant_leech.png"), 2.0F));
 
-        // The projectiles. The rock and the withering gaze are rendered as a spinning ITEM --
-        // GMM's own choice, and the reason each has an `itemSupplier` hook; the second argument
-        // is the render scale of that item.
-        event.registerEntityRenderer(DungeonsEntities.ROCK_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 0.5F, true));
-        event.registerEntityRenderer(DungeonsEntities.WITHERING_GAZE_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 0.6F, true));
+        // The projectiles. The Orc's rock is the kobold's sling stone, only bigger, and shares its
+        // model layer.
+        event.registerEntityRenderer(DungeonsEntities.ROCK_ENTITY.get(), RockRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.WITHERING_GAZE_SPELL_ENTITY.get(), WitheringGazeRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.BONE_SHARD_ENTITY.get(), BoneShardRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.BLOATER_ARM_ENTITY.get(), BloaterArmRenderer::new);
         // Like Spike Growth below, this draws a real BlockState rather than a mesh -- the shard
@@ -290,17 +387,12 @@ public class ClientSetup {
                 SpikeGrowthSpellRenderer::new);
         // The Beholder-kin and Daemon spells (2026-09-04) were registered as entity types with NO
         // renderer, which crashes the client the first time one comes into view -- found 2026-09-10
-        // when a Beholder cast its first Paralysis bolt. All five are thrown ITEMS (each implements
-        // ItemSupplier and falls back to a fire charge); scale and full-bright match Dungeon
-        // Denizens' own registration. RendererCoverageTest now fails the build on the next one.
-        event.registerEntityRenderer(DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 1.25F, true));
-        event.registerEntityRenderer(DungeonsEntities.HARM_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 1.25F, true));
-        event.registerEntityRenderer(DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 1.25F, true));
-        event.registerEntityRenderer(DungeonsEntities.DISARM_SPELL_ENTITY.get(),
-                provider -> new ThrownItemRenderer<>(provider, 1.25F, true));
+        // when a Beholder cast its first Paralysis bolt. Only the fire spout is still a thrown ITEM (a
+        // fire charge); the rest are GMM's 3D models. RendererCoverageTest now fails the build on the next one.
+        event.registerEntityRenderer(DungeonsEntities.PARALYSIS_SPELL_ENTITY.get(), ParalysisRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.HARM_SPELL_ENTITY.get(), HarmRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.DISINTEGRATE_SPELL_ENTITY.get(), DisintegrateRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.DISARM_SPELL_ENTITY.get(), DisarmRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.FIRESPOUT_SPELL_ENTITY.get(),
                 provider -> new ThrownItemRenderer<>(provider, 1.5F, true));
         // No layer to register: the beam is raw additive quads, not a model.

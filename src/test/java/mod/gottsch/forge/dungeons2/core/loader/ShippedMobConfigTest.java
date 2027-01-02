@@ -95,6 +95,15 @@ class ShippedMobConfigTest {
         assertTrue(broken.isEmpty(), "a gmm mob_config does not decode: " + broken);
     }
 
+    /** A Red Mage's fireballs would burn down its own library, loot and all. The flag's default is on. */
+    @Test
+    void aFireballLightsNoBlocks() {
+        Path file = configFiles().stream()
+                .filter(f -> f.getFileName().toString().equals("fireball_spell.json")).findFirst().orElseThrow();
+        MobConfig config = MobConfig.CODEC.parse(JsonOps.INSTANCE, read(file)).result().orElseThrow();
+        assertFalse(config.flag("lightFires", true));
+    }
+
     /**
      * The mini-bosses are spawner-only, and this is the second lock on that.
      *

@@ -125,6 +125,33 @@ class ShippedLangCoverageTest {
         assertTrue(!itemModels().isEmpty(), "expected item models under " + ITEM_MODELS);
     }
 
+    /** An egg GMM has a picture of uses it, and in white: the egg's two colours tint whatever its model draws. */
+    @Test
+    void everyEggWithAPictureUsesItUntinted() throws IOException {
+        String items = Files.readString(
+                Paths.get("src/main/java/mod/gottsch/forge/dungeons2/core/item/DungeonsItems.java"));
+        List<String> wrong = new ArrayList<>();
+        int pictures = 0;
+        for (Path model : itemModels()) {
+            String egg = model.getFileName().toString().replace(".json", "");
+            if (!egg.endsWith("_egg")) {
+                continue;
+            }
+            String mob = egg.substring(0, egg.length() - "_egg".length());
+            boolean pictured = ShippedLangCoverageTest.class.getResource(
+                    "/assets/gmm/models/item/egg/" + mob + ".json") != null;
+            boolean uses = Files.readString(model).contains("\"gmm:item/egg/" + mob + "\"");
+            boolean white = items.contains("DungeonsEntities." + mob.toUpperCase(java.util.Locale.ROOT)
+                    + "_ENTITY, PICTURE, PICTURE");
+            if (pictured != uses || pictured != white) {
+                wrong.add(egg);
+            }
+            pictures += pictured ? 1 : 0;
+        }
+        assertTrue(wrong.isEmpty(), "eggs with the wrong model or colours for their picture: " + wrong);
+        assertTrue(pictures > 0, "none of GMM's egg pictures were found");
+    }
+
     // ---------- reading ----------
 
     private static JsonObject lang() {

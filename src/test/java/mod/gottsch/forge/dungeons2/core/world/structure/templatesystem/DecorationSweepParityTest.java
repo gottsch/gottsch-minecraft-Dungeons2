@@ -17,6 +17,7 @@
  */
 package mod.gottsch.forge.dungeons2.core.world.structure.templatesystem;
 
+import mod.gottsch.forge.dungeons2.core.world.structure.LibraryWeatheringTest;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -105,6 +106,8 @@ class DecorationSweepParityTest {
 
         Set<String> unchecked = new LinkedHashSet<>(onDisk);
         unchecked.removeAll(named);
+        unchecked.removeIf(list -> LibraryWeatheringTest.ADD_ON_LISTS.contains(
+                list.substring(list.lastIndexOf('/') + 1)));
         assertTrue(unchecked.isEmpty(),
                 "processor list(s) " + unchecked + " ship but are not in SHIPPED, so nothing checks"
                         + " that their sweep matches their decoration pass. Add them -- to the"
@@ -244,6 +247,24 @@ class DecorationSweepParityTest {
             for (JsonElement element : palette.getAsJsonObject().getAsJsonArray("blocks")) {
                 assertFalse(element.isJsonObject() && element.getAsJsonObject().has("entity"),
                         resource + ": " + field + " names an entity; the sweep only handles blocks");
+            }
+        }
+    }
+
+    /** Everything a list stocks with loot has to stay openable, so its sweep keeps growth off it. */
+    @Test
+    void everyStockedContainerIsKeptClear() {
+        for (String resource : SHIPPED) {
+            JsonObject sweep = entry(resource, SWEEP_TYPE);
+            if (sweep == null) {
+                continue;
+            }
+            Set<String> clear = new LinkedHashSet<>();
+            sweep.getAsJsonObject("keep_clear").getAsJsonArray("blocks").forEach(id -> clear.add(id.getAsString()));
+            for (String stocked : List.of("minecraft:barrel", "dungeonblocks:library_cabinet",
+                    "dungeonblocks:book_coffer", "dungeonblocks:dark_oak_desk", "dungeonblocks:spruce_desk",
+                    "dungeonblocks:dark_oak_side_table", "dungeonblocks:spruce_side_table")) {
+                assertTrue(clear.contains(stocked), resource + ": keep_clear is missing " + stocked);
             }
         }
     }

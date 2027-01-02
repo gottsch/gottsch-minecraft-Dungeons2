@@ -310,6 +310,30 @@ public class Registration {
 				return () -> codec;
 			});
 
+	/** Registry name of {@code PotionBottleProcessor} under this mod's namespace. */
+	public static final String POTION_BOTTLES_PROCESSOR_NAME = "potion_bottles";
+
+	/** Gives an authored template's empty potion bottles a potion. See {@code PotionBottleProcessor}. */
+	public static final RegistryObject<StructureProcessorType<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PotionBottleProcessor>> POTION_BOTTLES_PROCESSOR =
+			STRUCTURE_PROCESSORS.register(POTION_BOTTLES_PROCESSOR_NAME, () -> {
+				Codec<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PotionBottleProcessor> codec =
+						mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PotionBottleProcessor
+								.codec(() -> Registration.POTION_BOTTLES_PROCESSOR.get());
+				return () -> codec;
+			});
+
+	/** Registry name of {@code TapestryMarkerProcessor} under this mod's namespace. */
+	public static final String TAPESTRIES_PROCESSOR_NAME = "tapestries";
+
+	/** Turns a tapestry marker into a random tapestry of its size. See {@code TapestryMarkerProcessor}. */
+	public static final RegistryObject<StructureProcessorType<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.TapestryMarkerProcessor>> TAPESTRIES_PROCESSOR =
+			STRUCTURE_PROCESSORS.register(TAPESTRIES_PROCESSOR_NAME, () -> {
+				Codec<mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.TapestryMarkerProcessor> codec =
+						mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.TapestryMarkerProcessor
+								.codec(() -> Registration.TAPESTRIES_PROCESSOR.get());
+				return () -> codec;
+			});
+
 	/** Registry name of {@code PedestalLootProcessor} under this mod's namespace. */
 	public static final String PEDESTAL_LOOT_PROCESSOR_NAME = "pedestal_loot";
 
