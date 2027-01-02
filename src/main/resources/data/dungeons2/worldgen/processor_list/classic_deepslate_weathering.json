@@ -570,6 +570,8 @@
             { "block": "minecraft:air", "probability": 0.1 }
           ]
         },
+        // The libraries' wood and carpet age by their own lists, library_spruce_floor and
+        // library_dark_oak_floor, which a library's pool entry names under "extra_processors".
 
         // ---------------------------------------------------------------------------
         // THE REST OF WHAT THE BAND ACTUALLY PLACES. Everything below was found by
@@ -1108,6 +1110,12 @@
       ],
       "loot_table": "dungeons2:libraries/classic"
     },
+    // The curio in a display case with no item of its own. The case rolls it a tick after it is placed.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [ "dungeonblocks:display_case" ],
+      "loot_table": "dungeons2:libraries/classic_display"
+    },
     // dungeons2:potion_bottles: gives a template's potion bottle with no potion of its own a random
     // one. For a bottle that must stay harmless, set its potion to minecraft:water.
     {
@@ -1130,6 +1138,34 @@
         { "potion": "minecraft:slowness", "weight": 3 },
         { "potion": "minecraft:weakness", "weight": 3 },
         { "potion": "minecraft:harming", "weight": 2 }
+      ]
+    },
+    // dungeons2:tapestries: hangs one of these where a template has a tapestry marker, one entry per
+    // marker size. A real tapestry in a template is left as it is.
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_hunt_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:hunt_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_dragon_tapestry", "weight": 6 },
+        { "block": "dungeonblocks:dragon_tapestry", "weight": 2 },
+        { "block": "dungeonblocks:worn_necromancer_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:necromancer_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:worn_summoning_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:summoning_tapestry", "weight": 3 }
+      ]
+    },
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:square_tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_tree_of_life_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:tree_of_life_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_celestial_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:celestial_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_shadow_king_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:shadow_king_tapestry", "weight": 3 }
       ]
     },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk

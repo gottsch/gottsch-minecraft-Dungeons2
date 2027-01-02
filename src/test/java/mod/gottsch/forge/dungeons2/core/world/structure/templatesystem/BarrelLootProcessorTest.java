@@ -82,6 +82,11 @@ class BarrelLootProcessorTest {
         items.add(stack);
         withItems.put("Items", items);
         assertNull(BarrelLootProcessor.stocked(barrel(BlockPos.ZERO, withItems), BARRELS, TABLE));
+
+        // a display case keeps one stack, under another name
+        CompoundTag withItem = new CompoundTag();
+        withItem.put("Item", stack);
+        assertNull(BarrelLootProcessor.stocked(barrel(BlockPos.ZERO, withItem), BARRELS, TABLE));
     }
 
     @Test
@@ -122,6 +127,16 @@ class BarrelLootProcessorTest {
                 }
             }
             assertEquals(1, found, list);
+        }
+    }
+
+    /** Every list fills an empty display case, and has the processor that makes it roll in a live chunk. */
+    @Test
+    void everyListFillsDisplayCases() throws Exception {
+        for (String list : SHIPPED) {
+            String text = read(LISTS + list).replaceAll("\\s+", "");
+            assertTrue(text.contains("\"blocks\":[\"dungeonblocks:display_case\"],\"loot_table\":\"dungeons2:libraries/classic_display\""), list);
+            assertTrue(text.contains("\"dungeons2:pedestal_loot\""), list);
         }
     }
 

@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "column=0,facing=north,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_0_0"
+    },
+    "column=0,facing=east,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_0_0",
+      "y": 90
+    },
+    "column=0,facing=south,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_0_0",
+      "y": 180
+    },
+    "column=0,facing=west,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_0_0",
+      "y": 270
+    },
+    "column=0,facing=north,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_0_1"
+    },
+    "column=0,facing=east,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_0_1",
+      "y": 90
+    },
+    "column=0,facing=south,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_0_1",
+      "y": 180
+    },
+    "column=0,facing=west,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_0_1",
+      "y": 270
+    },
+    "column=0,facing=north,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_0_2"
+    },
+    "column=0,facing=east,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_0_2",
+      "y": 90
+    },
+    "column=0,facing=south,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_0_2",
+      "y": 180
+    },
+    "column=0,facing=west,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_0_2",
+      "y": 270
+    },
+    "column=1,facing=north,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_1_0"
+    },
+    "column=1,facing=east,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_1_0",
+      "y": 90
+    },
+    "column=1,facing=south,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_1_0",
+      "y": 180
+    },
+    "column=1,facing=west,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_1_0",
+      "y": 270
+    },
+    "column=1,facing=north,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_1_1"
+    },
+    "column=1,facing=east,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_1_1",
+      "y": 90
+    },
+    "column=1,facing=south,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_1_1",
+      "y": 180
+    },
+    "column=1,facing=west,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_1_1",
+      "y": 270
+    },
+    "column=1,facing=north,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_1_2"
+    },
+    "column=1,facing=east,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_1_2",
+      "y": 90
+    },
+    "column=1,facing=south,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_1_2",
+      "y": 180
+    },
+    "column=1,facing=west,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_1_2",
+      "y": 270
+    },
+    "column=2,facing=north,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_2_0"
+    },
+    "column=2,facing=east,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_2_0",
+      "y": 90
+    },
+    "column=2,facing=south,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_2_0",
+      "y": 180
+    },
+    "column=2,facing=west,row=0": {
+      "model": "dungeons2:block/square_tapestry_marker_2_0",
+      "y": 270
+    },
+    "column=2,facing=north,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_2_1"
+    },
+    "column=2,facing=east,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_2_1",
+      "y": 90
+    },
+    "column=2,facing=south,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_2_1",
+      "y": 180
+    },
+    "column=2,facing=west,row=1": {
+      "model": "dungeons2:block/square_tapestry_marker_2_1",
+      "y": 270
+    },
+    "column=2,facing=north,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_2_2"
+    },
+    "column=2,facing=east,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_2_2",
+      "y": 90
+    },
+    "column=2,facing=south,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_2_2",
+      "y": 180
+    },
+    "column=2,facing=west,row=2": {
+      "model": "dungeons2:block/square_tapestry_marker_2_2",
+      "y": 270
+    }
+  }
+}

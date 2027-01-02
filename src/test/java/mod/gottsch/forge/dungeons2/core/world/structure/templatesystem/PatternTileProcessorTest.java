@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
+import mod.gottsch.forge.dungeonblocks.core.block.DungeonCarpetBlock;
 import mod.gottsch.forge.dungeonblocks.core.block.PatternTileBlock;
 import mod.gottsch.forge.dungeonblocks.core.block.RitualCircleBlock;
 import net.minecraft.SharedConstants;
@@ -14,15 +15,19 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,6 +51,7 @@ class PatternTileProcessorTest {
 
     private static PatternTileBlock flagstones;
     private static RitualCircleBlock circle;
+    private static DungeonCarpetBlock carpet;
 
     // The stand-in block is built after bootstrap, so the block registry must be unfrozen first --
     // the unfreeze() SarcophagusMarkerProcessorTest documents. Without it this passed only when an
@@ -58,6 +64,7 @@ class PatternTileProcessorTest {
         ((MappedRegistry<Block>) BuiltInRegistries.BLOCK).unfreeze();
         flagstones = new PatternTileBlock(BlockBehaviour.Properties.of());
         circle = new RitualCircleBlock(BlockBehaviour.Properties.of());
+        carpet = new DungeonCarpetBlock(DyeColor.RED, BlockBehaviour.Properties.of());
     }
 
     /** A ritual circle is a picture of its own place: the processor keeps the tile its template gave it. */
@@ -65,7 +72,7 @@ class PatternTileProcessorTest {
     void aRitualCircleKeepsItsAuthoredTile() {
         BlockState authored = circle.defaultBlockState().setValue(PatternTileBlock.TILE, 7);
         for (BlockPos pos : List.of(new BlockPos(0, 64, 0), new BlockPos(1, 64, 2), new BlockPos(-145, 63, 63))) {
-            assertSame(authored, PatternTileProcessor.aligned(authored, pos), "at " + pos);
+            assertSame(authored, PatternTileProcessor.aligned(authored, pos, Mirror.NONE, Rotation.NONE), "at " + pos);
         }
     }
 
@@ -105,17 +112,47 @@ class PatternTileProcessorTest {
         BlockState authored = flagstones.defaultBlockState().setValue(PatternTileBlock.TILE, 7);
         for (BlockPos pos : List.of(new BlockPos(0, 64, 0), new BlockPos(1, 64, 2),
                 new BlockPos(-1, 64, -1), new BlockPos(-145, 63, 63), new BlockPos(16, 5, -17))) {
-            BlockState aligned = PatternTileProcessor.aligned(authored, pos);
+            BlockState aligned = PatternTileProcessor.aligned(authored, pos, Mirror.NONE, Rotation.NONE);
             int expected = Math.floorMod(pos.getX(), 3) + 3 * Math.floorMod(pos.getZ(), 3);
             assertEquals(expected, aligned.getValue(PatternTileBlock.TILE), "at " + pos);
             assertEquals(PatternTileBlock.tileAt(pos), aligned.getValue(PatternTileBlock.TILE));
         }
     }
 
+    /**
+     * A carpet turns its tile with the template, and vanilla turns the processor's OUTPUT, so the
+     * tile has to be right after that turn. It was not until 2027-01-01: a rug in a turned library kept
+     * its border and had its pattern scrambled inside.
+     */
+    @Test
+    void aTileThatTurnsIsRightOnceVanillaHasTurnedIt() {
+        PatternTileProcessor processor = new PatternTileProcessor(() -> null);
+        for (Block block : List.of(carpet, flagstones)) {
+            for (Rotation rotation : Rotation.values()) {
+                for (Mirror mirror : Mirror.values()) {
+                    List<StructureTemplate.StructureBlockInfo> cells = new ArrayList<>();
+                    for (BlockPos pos : BlockPos.betweenClosed(-4, 64, -4, 4, 64, 4)) {
+                        cells.add(new StructureTemplate.StructureBlockInfo(pos.immutable(),
+                                block.defaultBlockState(), null));
+                    }
+                    StructurePlaceSettings settings =
+                            new StructurePlaceSettings().setRotation(rotation).setMirror(mirror);
+                    for (StructureTemplate.StructureBlockInfo out : processor.finalizeProcessing(
+                            null, BlockPos.ZERO, BlockPos.ZERO, cells, cells, settings)) {
+                        // as StructureTemplate.placeInWorld does
+                        BlockState placed = out.state().mirror(mirror).rotate(rotation);
+                        assertEquals(PatternTileBlock.tileAt(out.pos()), placed.getValue(PatternTileBlock.TILE),
+                                block.getClass().getSimpleName() + " " + rotation + " " + mirror + " at " + out.pos());
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     void anyOtherBlockIsLeftAlone() {
         BlockState stone = Blocks.STONE_BRICKS.defaultBlockState();
-        assertSame(stone, PatternTileProcessor.aligned(stone, new BlockPos(4, 64, 5)));
+        assertSame(stone, PatternTileProcessor.aligned(stone, new BlockPos(4, 64, 5), Mirror.NONE, Rotation.NONE));
     }
 
     /**

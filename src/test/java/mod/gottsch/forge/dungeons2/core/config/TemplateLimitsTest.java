@@ -83,6 +83,25 @@ class TemplateLimitsTest {
                 .limitFor(MIGHTY).isPresent());
     }
 
+    @Test
+    void aGroupDecodesAndIsOptional() {
+        assertEquals(Optional.of("library"), resolve("""
+                {"template_limits":{"%s":{"max_per_floor":1,"group":"library"}}}""".formatted(MIGHTY))
+                .limitFor(MIGHTY).orElseThrow().group());
+        assertEquals(Optional.empty(), resolve("""
+                {"template_limits":{"%s":{"max_per_floor":1}}}""".formatted(MIGHTY))
+                .limitFor(MIGHTY).orElseThrow().group());
+    }
+
+    /** A group shares a count; it caps nothing by itself. */
+    @Test
+    void aGroupWithNoBoundIsALoadError() {
+        assertTrue(MotifConfigFragment.CODEC.parse(JsonOps.INSTANCE, GSON.fromJson("""
+                        {"template_limits":{"%s":{"group":"library"}}}""".formatted(MIGHTY),
+                        JsonElement.class))
+                .error().isPresent());
+    }
+
     /** An entry that caps nothing is an authoring mistake, not a quieter way of saying "unlimited". */
     @Test
     void anEntryWithNeitherBoundIsALoadError() {

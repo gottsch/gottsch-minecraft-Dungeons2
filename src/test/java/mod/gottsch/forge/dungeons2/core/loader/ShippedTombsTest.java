@@ -17,6 +17,7 @@
  */
 package mod.gottsch.forge.dungeons2.core.loader;
 
+import mod.gottsch.forge.dungeons2.core.world.structure.LibraryWeatheringTest;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -175,8 +176,9 @@ class ShippedTombsTest {
                                 + " names nothing standing");
             }
         }
-        assertEquals(jsonFilesUnder(PROCESSOR_LISTS).size(), entries,
-                "one dungeons2:sarcophagus entry per shipped list");
+        long whole = jsonFilesUnder(PROCESSOR_LISTS).stream().filter(file ->
+                !LibraryWeatheringTest.ADD_ON_LISTS.contains(file.getFileName().toString())).count();
+        assertEquals(whole, entries, "one dungeons2:sarcophagus entry per shipped list");
     }
 
     /** The checks above pass vacuously if the sweep reads nothing. */

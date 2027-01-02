@@ -135,13 +135,13 @@ class WeatheringProcessorListTest {
         // dungeons2:aging into it. Decoding the bodies directly validates the same
         // content; processorTypeMatchesTheRegisteredName covers the dispatch key.
         JsonArray processors = readJson().getAsJsonArray("processors");
-        assertEquals(17, processors.size(),
-                "Expected the bedrock block_ignore, the vanilla rule processor, the two aging processors (the main one and"
+        assertEquals(21, processors.size(),
+                "Expected the bedrock block_ignore, the vanilla rule processor, the three aging processors (the main one, the large bricks' and"
                         + " the joist-gated timber chain, which is separate because a geometric"
                         + " rule moves its whole processor into finalizeProcessing), decoration,"
                         + " the decoration sweep, the hanging sweep, the spawner marker, the"
                         + " the pot marker, the chest marker, the sarcophagus marker, the"
-                        + " rubble scatter, the barrel, library and pedestal loot, the potion bottles and, last, the pattern-tile"
+                        + " rubble scatter, the barrel, library and pedestal loot, the potion bottles, the two tapestry markers and, last, the pattern-tile"
                         + " fix-up");
 
         for (var element : processors) {
@@ -166,6 +166,7 @@ class WeatheringProcessorListTest {
                                 .codec(NO_TYPE);
                 case "dungeons2:barrel_loot" -> mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.BarrelLootProcessor.codec(NO_TYPE);
                 case "dungeons2:potion_bottles" -> mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PotionBottleProcessor.codec(NO_TYPE);
+                case "dungeons2:tapestries" -> mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.TapestryMarkerProcessor.codec(NO_TYPE);
                 case "dungeons2:pedestal_loot" -> mod.gottsch.forge.dungeons2.core.world.structure.templatesystem.PedestalLootProcessor.codec(NO_TYPE);
                 default -> throw new AssertionError("Unhandled processor_type " + type);
             };
@@ -279,9 +280,13 @@ class WeatheringProcessorListTest {
         //
         // dungeons2:potion_bottles (2026-12-28) touches no block at all: it changes a template's
         // ENTITIES, each from its own position, and a code-built piece has none.
+        //
+        // dungeons2:tapestries (2026-12-29) swaps each part of a marker by itself, from the position
+        // of the marker's bottom-left part, so a clipped pass answers the same as a whole one.
         Set<String> chunkSafe = Set.of("minecraft:rule", "minecraft:block_ignore", AGING_TYPE, DECORATION_TYPE, SPAWNER_TYPE,
                 SWEEP_TYPE, POT_TYPE, SUPPORT_TYPE, CHEST_TYPE, HANGING_TYPE, SARCOPHAGUS_TYPE,
                 "dungeons2:rubble_scatter", "dungeons2:pattern_tile", "dungeons2:barrel_loot", "dungeons2:potion_bottles",
+                "dungeons2:tapestries",
                 "dungeons2:pedestal_loot");
         for (var element : readJson().getAsJsonArray("processors")) {
             String type = element.getAsJsonObject().get("processor_type").getAsString();
@@ -409,12 +414,8 @@ class WeatheringProcessorListTest {
         }
         assertFalse(perSource.isEmpty(), "No rules parsed");
         perSource.forEach((source, total) -> {
-            // The large stone bricks arrived from dungeons2:aging on 2026-08-05 carrying the
-            // rates they already had there (44% total). The 0.30 below is the old substitution
-            // table's budget for the stone-brick family and was never a claim about them.
-            double budget = MIGRATED_SOURCES.contains(source) ? 0.45 : 0.30;
-            assertTrue(total <= budget + EPSILON,
-                    source + " weathers at " + total + ", above the intended " + budget);
+            assertTrue(total <= 0.30 + EPSILON,
+                    source + " weathers at " + total + ", above the intended 0.30");
         });
     }
 
@@ -460,11 +461,8 @@ class WeatheringProcessorListTest {
     /**
      * Composed absolute output rates, restricted to {@code sources}.
      *
-     * <p>Restricted because this processor stopped being about one block family on 2026-08-05, when
-     * {@code left_/right_large_stone_brick} moved here from {@code dungeons2:aging}. Summing every
-     * rule's output across all sources conflates two independent budgets -- both families produce
-     * {@code cobblestone} and {@code dungeonblocks:rubble}, so the totals would no longer correspond to any
-     * decision anyone made.</p>
+     * <p>Restricted so that two block families in one processor would not have their budgets summed:
+     * the large bricks were here from 2026-08-05 to 2026-12-29.</p>
      */
     private static Map<String, Double> composedRates(Set<String> sources) {
         Map<String, Double> rates = new LinkedHashMap<>();
@@ -481,8 +479,7 @@ class WeatheringProcessorListTest {
     }
 
     /**
-     * The blocks this processor carried when the decorator table below was written. The large stone
-     * bricks are deliberately not among them -- see {@link #composedRates}.
+     * The blocks this processor carried when the decorator table below was written.
      */
     private static final Set<String> ORIGINAL_TABLE_SOURCES = Set.of(
             "minecraft:stone_bricks",
@@ -490,19 +487,4 @@ class WeatheringProcessorListTest {
             "minecraft:polished_andesite",
             "minecraft:chiseled_stone_bricks",
             "dungeonblocks:chiseled_stone_bricks");
-
-    /**
-     * Sources that moved here from aging and carry their own, larger budget.
-     *
-     * <p>The large MUD bricks joined them on 2026-09-01 (Mark's call), when the mud band gave them
-     * the stone pair's own two-rule treatment and they composed to 0.398 against the 0.30 the
-     * substitution table budgets. They are the same masonry at a different depth and they age on the
-     * same schedule, so holding them to a tighter budget than their stone counterparts would have
-     * been an accident of which set the rules happened to be written for.</p>
-     */
-    private static final Set<String> MIGRATED_SOURCES = Set.of(
-            "dungeonblocks:left_large_stone_brick",
-            "dungeonblocks:right_large_stone_brick",
-            "dungeonblocks:left_large_mud_brick",
-            "dungeonblocks:right_large_mud_brick");
 }

@@ -37,6 +37,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -62,7 +63,7 @@ class DrySinglePoolElementTest {
     void placesWithoutKeepingTheWorldsLiquids() {
         DrySinglePoolElement element = new DrySinglePoolElement(
                 Either.left(new ResourceLocation("dungeons2:rooms/classic/7x13_sewer_1")),
-                Holder.direct(new StructureProcessorList(List.of())),
+                Holder.direct(new StructureProcessorList(List.of())), Optional.empty(),
                 StructureTemplatePool.Projection.RIGID);
         StructurePlaceSettings settings = element.getSettings(Rotation.NONE,
                 new BoundingBox(0, 0, 0, 15, 15, 15), false);

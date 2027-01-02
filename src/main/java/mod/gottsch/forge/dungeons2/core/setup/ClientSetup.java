@@ -63,7 +63,9 @@ import mod.gottsch.forge.gmm.core.client.model.FireBeetleModel;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.FireBeetleRenderer;
 import mod.gottsch.forge.gmm.core.client.model.BombardierBeetleModel;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.BombardierBeetleRenderer;
+import mod.gottsch.forge.gmm.core.client.model.ShadowModel;
 import mod.gottsch.forge.gmm.core.client.model.StirgeModel;
+import mod.gottsch.forge.gmm.core.client.renderer.entity.ShadowRenderer;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.StirgeRenderer;
 import mod.gottsch.forge.gmm.core.client.model.CarrionCrawlerModel;
 import mod.gottsch.forge.gmm.core.client.renderer.entity.CarrionCrawlerRenderer;
@@ -257,6 +259,7 @@ public class ClientSetup {
         event.registerLayerDefinition(GiantBeetleModel.LAYER_LOCATION, GiantBeetleModel::createBodyLayer);
         event.registerLayerDefinition(FireBeetleModel.LAYER_LOCATION, FireBeetleModel::createBodyLayer);
         event.registerLayerDefinition(BombardierBeetleModel.LAYER_LOCATION, BombardierBeetleModel::createBodyLayer);
+        event.registerLayerDefinition(ShadowModel.LAYER_LOCATION, ShadowModel::createBodyLayer);
         event.registerLayerDefinition(StirgeModel.LAYER_LOCATION, StirgeModel::createBodyLayer);
         event.registerLayerDefinition(CarrionCrawlerModel.LAYER_LOCATION, CarrionCrawlerModel::createBodyLayer);
         event.registerLayerDefinition(MageModel.LAYER_LOCATION, MageModel::createBodyLayer);
@@ -338,6 +341,7 @@ public class ClientSetup {
         event.registerEntityRenderer(DungeonsEntities.GIANT_BEETLE_ENTITY.get(), GiantBeetleRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.FIRE_BEETLE_ENTITY.get(), FireBeetleRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.BOMBARDIER_BEETLE_ENTITY.get(), BombardierBeetleRenderer::new);
+        event.registerEntityRenderer(DungeonsEntities.SHADOW_ENTITY.get(), ShadowRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.STIRGE_ENTITY.get(), StirgeRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.CARRION_CRAWLER_ENTITY.get(), CarrionCrawlerRenderer::new);
         event.registerEntityRenderer(DungeonsEntities.BROWN_MAGE_ENTITY.get(), BrownMageRenderer::new);

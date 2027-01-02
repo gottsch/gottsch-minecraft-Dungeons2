@@ -20,6 +20,7 @@ package mod.gottsch.forge.dungeons2.core.world.structure;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import mod.gottsch.forge.dungeons2.core.config.Codecs;
 import mod.gottsch.forge.dungeons2.core.setup.Registration;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
@@ -30,7 +31,10 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementTy
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
+import java.util.Optional;
 
 /**
  * {@code dungeons2:dry_single_pool_element}: a vanilla single pool element that ignores the water
@@ -44,7 +48,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * off, a block is waterlogged only if the template saved it so, and authored water is placed as
  * any other block. (1.20.5 added {@code liquid_settings} for this; 1.20.1 has nothing.)
  *
- * <p>The JSON is vanilla's single element exactly ({@code location}, {@code processors},
+ * <p>It also takes an optional {@code extra_processors}: a second processor list, run after
+ * {@code processors}. A room with blocks of its own (a library's joinery and carpet) can then have
+ * rules of its own without a copy of its level's whole weathering list. Leaving it out changes nothing.
+ *
+ * <p>Otherwise the JSON is vanilla's single element exactly ({@code location}, {@code processors},
  * {@code projection}), so {@code PoolElementIds}, {@code template_limits} and
  * {@code template_biomes} read it unchanged. Only newly generated chunks are affected.
  *
@@ -53,18 +61,27 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 public class DrySinglePoolElement extends SinglePoolElement {
 
     public static final Codec<DrySinglePoolElement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            templateCodec(), processorsCodec(), projectionCodec()
+            templateCodec(), processorsCodec(),
+            Codecs.strictOptionalFieldOf(StructureProcessorType.LIST_CODEC, "extra_processors")
+                    .forGetter(element -> element.extraProcessors),
+            projectionCodec()
     ).apply(instance, DrySinglePoolElement::new));
+
+    private final Optional<Holder<StructureProcessorList>> extraProcessors;
 
     protected DrySinglePoolElement(Either<ResourceLocation, StructureTemplate> template,
                                    Holder<StructureProcessorList> processors,
+                                   Optional<Holder<StructureProcessorList>> extraProcessors,
                                    StructureTemplatePool.Projection projection) {
         super(template, processors, projection);
+        this.extraProcessors = extraProcessors;
     }
 
     @Override
     protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox box, boolean keepJigsaws) {
-        return super.getSettings(rotation, box, keepJigsaws).setKeepLiquids(false);
+        StructurePlaceSettings settings = super.getSettings(rotation, box, keepJigsaws).setKeepLiquids(false);
+        extraProcessors.ifPresent(extra -> extra.value().list().forEach(settings::addProcessor));
+        return settings;
     }
 
     @Override

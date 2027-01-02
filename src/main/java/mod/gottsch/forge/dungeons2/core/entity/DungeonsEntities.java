@@ -76,6 +76,7 @@ import mod.gottsch.forge.gmm.core.entity.monster.vermin.GiantBeetle;
 import mod.gottsch.forge.gmm.core.entity.monster.vermin.FireBeetle;
 import mod.gottsch.forge.gmm.core.entity.monster.vermin.BombardierBeetle;
 import mod.gottsch.forge.gmm.core.entity.monster.vermin.Stirge;
+import mod.gottsch.forge.gmm.core.entity.monster.Shadow;
 import mod.gottsch.forge.gmm.core.entity.monster.vermin.CarrionCrawler;
 import mod.gottsch.forge.gmm.core.entity.monster.mage.BrownMage;
 import mod.gottsch.forge.gmm.core.entity.monster.mage.RedMage;
@@ -816,6 +817,16 @@ public class DungeonsEntities {
                             .sized(Kobold.WIDTH, Kobold.HEIGHT)
                             .clientTrackingRange(10)
                             .build(KOBOLD));
+
+    public static final String SHADOW = "shadow";
+
+    /** Rare in Classic: one at a time, from level 3 down. Catacombs is where they belong. */
+    public static final RegistryObject<EntityType<Shadow>> SHADOW_ENTITY =
+            Registration.ENTITIES.register(SHADOW,
+                    () -> EntityType.Builder.of(Shadow::new, MobCategory.MONSTER)
+                            .sized(0.75F, 1.95F)
+                            .clientTrackingRange(10)
+                            .build(SHADOW));
 
     public static final String ALLIGATOR_GAR = "alligator_gar";
 

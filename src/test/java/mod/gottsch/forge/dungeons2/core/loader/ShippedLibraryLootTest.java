@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -80,9 +82,34 @@ class ShippedLibraryLootTest {
         assertFalse(text.contains("\"function\":\"minecraft:set_potion\""), "set the potion by NBT");
     }
 
+    /** A display case shows the first stack of one roll, so an empty entry or an unknown item is an empty case. */
+    @Test
+    void aDisplayCaseAlwaysHasSomethingInIt() throws Exception {
+        JsonObject table = table("libraries/classic_display");
+        assertEquals("minecraft:chest", table.get("type").getAsString());
+        assertEquals("dungeons2:libraries/classic_display", table.get("random_sequence").getAsString());
+        assertEquals(1, table.getAsJsonArray("pools").size());
+        JsonObject pool = table.getAsJsonArray("pools").get(0).getAsJsonObject();
+        assertEquals(1, pool.get("rolls").getAsInt());
+        assertFalse(pool.has("conditions"));
+        String items = Files.readString(Path.of("src/main/java/mod/gottsch/forge/dungeons2/core/item/DungeonsItems.java"));
+        for (JsonElement element : pool.getAsJsonArray("entries")) {
+            JsonObject entry = element.getAsJsonObject();
+            assertEquals("minecraft:item", entry.get("type").getAsString());
+            assertFalse(entry.has("conditions"));
+            ResourceLocation name = new ResourceLocation(entry.get("name").getAsString());
+            assertTrue("dungeons2".equals(name.getNamespace()) ? items.contains("\"" + name.getPath() + "\"")
+                    : BuiltInRegistries.ITEM.containsKey(name), "no such item: " + name);
+        }
+    }
+
     private static JsonObject table() throws Exception {
-        try (InputStream in = ShippedLibraryLootTest.class.getResourceAsStream("/data/dungeons2/loot_tables/" + PATH + ".json")) {
-            assertNotNull(in, "missing " + PATH);
+        return table(PATH);
+    }
+
+    private static JsonObject table(String path) throws Exception {
+        try (InputStream in = ShippedLibraryLootTest.class.getResourceAsStream("/data/dungeons2/loot_tables/" + path + ".json")) {
+            assertNotNull(in, "missing " + path);
             return JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }

@@ -5,7 +5,7 @@ modLoader="javafml" #mandatory
 loaderVersion="${loader_version_range}"
 
 # License
-license="GNU GPLv3"
+license="GNU LGPLv3"
 
 # A URL to refer people to when problems occur with this mod
 issueTrackerURL="https://github.com/gottsch/gottsch-minecraft-Dungeons2/issues" #optional
@@ -20,7 +20,7 @@ modId="dungeons2" #mandatory
 version="${mod_version}" #mandatory
 
 # A display name for the mod
-displayName="Dungeons2" #mandatory
+displayName="Gottsch's Dungeons" #mandatory
 
 # A URL to query for updates for this mod. See the JSON update specification <here>
 updateJSONURL="https://raw.githubusercontent.com/gottsch/gottsch-minecraft-Dungeons2/1.20.1-main/update.json" #optional

@@ -149,6 +149,10 @@
       "required": false
     },
     {
+      "id": "dungeons2:shadow",
+      "required": false
+    },
+    {
       "id": "dungeons2:skeleton_warrior",
       "required": false
     },

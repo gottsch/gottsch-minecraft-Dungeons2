@@ -521,46 +521,8 @@
             { "block": "minecraft:air", "probability": 0.1 }
           ]
         },
-        // ===================================================================================
-        // THE LIBRARY (mud/15x15_library_1). classic_weathering's rules at the same rates, for its
-        // reasons: the joinery wears to plain planks and never to air, because the corbels, ladder and
-        // chandelier's chain are fixed to it and the floor has only terrain under it.
-        // ===================================================================================
-        {
-          "surface": "any",
-          "block": "dungeonblocks:dark_oak_panelling",
-          "output_blocks": [
-            { "block": "minecraft:dark_oak_planks", "probability": 0.1 }
-          ]
-        },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:dark_oak_coffered_ceiling",
-          "output_blocks": [
-            { "block": "minecraft:dark_oak_planks", "probability": 0.15 }
-          ]
-        },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:spruce_parquet",
-          "output_blocks": [
-            { "block": "minecraft:spruce_planks", "probability": 0.2 }
-          ]
-        },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:threadbare_crimson_carpet",
-          "output_blocks": [
-            { "block": "minecraft:spruce_planks", "probability": 0.1 }
-          ]
-        },
-        {
-          "surface": "any",
-          "block": "dungeonblocks:stripped_spruce_corbel_block",
-          "output_blocks": [
-            { "block": "minecraft:air", "probability": 0.1 }
-          ]
-        },
+        // The libraries' wood and carpet age by their own lists, library_spruce_floor and
+        // library_dark_oak_floor, which a library's pool entry names under "extra_processors".
         // ===================================================================================
         // DARK IRON -- the rust ladder. dungeonblocks cuts three aged stages for the grate and
         // the heavy trapdoor and for nothing else in the dark iron family, so these two blocks
@@ -1025,6 +987,12 @@
       ],
       "loot_table": "dungeons2:libraries/classic"
     },
+    // The curio in a display case with no item of its own. The case rolls it a tick after it is placed.
+    {
+      "processor_type": "dungeons2:barrel_loot",
+      "blocks": [ "dungeonblocks:display_case" ],
+      "loot_table": "dungeons2:libraries/classic_display"
+    },
     // dungeons2:potion_bottles: gives a template's potion bottle with no potion of its own a random
     // one. For a bottle that must stay harmless, set its potion to minecraft:water.
     {
@@ -1047,6 +1015,34 @@
         { "potion": "minecraft:slowness", "weight": 3 },
         { "potion": "minecraft:weakness", "weight": 3 },
         { "potion": "minecraft:harming", "weight": 2 }
+      ]
+    },
+    // dungeons2:tapestries: hangs one of these where a template has a tapestry marker, one entry per
+    // marker size. A real tapestry in a template is left as it is.
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_hunt_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:hunt_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:worn_dragon_tapestry", "weight": 6 },
+        { "block": "dungeonblocks:dragon_tapestry", "weight": 2 },
+        { "block": "dungeonblocks:worn_necromancer_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:necromancer_tapestry", "weight": 1 },
+        { "block": "dungeonblocks:worn_summoning_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:summoning_tapestry", "weight": 1 }
+      ]
+    },
+    {
+      "processor_type": "dungeons2:tapestries",
+      "marker_block": "dungeons2:square_tapestry_marker",
+      "tapestries": [
+        { "block": "dungeonblocks:worn_tree_of_life_tapestry", "weight": 9 },
+        { "block": "dungeonblocks:tree_of_life_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:worn_celestial_tapestry", "weight": 6 },
+        { "block": "dungeonblocks:celestial_tapestry", "weight": 2 },
+        { "block": "dungeonblocks:worn_shadow_king_tapestry", "weight": 3 },
+        { "block": "dungeonblocks:shadow_king_tapestry", "weight": 1 }
       ]
     },
     // dungeons2:pedestal_loot: a template pedestal placed into a LIVE chunk

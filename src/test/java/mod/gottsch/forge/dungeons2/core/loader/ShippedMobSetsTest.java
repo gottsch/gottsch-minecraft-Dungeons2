@@ -319,6 +319,29 @@ class ShippedMobSetsTest {
                         + " key was renamed");
     }
 
+    /** A set listed twice in one band is a pack that was meant for another. */
+    @Test
+    void noDepthBandListsAMobSetTwice() {
+        List<String> twice = new ArrayList<>();
+        for (Path file : jsonFilesUnder(MOTIF_CONFIGS)) {
+            JsonObject fragment = parse(file).getAsJsonObject();
+            if (!fragment.has("mob_sets_by_floor_index")) {
+                continue;
+            }
+            for (JsonElement wrapped : fragment.getAsJsonArray("mob_sets_by_floor_index")) {
+                JsonObject band = wrapped.getAsJsonObject();
+                Set<String> seen = new LinkedHashSet<>();
+                for (JsonElement entry : band.getAsJsonArray("mob_sets")) {
+                    String set = entry.getAsJsonObject().get("mob_set").getAsString();
+                    if (!seen.add(set)) {
+                        twice.add(file.getFileName() + " / floor " + band.get("min_floor_index") + ": " + set);
+                    }
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(twice.isEmpty(), "listed twice in one band: " + twice);
+    }
+
     /**
      * A shipped depth curve must not get <em>easier</em> as it descends.
      *

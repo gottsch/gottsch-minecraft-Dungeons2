@@ -298,6 +298,9 @@ Pools live under `data/dungeons2/worldgen/template_pool/transitions/<motif>/` (c
 `dungeons2:dry_single_pool_element` (the dry pool element), not `minecraft:single_pool_element`: the vanilla
 type waterlogs any stair or slab placed where the ground had water.
 
+An element may also name `extra_processors`: a second list, run after `processors`, for a room with blocks
+of its own. Every library names one, by its floor: `library_spruce_floor` or `library_dark_oak_floor`.
+
 | Pool | Role | Contents |
 |------|------|----------|
 | `dungeons2:transitions/<motif>/shaft_bottom` | **start pool** (what the planner assembles from, at the lower floor's plane) | Either a **complete, self-contained piece** with no outgoing joint — this is exactly what `ladder1.nbt`/`stairs_1.nbt` already are, registered here unchanged — or a **bottom segment**: `dungeons2:door` candidates at its own (lower) floor level + one **upward** assembly joint into that chain's own segment pool. |

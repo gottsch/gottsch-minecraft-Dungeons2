@@ -17,6 +17,17 @@
     "dungeons2:rooms/classic/deepslate/11x21_bridge_3": "dungeons2:molten_halls",
     "dungeons2:rooms/classic/deepslate/hallway/7x17_hallway_2": "dungeons2:molten_halls"
   },
+  // How often a prefab may appear. Rooms sharing a "group" are counted together, so a level gets one
+  // library at most, whichever size it is. Add a new library here as well as to its pool.
+  "template_limits": {
+    "dungeons2:rooms/classic/15x15_library_1": { "max_per_floor": 1, "group": "library" },
+    "dungeons2:rooms/classic/19x19_library_1": { "max_per_floor": 1, "group": "library" },
+    "dungeons2:rooms/classic/25x25_library_1": { "max_per_floor": 1, "group": "library" },
+    "dungeons2:rooms/classic/mud/15x15_library_1": { "max_per_floor": 1, "group": "library" },
+    "dungeons2:rooms/classic/deepslate/15x15_library_1": { "max_per_floor": 1, "group": "library" },
+    "dungeons2:rooms/classic/deepslate/19x19_library_1": { "max_per_floor": 1, "group": "library" },
+    "dungeons2:rooms/classic/deepslate/25x25_library_1": { "max_per_floor": 1, "group": "library" }
+  },
   "palette": {
     "base": "minecraft:stone_bricks",
     "shaft": "dungeonblocks:stone_bricks_pillar_block",
@@ -302,14 +313,6 @@
       "min_floor_index": 0,
       "mob_sets": [
         {
-          "mob_set": "dungeons2:classic_small_kobolds",
-          "weight": 4
-        },
-        {
-          "mob_set": "dungeons2:classic_kobolds",
-          "weight": 3
-        },
-        {
           "mob_set": "dungeons2:classic_small_vermin",
           "weight": 12
         },
@@ -426,6 +429,20 @@
       "min_floor_index": 2,
       "mob_sets": [
         {
+          "mob_set": "dungeons2:classic_small_kobolds",
+          "weight": 4
+        },
+        {
+          "mob_set": "dungeons2:classic_kobolds",
+          "weight": 3
+        },
+        // A single Shadow, and rarely: Catacombs is where they are common.
+        {
+          "mob_set": "dungeons2:classic_shadow",
+          "weight": 2,
+          "bonus_mobs": 0
+        },
+        {
           "mob_set": "dungeons2:classic_small_undead",
           "weight": 4
         },
@@ -508,6 +525,12 @@
     {
       "min_floor_index": 3,
       "mob_sets": [
+        // A single Shadow, and rarely: Catacombs is where they are common.
+        {
+          "mob_set": "dungeons2:classic_shadow",
+          "weight": 2,
+          "bonus_mobs": 0
+        },
         {
           "mob_set": "dungeons2:classic_elemental_bones",
           "weight": 6
@@ -565,6 +588,12 @@
       // deepest floor any dungeon has. At 5 this band (the only difficulty 3) was unreachable.
       "min_floor_index": 4,
       "mob_sets": [
+        // A single Shadow, and rarely: Catacombs is where they are common.
+        {
+          "mob_set": "dungeons2:classic_shadow",
+          "weight": 2,
+          "bonus_mobs": 0
+        },
         {
           "mob_set": "dungeons2:classic_elemental_bones",
           "weight": 6
