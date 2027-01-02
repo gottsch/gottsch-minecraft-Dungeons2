@@ -104,7 +104,7 @@
     {
       "element": {
         "element_type": "dungeons2:dry_single_pool_element",
-        "location": "dungeons2:rooms/classic/15x21_hall_1",
+        "location": "dungeons2:rooms/classic/9x23_bridge_1",
         "processors": "dungeons2:classic_weathering",
         "projection": "rigid"
       },
@@ -141,7 +141,7 @@
       "element": {
         "element_type": "dungeons2:dry_single_pool_element",
         "location": "dungeons2:rooms/classic/11x11_sewer_1",
-        "processors": "dungeons2:classic_mud_weathering",
+        "processors": "dungeons2:classic_weathering",
         "projection": "rigid"
       },
       "weight": 2
@@ -150,7 +150,7 @@
       "element": {
         "element_type": "dungeons2:dry_single_pool_element",
         "location": "dungeons2:rooms/classic/11x11_junction_1",
-        "processors": "dungeons2:classic_mud_weathering",
+        "processors": "dungeons2:classic_weathering",
         "projection": "rigid"
       },
       "weight": 2
@@ -159,7 +159,7 @@
       "element": {
         "element_type": "dungeons2:dry_single_pool_element",
         "location": "dungeons2:rooms/classic/11x11_junction_2",
-        "processors": "dungeons2:classic_mud_weathering",
+        "processors": "dungeons2:classic_weathering",
         "projection": "rigid"
       },
       "weight": 2
@@ -168,7 +168,7 @@
       "element": {
         "element_type": "dungeons2:dry_single_pool_element",
         "location": "dungeons2:rooms/classic/11x11_cavern_1",
-        "processors": "dungeons2:classic_mud_weathering",
+        "processors": "dungeons2:classic_weathering",
         "projection": "rigid"
       },
       "weight": 2
@@ -278,6 +278,15 @@
         "location": "dungeons2:rooms/classic/15x15_library_1",
         "processors": "dungeons2:classic_weathering",
         "extra_processors": "dungeons2:library_spruce_floor",
+        "projection": "rigid"
+      },
+      "weight": 2
+    },
+    {
+      "element": {
+        "element_type": "dungeons2:dry_single_pool_element",
+        "location": "dungeons2:rooms/classic/15x21_hall_1",
+        "processors": "dungeons2:classic_weathering",
         "projection": "rigid"
       },
       "weight": 2
